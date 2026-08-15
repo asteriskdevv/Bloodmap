@@ -1,4 +1,4 @@
-package com.example.assignment2;
+package io.github.asteriskdevv.bloodmap;
 
 import android.content.Context;
 
@@ -21,6 +21,6 @@ public class ExampleInstrumentedTest {
     public void useAppContext() {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        assertEquals("com.example.assignment2", appContext.getPackageName());
+        assertEquals("io.github.asteriskdevv.bloodmap", appContext.getPackageName());
     }
 }

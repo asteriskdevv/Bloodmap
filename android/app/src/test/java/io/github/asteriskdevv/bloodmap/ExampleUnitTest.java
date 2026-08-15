@@ -1,4 +1,4 @@
-package com.example.assignment2;
+package io.github.asteriskdevv.bloodmap;
 
 import org.junit.Test;
 

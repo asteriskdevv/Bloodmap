@@ -1,9 +1,6 @@
-package com.example.assignment2;
+package io.github.asteriskdevv.bloodmap;
 
 import android.os.Bundle;
-
-import com.example.assignment2.R;
-
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;

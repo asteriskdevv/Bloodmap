@@ -3,12 +3,12 @@ plugins {
 }
 
 android {
-    namespace = "com.example.assignment2"
+    namespace = "io.github.asteriskdevv.bloodmap"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.assignment2"
-        minSdk = 21
+        applicationId = "io.github.asteriskdevv.bloodmap"
+        minSdk = 24
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"

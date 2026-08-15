@@ -1,4 +1,4 @@
-package com.example.assignment2;
+package io.github.asteriskdevv.bloodmap;
 
 import android.R.drawable;
 import android.Manifest;
@@ -28,8 +28,6 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
-
-import com.example.assignment2.R;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.model.Marker;

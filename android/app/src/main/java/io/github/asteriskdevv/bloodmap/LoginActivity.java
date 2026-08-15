@@ -1,4 +1,4 @@
-package com.example.assignment2;
+package io.github.asteriskdevv.bloodmap;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -8,9 +8,6 @@ import android.widget.EditText;
 import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-
-import com.example.assignment2.R;
-
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.io.IOException;
@@ -21,8 +18,6 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
-
-
 
 
 public class LoginActivity extends AppCompatActivity {
