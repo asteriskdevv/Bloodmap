@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true"
+    android:gravity="center_horizontal"
+    android:background="@drawable/image2">
+
+    <TextView
+        android:layout_width="360dp"
+        android:layout_height="60dp"
+        android:layout_marginTop="150dp"
+        android:layout_marginBottom="50dp"
+        android:text="LifeSavers"
+        android:textAlignment="center"
+        android:textSize="40dp"
+        android:textStyle="bold"/>
+
+    <EditText
+        android:id="@+id/id"
+        android:layout_width="360dp"
+        android:layout_height="60dp"
+        android:hint="username"
+        android:textSize="25dp"
+        android:textStyle="bold"/>
+
+    <EditText
+        android:id="@+id/password"
+        android:layout_width="360dp"
+        android:layout_height="60dp"
+        android:hint="password"
+        android:inputType="textPassword"
+        android:textSize="25dp"
+        android:textStyle="bold" />
+
+
+    <Spinner
+        android:id="@+id/spinner"
+        android:layout_width="360dp"
+        android:layout_height="60dp"
+        android:layout_marginBottom="20dp"
+        android:spinnerMode="dropdown" />
+
+    <android.widget.Button
+        android:id="@+id/register"
+        android:layout_width="360dp"
+        android:layout_height="60dp"
+        android:layout_marginBottom="20dp"
+        android:text="Register"
+        android:textSize="25dp"
+        android:background="@drawable/button_style"
+        android:textColor="#FFFFFF"/>
+
+    <View
+        android:id="@+id/view"
+        android:layout_width="360dp"
+        android:layout_height="1dp"
+        android:background="#5A5A5A" />
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="360dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="The LifeSavers is an app where people can find bloodbanks near their location."
+        android:textSize="16dp"/>
+
+</LinearLayout>
