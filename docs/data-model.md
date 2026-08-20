@@ -60,6 +60,8 @@ Foreign Keys are highlightened for visibility.
 | donationStatus | PENDING, CANCELLED, NOT_SHOWN, DONE |
 | donorBloodType | A_POS, B_POS, O_POS, AB_POS, A_NEG, B_NEG, O_NEG, AB_NEG |
 
+- `staffApplication` has `APPROVED` value, but it is request only value, and is never stored. Therefore, CHECK constraint excludes it.  See api-contract.md
+
 ## References
 - `users.assignedMarkerId`: `Marker.staffs` at app-model.md
 - `donations.donatedMarkerId`: `Marker.donations` at app-model.md
@@ -73,8 +75,6 @@ Foreign Keys are highlightened for visibility.
 - `announcements.createdBy`: ON DELETE RESTRICT
 - `markerBloodShortages.markerId`: ON DELETE CASCADE
 
-## To Be Decided
-- Can a user schedule donation multiple times at a marker?
-- Should announcement be global? or per marker?
-- Should announcement be able to be deleted?
+## To Be Decided / Worked
 - Foreign Key Index
+- Duplicated reservations are only blocked from client-side. Implement server-side blockage.

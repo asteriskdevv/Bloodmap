@@ -36,7 +36,7 @@
 | latLng | LatLng | X | Longitude and latitude for maps |
 | staffs | List<Staff> | O | If value exists, list of staffs assigned to a marker. Otherwise, no staffs assigned |
 | donations | List<Donation> | O | If value exists, list of blood donations registered at a marker. Otherwise, no records |
-| tags | List<BloodType> | O | If value exists, a tag is assigned to a marker. Otherwise, no tags |  
+| shortages | List<BloodType> | O | If value exists, a shortage tag is assigned to a marker. Otherwise, no shortage tags |  
 
 
 ## Donations
@@ -68,6 +68,8 @@
 ## Enums
 | Type | Values |
 | --- | --- |
-| StaffApplication | PENDING, REJECTED |
+| StaffApplication | PENDING, REJECTED, APPROVED |
 | DonationStatus | PENDING, CANCELLED, NOT_SHOWN, DONE |
 | BloodType | A_POS, B_POS, O_POS, AB_POS, A_NEG, B_NEG, O_NEG, AB_NEG |
+
+  - `APPROVED` in `StaffApplication` is only used when an admin submits a decision. Server never returns it. See api-contract.md
