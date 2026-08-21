@@ -17,8 +17,8 @@ class MarkerService(
         return markers.map { marker -> MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng) }
     }
 
-    fun getAllMarkersWithShortage(shortage: List<BloodType>): List<MarkerResponse> {
-        val markers = markerRepository.findAllByShortages(shortage)
+    fun getAllMarkersWithShortage(shortages: List<BloodType>?): List<MarkerResponse> {
+        val markers = markerRepository.findAllByShortages(shortages)
         return markers.map { marker -> MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng) }
     }
 

@@ -11,7 +11,7 @@ interface MarkerRepository : JpaRepository<Marker, Long> {
     fun findByIdAndDeletedAtIsNull(id: Long): Marker?
 
     @Query("SELECT DISTINCT m FROM Marker m JOIN m.shortages s WHERE m.deletedAt IS NULL AND s IN :types")
-    fun findAllByShortages(@Param("types") types: Collection<BloodType>) : List<Marker>
+    fun findAllByShortages(@Param("types") types: Collection<BloodType>?) : List<Marker>
 
 
 //    fun findAllByDeletedAtIsNotNull(): List<Marker>
