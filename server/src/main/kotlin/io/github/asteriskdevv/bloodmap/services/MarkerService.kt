@@ -15,4 +15,15 @@ class MarkerService(
         return markers.map { marker -> MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng) }
     }
 
+    fun getMarker(id: Long): MarkerResponse {
+        val marker = markerRepository.findByIdAndDeletedAtIsNull(id)
+        return MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng)
+    }
+
+//    fun getDeletedMarkers(): List<MarkerResponse> {
+//        val markers = markerRepository.findAllByDeletedAtIsNotNull()
+//        return markers.map { marker -> MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng)}
+//    }
+
+
 }
