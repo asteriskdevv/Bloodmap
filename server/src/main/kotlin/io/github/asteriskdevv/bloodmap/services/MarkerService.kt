@@ -14,17 +14,17 @@ class MarkerService(
 ) {
     fun getAllMarkers(): List<MarkerResponse> {
         val markers = markerRepository.findAllByDeletedAtIsNull()
-        return markers.map { marker -> MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng) }
+        return markers.map { marker -> MarkerResponse.convertFrom(marker) }
     }
 
     fun getAllMarkersWithShortage(shortages: List<BloodType>?): List<MarkerResponse> {
         val markers = markerRepository.findAllByShortages(shortages)
-        return markers.map { marker -> MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng) }
+        return markers.map { marker -> MarkerResponse.convertFrom(marker) }
     }
 
     fun getMarker(id: Long): MarkerResponse {
         val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
-        return MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng)
+        return MarkerResponse.convertFrom(marker)
     }
 
 //    fun getDeletedMarkers(): List<MarkerResponse> {
