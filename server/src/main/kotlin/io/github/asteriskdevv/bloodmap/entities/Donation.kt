@@ -1,7 +1,7 @@
-package io.github.asteriskdevv.bloodmap.entities.donation
+package io.github.asteriskdevv.bloodmap.entities
 
-import io.github.asteriskdevv.bloodmap.entities.marker.Marker
-import io.github.asteriskdevv.bloodmap.entities.user.User
+import io.github.asteriskdevv.bloodmap.entities.Marker
+import io.github.asteriskdevv.bloodmap.entities.User
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import jakarta.persistence.Column

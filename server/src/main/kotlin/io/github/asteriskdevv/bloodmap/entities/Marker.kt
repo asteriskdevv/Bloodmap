@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap.entities.marker
+package io.github.asteriskdevv.bloodmap.entities
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -26,4 +26,3 @@ class Marker(
     @Column(name = "deleted_at", nullable = true)
     var deletedAt: Instant? = null
 )
-

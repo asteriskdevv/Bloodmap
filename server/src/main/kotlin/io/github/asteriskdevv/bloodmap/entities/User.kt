@@ -1,6 +1,5 @@
-package io.github.asteriskdevv.bloodmap.entities.user
+package io.github.asteriskdevv.bloodmap.entities
 
-import io.github.asteriskdevv.bloodmap.entities.marker.Marker
 import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import jakarta.persistence.Column
