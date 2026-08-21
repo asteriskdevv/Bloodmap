@@ -3,6 +3,7 @@ package io.github.asteriskdevv.bloodmap.services
 import io.github.asteriskdevv.bloodmap.dto.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.MarkerResponse
 import io.github.asteriskdevv.bloodmap.enums.BloodType
+import io.github.asteriskdevv.bloodmap.exceptions.MarkerAlreadyExistsException
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerNotFoundException
 import io.github.asteriskdevv.bloodmap.repositories.MarkerRepository
 import org.springframework.stereotype.Service
