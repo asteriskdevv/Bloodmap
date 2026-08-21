@@ -46,8 +46,8 @@
 - `User`: User.id, User.name, User.role, User.staffApplication
 
 ### DTO Marker
-- `CreateMarker`: Marker.name, Marker.latitude, Marker.longitude
-- `UpdateMarker`: Marker.name, Marker.latitude, Marker.longitude
+- `CreateMarker`: Marker.name, Marker.lat, Marker.lng
+- `UpdateMarker`: Marker.name, Marker.lat, Marker.lng
 - `Marker`: Marker.id, Marker.name, Marker.latitude, Marker.longitude, Marker.shortages
 
 ### DTO Donation
