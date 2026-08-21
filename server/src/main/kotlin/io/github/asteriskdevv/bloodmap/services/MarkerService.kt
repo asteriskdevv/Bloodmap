@@ -1,5 +1,6 @@
 package io.github.asteriskdevv.bloodmap.services
 
+import io.github.asteriskdevv.bloodmap.dto.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.MarkerResponse
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerNotFoundException
@@ -27,9 +28,17 @@ class MarkerService(
         return MarkerResponse.convertFrom(marker)
     }
 
+    @Transactional(readOnly = false)
+    fun setMarker(markerRequest: MarkerRequest) : MarkerResponse {
+        val marker = MarkerRequest.toEntity(markerRequest)
+        if(markerRepository.existsByName(marker.name)) throw MarkerAlreadyExistsException(marker.name)
+        else markerRepository.save(marker)
+        return MarkerResponse.convertFrom(marker)
+    }
+
 //    fun getDeletedMarkers(): List<MarkerResponse> {
 //        val markers = markerRepository.findAllByDeletedAtIsNotNull()
-//        return markers.map { marker -> MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng)}
+//        return markers.map { marker -> MarkerResponse.convertFrom(marker) }
 //    }
 
 

@@ -1,12 +1,16 @@
 package io.github.asteriskdevv.bloodmap.controllers
 
+import io.github.asteriskdevv.bloodmap.dto.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.MarkerResponse
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.services.MarkerService
+import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
@@ -25,7 +29,11 @@ class MarkerController(
         return markerService.getMarker(id)
     }
 
-
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping("/markers")
+    fun createMarker(@RequestBody markerRequest: MarkerRequest) : MarkerResponse {
+        return markerService.setMarker(markerRequest)
+    }
 
 
 //    @GetMapping("/deletedMarkers")
