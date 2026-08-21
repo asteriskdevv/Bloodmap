@@ -15,7 +15,7 @@ class MarkerController(
 ) {
     @GetMapping("/markers")
     fun getMarkers(@RequestParam(required = false) shortages: List<BloodType>?): List<MarkerResponse> {
-        if(shortages == null) return markerService.getAllMarkers()
+        if(shortages.isNullOrEmpty()) return markerService.getAllMarkers()
         else return markerService.getAllMarkersWithShortage(shortages)
 //        return markerService.getAllMarkers()
     }
