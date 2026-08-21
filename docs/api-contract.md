@@ -3,61 +3,59 @@
 ### Accounts
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
-| GET | `/me` | | `Me`, 200 |
-| GET | `/me/donations` | | `Donation[]`, 200 |
+| GET | `/me` | | `UserResponse`, 200 |
+| GET | `/me/donations` | | `DonationResponse[]`, 200 |
 | POST | `/me/staff-application` | | 204 |
 | PUT | `/me/assigned-marker` | `{markerId}` | 204 |
 | DELETE | `/me/assigned-marker` | | 204 |
-| GET | `/users?staffApplication={StaffApplication}` | | `User[]`, 200 |
-| PATCH | `/users/{id}` | `UpdateStaffApplication` | `User`, 200 |
+| GET | `/users?staffApplication={StaffApplication}` | | `UserResponse[]`, 200 |
+| PATCH | `/users/{id}` | `UserUpdateRequest` | `UserResponse`, 200 |
 
 ### Markers
 - DTO Schema can be found below the document.
 
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
-| POST | `/markers` | `CreateMarker` | `Marker`, 201 |
-| GET | `/markers/{id}` | | `Marker`, 200 |
-| GET | `/markers?shortages={BloodType}` | | `Marker[]`, 200 |
-| GET | `/markers/{id}/donations` | | `Donation[]`, 200 |
-| PUT | `/markers/{id}` | `UpdateMarker` | `Marker`, 200 |
+| POST | `/markers` | `MarkerRequest` | `MarkerResponse`, 201 |
+| GET | `/markers/{id}` | | `MarkerResponse`, 200 |
+| GET | `/markers?shortages={BloodType}` | | `MarkerResponse[]`, 200 |
+| GET | `/markers/{id}/donations` | | `DonationResponse[]`, 200 |
+| PUT | `/markers/{id}` | `MarkerRequest` | `MarkerResponse`, 200 |
 | PUT | `/markers/{id}/shortages` | `{shortages: [BloodType]}` | 204 |
 | DELETE | `/markers/{id}` | | 204 |
 
 ### Donations
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
-| POST | `/donations` | `CreateDonation` | `Donation`, 201 |
+| POST | `/donations` | `DonationCreateRequest` | `DonationResponse`, 201 |
 | DELETE | `/donations/{id}` | | 204 |
-| PATCH | `/donations/{id}` | `UpdateDonation` | `Donation`, 200 |
+| PATCH | `/donations/{id}` | `DonationUpdateRequest` | `DonationResponse`, 200 |
 
 ### Announcements
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
-| POST | `/announcements` | `CreateAnnouncement` | `Announcement`, 201 |
+| POST | `/announcements` | `AnnouncementRequest` | `AnnouncementResponse`, 201 |
 | DELETE | `/announcements/{id}` | | 204 |
-| GET | `/announcements` | | `Announcement[]`, 200 | 
+| GET | `/announcements` | | `AnnouncementResponse[]`, 200 | 
 
 ## DTO Schema
 
 ### DTO User
-- `Me`: User.id, User.name, User.role, User.staffApplication, User.assignedMarker
-- `UpdateStaffApplication`: User.staffApplication - `APPROVED` or `REJECTED` (request only)
-- `User`: User.id, User.name, User.role, User.staffApplication
+- `UserUpdateRequest`: User.staffApplication - `APPROVED` or `REJECTED` (request only)
+- `UserResponse`: User.id, User.name, User.role, User.staffApplication, User.assignedMarker
 
 ### DTO Marker
-- `CreateMarker`: Marker.name, Marker.lat, Marker.lng
-- `UpdateMarker`: Marker.name, Marker.lat, Marker.lng
-- `Marker`: Marker.id, Marker.name, Marker.lat, Marker.lng, Marker.shortages
+- `MarkerRequest`: Marker.name, Marker.lat, Marker.lng
+- `MarkerResponse`: Marker.id, Marker.name, Marker.lat, Marker.lng, Marker.shortages
 
 ### DTO Donation
-- `CreateDonation`: Marker.id, Donation.scheduledAt
-- `UpdateDonation`: Donation.donationStatus, Donation.donorBloodType, Donation.donatedAt
-- `Donation`: Donation.id, Marker.id, Donation.donorName(User.name), Donation.donationStatus, Donation.donorBloodType, Donation.scheduledAt, Donation.donatedAt
+- `DonationCreateRequest`: Marker.id, Donation.scheduledAt
+- `DonationUpdateRequest`: Donation.donationStatus, Donation.donorBloodType, Donation.donatedAt
+- `DonationResponse`: Donation.id, Marker.id, Donation.donorName(User.name), Donation.donationStatus, Donation.donorBloodType, Donation.scheduledAt, Donation.donatedAt
 
 ### DTO Announcement
-- `CreateAnnouncement`: Announcement.title, Announcement.content
-- `Announcement`: Announcement.id, Announcement.title, Announcement.content, Announcement.createdAt, Announcement.createdBy
+- `AnnouncementRequest`: Announcement.title, Announcement.content
+- `AnnouncementResponse`: Announcement.id, Announcement.title, Announcement.content, Announcement.createdAt, Announcement.createdBy(User.name)
 
 ## Permissions
 - Endpoints not listed below: any authenticated user.
@@ -106,6 +104,12 @@
 #### `POST /markers`
 - Returns `409 CONFLICT` if a marker with the same name already exists.
 - Returns `400 BAD REQUEST` if the latitude or the longitude is out of range.
+- String fields must be trimmed.
+
+#### `PUT /markers/{id}`
+- Returns `409 CONFLICT` if a marker with the same name excluding itself already exists.
+- Returns `400 BAD REQUEST` if the latitude or the longitude is out of range.
+- String fields must be trimmed.
 
 ### Donations
 
@@ -119,3 +123,8 @@
 
 #### `DELETE /donations/{id}`
 - Returns `409 CONFLICT` if the donation status is not `PENDING`.
+
+### Announcements
+
+#### `POST /announcement`
+- String fields must be trimmed.
