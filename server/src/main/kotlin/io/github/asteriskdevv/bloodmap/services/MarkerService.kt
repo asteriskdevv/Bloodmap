@@ -1,6 +1,8 @@
 package io.github.asteriskdevv.bloodmap.services
 
 import io.github.asteriskdevv.bloodmap.dto.MarkerResponse
+import io.github.asteriskdevv.bloodmap.enums.BloodType
+import io.github.asteriskdevv.bloodmap.exceptions.MarkerNotFoundException
 import io.github.asteriskdevv.bloodmap.repositories.MarkerRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -15,8 +17,13 @@ class MarkerService(
         return markers.map { marker -> MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng) }
     }
 
+    fun getAllMarkersWithShortage(shortage: List<BloodType>): List<MarkerResponse> {
+        val markers = markerRepository.findAllByShortages(shortage)
+        return markers.map { marker -> MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng) }
+    }
+
     fun getMarker(id: Long): MarkerResponse {
-        val marker = markerRepository.findByIdAndDeletedAtIsNull(id)
+        val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
         return MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng)
     }
 
