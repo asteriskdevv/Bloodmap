@@ -48,7 +48,7 @@
 ### DTO Marker
 - `CreateMarker`: Marker.name, Marker.lat, Marker.lng
 - `UpdateMarker`: Marker.name, Marker.lat, Marker.lng
-- `Marker`: Marker.id, Marker.name, Marker.latitude, Marker.longitude, Marker.shortages
+- `Marker`: Marker.id, Marker.name, Marker.lat, Marker.lng, Marker.shortages
 
 ### DTO Donation
 - `CreateDonation`: Marker.id, Donation.scheduledAt
