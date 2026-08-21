@@ -33,8 +33,7 @@ class MarkerService(
     fun setMarker(markerRequest: MarkerRequest) : MarkerResponse {
         val marker = MarkerRequest.toEntity(markerRequest)
         if(markerRepository.existsByName(marker.name)) throw MarkerAlreadyExistsException(marker.name)
-        else markerRepository.save(marker)
-        return MarkerResponse.convertFrom(marker)
+        else return MarkerResponse.convertFrom(markerRepository.save(marker))
     }
 
 //    fun getDeletedMarkers(): List<MarkerResponse> {
