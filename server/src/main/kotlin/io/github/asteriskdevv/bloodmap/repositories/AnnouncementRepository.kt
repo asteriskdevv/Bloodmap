@@ -1,0 +1,13 @@
+package io.github.asteriskdevv.bloodmap.repositories
+
+import io.github.asteriskdevv.bloodmap.entities.Announcement
+import org.springframework.data.jpa.repository.JpaRepository
+
+interface AnnouncementRepository : JpaRepository<Announcement, Long> {
+    // --- Finder: Actually finds and returns value --- //
+
+    // --- Questioner: Checks if the value exists --- //
+
+    // --- Manual queries: Complex queries that can't be described in method queries --- //
+
+}

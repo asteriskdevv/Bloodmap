@@ -37,4 +37,9 @@ class Marker(
     @CollectionTable(name = "marker_blood_shortages", joinColumns = [JoinColumn(name = "marker_id")])
     @Enumerated(EnumType.STRING)
     var shortages: Set<BloodType> = emptySet()
-)
+) {
+    fun exclude() {
+        deletedAt = Instant.now()
+        name = name + "_deleted_" + deletedAt
+    }
+}

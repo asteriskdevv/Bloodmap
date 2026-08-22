@@ -52,9 +52,18 @@ class MarkerService(
 
     @Transactional(readOnly = false)
     fun putShortages(id: Long, shortageRequest: ShortageRequest) {
+        // --- firebase uid authentication to be implemented --- //
         val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
         marker.shortages = shortageRequest.fromListToSet()
     }
+
+    @Transactional(readOnly = false)
+    fun deleteMarker(id: Long) {
+        // --- firebase uid authentication to be implemented --- //
+        val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
+        marker.exclude()
+    }
+
 
 
 //    fun getDeletedMarkers(): List<MarkerResponse> {
