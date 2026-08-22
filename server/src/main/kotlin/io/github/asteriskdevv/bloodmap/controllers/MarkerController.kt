@@ -4,6 +4,7 @@ import io.github.asteriskdevv.bloodmap.dto.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.MarkerResponse
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.services.MarkerService
+import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -31,7 +32,7 @@ class MarkerController(
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/markers")
-    fun createMarker(@RequestBody markerRequest: MarkerRequest) : MarkerResponse {
+    fun createMarker(@Valid @RequestBody markerRequest: MarkerRequest) : MarkerResponse {
         return markerService.setMarker(markerRequest)
     }
 
