@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -34,6 +35,11 @@ class MarkerController(
     @PostMapping("/markers")
     fun createMarker(@Valid @RequestBody markerRequest: MarkerRequest) : MarkerResponse {
         return markerService.setMarker(markerRequest)
+    }
+
+    @PutMapping("/markers/{id}")
+    fun updateMarker(@PathVariable("id") id: Long, @Valid @RequestBody markerRequest: MarkerRequest) : MarkerResponse {
+        return markerService.putMarker(id, markerRequest)
     }
 
 

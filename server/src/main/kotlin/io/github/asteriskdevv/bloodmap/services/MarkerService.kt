@@ -36,6 +36,19 @@ class MarkerService(
         else return MarkerResponse.convertFrom(markerRepository.save(marker))
     }
 
+    @Transactional(readOnly = false)
+    fun putMarker(id: Long, markerRequest: MarkerRequest) : MarkerResponse {
+        val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
+        if(markerRepository.existsByNameAndIdNot(markerRequest.name.trim(), id)) {
+            throw MarkerAlreadyExistsException(markerRequest.name)
+        } else {
+            marker.name = markerRequest.name.trim()
+            marker.lat = markerRequest.lat
+            marker.lng = markerRequest.lng
+        }
+        return MarkerResponse.convertFrom(marker)
+    }
+
 //    fun getDeletedMarkers(): List<MarkerResponse> {
 //        val markers = markerRepository.findAllByDeletedAtIsNotNull()
 //        return markers.map { marker -> MarkerResponse.convertFrom(marker) }
