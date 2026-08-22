@@ -17,7 +17,7 @@ Foreign Keys are highlightened for visibility.
 | Field | ValueType | KeyType | Nullable | Description | Constraints |
 | --- | --- | --- | --- | --- | --- |
 | id | Bigint | Primary Key | X | Internal ID to distinguish the marker | |
-| name | Varchar(100) | Unique Key | X | name for the marker | When marker is deleted, marker name is renamed to `{name}_deleted_{deleted_at}` |
+| name | Varchar(150) | Unique Key | X | name for the marker | When marker is deleted, marker name is renamed to `{name}_deleted_{deleted_at}` |
 | lat | Double precision | Attribute | X | Latitude for the marker | CHECK will be applied to ensure latitude is between -90 to 90 |
 | lng | Double precision | Attribute | X | Longitude for the marker | CHECK will be applied to ensure longitude is between -180 to 180 |
 | deleted_at | Timestamp | Attribute | O | Timestamp for logical deletion | |
