@@ -19,7 +19,7 @@ class MarkerService(
         return markers.map { marker -> MarkerResponse.convertFrom(marker) }
     }
 
-    fun getAllMarkersWithShortage(shortages: List<BloodType>?): List<MarkerResponse> {
+    fun getAllMarkersWithShortage(shortages: List<BloodType>): List<MarkerResponse> {
         val markers = markerRepository.findAllByShortages(shortages)
         return markers.map { marker -> MarkerResponse.convertFrom(marker) }
     }
