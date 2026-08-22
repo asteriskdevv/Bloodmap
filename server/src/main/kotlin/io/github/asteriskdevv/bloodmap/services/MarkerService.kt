@@ -31,7 +31,7 @@ class MarkerService(
 
     @Transactional(readOnly = false)
     fun setMarker(markerRequest: MarkerRequest) : MarkerResponse {
-        val marker = MarkerRequest.toEntity(markerRequest)
+        val marker = markerRequest.toEntity()
         if(markerRepository.existsByName(marker.name)) throw MarkerAlreadyExistsException(marker.name)
         else return MarkerResponse.convertFrom(markerRepository.save(marker))
     }

@@ -15,9 +15,7 @@ data class MarkerRequest(
     @DecimalMax("180")
     val lng: Double
 ) {
-    companion object {
-        fun toEntity(markerRequest: MarkerRequest) : Marker {
-            return Marker(name = markerRequest.name.trim(), lat = markerRequest.lat, lng = markerRequest.lng)
-        }
+    fun toEntity() : Marker {
+        return Marker(name = name.trim(), lat = lat, lng = lng)
     }
 }
