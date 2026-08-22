@@ -4,9 +4,11 @@ import io.github.asteriskdevv.bloodmap.entities.Marker
 import jakarta.validation.constraints.DecimalMax
 import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
 
 data class MarkerRequest(
     @NotBlank
+    @Size(max = 100)
     val name: String,
     @DecimalMin("-90")
     @DecimalMax("90")

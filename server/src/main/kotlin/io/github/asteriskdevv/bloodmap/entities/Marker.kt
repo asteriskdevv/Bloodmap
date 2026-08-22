@@ -20,7 +20,7 @@ class Marker(
     @GeneratedValue
     val id: Long? = null,
 
-    @Column(name = "name", length = 100, nullable = false, unique = true)
+    @Column(name = "name", length = 150, nullable = false, unique = true)
     var name: String,
 
     @Column(name = "lat", nullable = false)
@@ -40,6 +40,6 @@ class Marker(
 ) {
     fun exclude() {
         deletedAt = Instant.now()
-        name = name + "_deleted_" + deletedAt
+        name = "${name}_deleted_${deletedAt}"
     }
 }
