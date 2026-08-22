@@ -2,6 +2,7 @@ package io.github.asteriskdevv.bloodmap.services
 
 import io.github.asteriskdevv.bloodmap.dto.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.MarkerResponse
+import io.github.asteriskdevv.bloodmap.dto.ShortageRequest
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerAlreadyExistsException
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerNotFoundException
@@ -19,7 +20,7 @@ class MarkerService(
         return markers.map { marker -> MarkerResponse.convertFrom(marker) }
     }
 
-    fun getAllMarkersWithShortage(shortages: List<BloodType>): List<MarkerResponse> {
+    fun getAllMarkersWithShortages(shortages: List<BloodType>): List<MarkerResponse> {
         val markers = markerRepository.findAllByShortages(shortages)
         return markers.map { marker -> MarkerResponse.convertFrom(marker) }
     }
@@ -48,6 +49,13 @@ class MarkerService(
         }
         return MarkerResponse.convertFrom(marker)
     }
+
+    @Transactional(readOnly = false)
+    fun putShortages(id: Long, shortageRequest: ShortageRequest) {
+        val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
+        marker.shortages = shortageRequest.fromListToSet()
+    }
+
 
 //    fun getDeletedMarkers(): List<MarkerResponse> {
 //        val markers = markerRepository.findAllByDeletedAtIsNotNull()

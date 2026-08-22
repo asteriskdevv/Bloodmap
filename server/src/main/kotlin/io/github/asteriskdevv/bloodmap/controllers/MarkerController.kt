@@ -2,6 +2,7 @@ package io.github.asteriskdevv.bloodmap.controllers
 
 import io.github.asteriskdevv.bloodmap.dto.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.MarkerResponse
+import io.github.asteriskdevv.bloodmap.dto.ShortageRequest
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.services.MarkerService
 import jakarta.validation.Valid
@@ -22,7 +23,7 @@ class MarkerController(
     @GetMapping("/markers")
     fun getMarkers(@RequestParam(required = false) shortages: List<BloodType>?): List<MarkerResponse> {
         if(shortages.isNullOrEmpty()) return markerService.getAllMarkers()
-        else return markerService.getAllMarkersWithShortage(shortages)
+        else return markerService.getAllMarkersWithShortages(shortages)
 //        return markerService.getAllMarkers()
     }
 
@@ -42,6 +43,11 @@ class MarkerController(
         return markerService.putMarker(id, markerRequest)
     }
 
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PutMapping("/markers/{id}/shortages")
+    fun putShortages(@PathVariable("id") id: Long, @RequestBody shortageRequest: ShortageRequest) {
+        markerService.putShortages(id, shortageRequest)
+    }
 
 //    @GetMapping("/deletedMarkers")
 //    fun getDeletedMarkers(): List<MarkerResponse> {
