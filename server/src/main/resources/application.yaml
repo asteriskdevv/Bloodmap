@@ -7,5 +7,7 @@ spring:
         jwt:
           issuer-uri: https://securetoken.google.com/bloodmap-39d4b
           audiences: [bloodmap-39d4b]
+  config:
+    import: file:.env[.properties]
 
 
