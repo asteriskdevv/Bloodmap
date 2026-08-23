@@ -41,5 +41,4 @@ class User (
 
     @Column(name = "deleted_at", nullable = true)
     var deletedAt: Instant? = null
-
-    )
+)
