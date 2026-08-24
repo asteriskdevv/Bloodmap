@@ -8,6 +8,7 @@ import io.github.asteriskdevv.bloodmap.exceptions.MarkerNotFoundException
 import io.github.asteriskdevv.bloodmap.exceptions.UserAlreadyAppliedOrApprovedException
 import io.github.asteriskdevv.bloodmap.exceptions.UserAlreadyAssignedException
 import io.github.asteriskdevv.bloodmap.exceptions.UserNameRequiredException
+import io.github.asteriskdevv.bloodmap.exceptions.UserNotAssignedException
 import io.github.asteriskdevv.bloodmap.helpers.RoleChecker
 import io.github.asteriskdevv.bloodmap.repositories.MarkerRepository
 import io.github.asteriskdevv.bloodmap.repositories.UserRepository
@@ -54,4 +55,16 @@ class UserService(
         else throw UserAlreadyAssignedException()
         return UserResponse.convertFrom(user)
     }
+
+    @Transactional(readOnly = false)
+    fun deleteAssignedMarker(jwt: Jwt, markerId: Long) : UserResponse {
+        val user = roleChecker.requireStaff(jwt)
+
+        val marker = markerRepository.findByIdAndDeletedAtIsNull(markerId) ?: throw MarkerNotFoundException(markerId)
+        if(user.assignedMarker != null) user.assignedMarker = null
+        else throw UserNotAssignedException()
+        return UserResponse.convertFrom(user)
+    }
+
+    // --- role: ADMIN --- //
 }

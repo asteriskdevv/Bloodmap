@@ -6,6 +6,7 @@ import io.github.asteriskdevv.bloodmap.entities.Marker
 import io.github.asteriskdevv.bloodmap.services.UserService
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
@@ -31,7 +32,12 @@ class UserController(
     // --- role: STAFF --- //
     @PutMapping("/me/assigned-marker")
     fun putAssignedMarker(@AuthenticationPrincipal jwt: Jwt, @RequestBody markerId: Long) : UserResponse {
-        return userService.putAssignedMarker(jwt)
+        return userService.putAssignedMarker(jwt, markerId)
+    }
+
+    @DeleteMapping("/me/assigned-marker")
+    fun deleteAssignedMarker(@AuthenticationPrincipal jwt: Jwt, @RequestBody markerId: Long) : UserResponse {
+        return userService.deleteAssignedMarker(jwt, markerId)
     }
 
     // --- role: ADMIN --- //
