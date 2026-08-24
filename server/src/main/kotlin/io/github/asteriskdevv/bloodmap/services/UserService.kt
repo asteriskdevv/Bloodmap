@@ -16,10 +16,12 @@ class UserService(
     @Transactional(readOnly = false)
     fun getMe(jwt: Jwt) : UserResponse {
         val user = userRepository.findByFirebaseUidAndDeletedAtIsNull(requireNotNull(jwt.subject))
+        val name = jwt.getClaimAsString("name") ?: throw UserNameRequiredException()
         if(user == null) return UserResponse.convertFrom(userRepository.save(
-                User(firebaseUid = requireNotNull(jwt.subject), name = jwt.getClaimAsString("name")
-                    ?: throw UserNameRequiredException()
-                )))
-        else return UserResponse.convertFrom(user)
+                User(firebaseUid = requireNotNull(jwt.subject), name = name)))
+        else {
+            if(user.name != name) user.name = name
+            return UserResponse.convertFrom(user)
+        }
     }
 }

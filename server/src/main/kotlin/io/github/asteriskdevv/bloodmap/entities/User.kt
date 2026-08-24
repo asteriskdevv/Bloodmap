@@ -25,7 +25,7 @@ class User (
     val firebaseUid: String,
 
     @Column(name = "name", length = 100, nullable = false)
-    val name: String,
+    var name: String,
 
     @Enumerated(EnumType.STRING)
     @Column(name = "staff_application", nullable = true)

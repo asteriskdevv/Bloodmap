@@ -58,7 +58,8 @@
 - `AnnouncementResponse`: Announcement.id, Announcement.title, Announcement.content, Announcement.createdAt, Announcement.createdBy(User.name)
 
 ## Permissions
-- Endpoints not listed below: any authenticated user.
+- All Endpoints require valid ID token.
+- ANYONE is an authenticated user with any roles.
 
 | Endpoint | Who |
 | --- | --- |
@@ -91,6 +92,10 @@
 
 #### `POST /me/staff-application`
 - Returns `409 CONFLICT` if the user already has a `PENDING` application.
+
+#### `GET /me`
+- Fetched automatically after registration for `email / password`, and login or registration for `Google account` for database provisioning.
+- returns `403 FORBIDDEN` if name is null(not provided).
 
 ### Markers
 - All HTTP methods should always exclude the result WHERE `deletedAt` is not NULL.
