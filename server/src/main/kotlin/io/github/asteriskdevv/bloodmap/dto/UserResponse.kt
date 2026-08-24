@@ -6,7 +6,7 @@ import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 
 data class UserResponse(
     val id: Long,
-    val name: String?,
+    val name: String,
     val role: Role,
     val staffApplication: StaffApplication?,
     val assignedMarker: Long?

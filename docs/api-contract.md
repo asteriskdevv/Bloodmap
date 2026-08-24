@@ -67,8 +67,8 @@
 | `DELETE /markers/{id}` | ADMIN |
 | `PUT /markers/{id}/shortages` | STAFF assigned to that marker |
 | `GET /markers/{id}/donations` | STAFF assigned to that marker |
-| `GET /markers` | ANYONE, ANONYMOUS |
-| `GET /markers/{id}` | ANYONE, ANONYMOUS |
+| `GET /markers` | ANYONE |
+| `GET /markers/{id}` | ANYONE |
 | `POST /donations` | USER |
 | `PATCH /donations/{id}` | STAFF assigned to the donation's marker |
 | `DELETE /donations/{id}` | The user who created the reservation |
@@ -78,7 +78,7 @@
 | `PATCH /users/{id}` | ADMIN |
 | `POST /announcements` | ADMIN |
 | `DELETE /announcements/{id}` | ADMIN |
-| `GET /announcements` | ANYONE, ANONYMOUS |
+| `GET /announcements` | ANYONE |
 
 ## Boundaries
 

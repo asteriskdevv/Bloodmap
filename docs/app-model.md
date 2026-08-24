@@ -7,7 +7,7 @@
 | --- | --- | --- | --- |
 | id | Long | X | Internal ID to distinguish the user from the database |
 | firebaseUid | String | X | Identifier issued by firebase |
-| name | String | O | If value exists, full name. Otherwise anonymous |
+| name | String | X | full name. |
 | staffApplication | Enum | O | If value exists, status is either PENDING or REJECTED. Otherwise, user did not apply to be a staff |
 
 ### Staff
@@ -46,7 +46,7 @@
 | --- | --- | --- | --- |
 | id | Long | X | Internal ID to distinguish the donation |
 | donorId | Long | X | Internal ID to distinguish the donor by ID |
-| donorName | String | O | If value exists, displays donor's name. Otherwise, anonymous |
+| donorName | String | X | displays donor's name. |
 | donorBloodType | Enum | O | If value exists, blood type of the donor. Otherwise, not provided by the staff yet. |
 | donatedAt | Timestamp | O | If value exists, when a donation was made. Otherwise, donation was not made yet. |
 | donatedMarker | Long | X | Internal ID to distinguish which marker a donation was made |

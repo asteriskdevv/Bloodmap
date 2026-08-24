@@ -7,7 +7,7 @@ Foreign Keys are highlightened for visibility.
 | --- | --- | --- | --- | --- | --- |
 | id | Bigint | Primary Key | X | Internal ID to distinguish the user | |
 | firebase_uid | Varchar(128) | Unique Key | X | Identifier issued by firebase | |
-| name | Varchar(100)| Attribute | O | If value exists, full name. Otherwise, anonymous | |
+| name | Varchar(100)| Attribute | X | full name | |
 | staff_application | Varchar(20) | Attribute | O | Originally was an enum variable. See Enums below | Only when role == USER will have this value |
 | role | Varchar(20) | Attribute | X | Originally was different model class. See Enums below | |
 | **assigned_marker_id** | Bigint | Foreign Key | O | Marker ID to distinguish what marker is a user assigned to. | |

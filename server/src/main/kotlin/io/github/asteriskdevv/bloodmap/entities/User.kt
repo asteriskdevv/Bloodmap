@@ -24,8 +24,8 @@ class User (
     @Column(name = "firebase_uid", length = 128, nullable = false, unique = true)
     val firebaseUid: String,
 
-    @Column(name = "name", length = 100, nullable = true)
-    val name: String?,
+    @Column(name = "name", length = 100, nullable = false)
+    val name: String,
 
     @Enumerated(EnumType.STRING)
     @Column(name = "staff_application", nullable = true)
