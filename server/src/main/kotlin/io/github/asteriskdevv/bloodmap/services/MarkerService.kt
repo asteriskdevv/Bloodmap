@@ -7,8 +7,10 @@ import io.github.asteriskdevv.bloodmap.entities.User
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerAlreadyExistsException
+import io.github.asteriskdevv.bloodmap.exceptions.MarkerIncorrectReferenceException
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerNotFoundException
 import io.github.asteriskdevv.bloodmap.exceptions.UserIncorrectRoleException
+import io.github.asteriskdevv.bloodmap.exceptions.UserNotAssignedException
 import io.github.asteriskdevv.bloodmap.exceptions.UserNotFoundException
 import io.github.asteriskdevv.bloodmap.helpers.RoleChecker
 import io.github.asteriskdevv.bloodmap.repositories.MarkerRepository
@@ -46,10 +48,12 @@ class MarkerService(
     // --- role: STAFF --- //
     @Transactional(readOnly = false)
     fun putShortages(jwt: Jwt, id: Long, shortageRequest: ShortageRequest) {
-        roleChecker.requireStaff(jwt)
+        val user = roleChecker.requireStaff(jwt)
 
         val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
-        marker.shortages = shortageRequest.fromListToSet()
+        user.assignedMarker ?: throw UserNotAssignedException()
+        if(user.assignedMarker?.id == id) marker.shortages = shortageRequest.fromListToSet()
+        else throw MarkerIncorrectReferenceException(marker.id)
     }
 
     // --- role: ADMIN --- //
