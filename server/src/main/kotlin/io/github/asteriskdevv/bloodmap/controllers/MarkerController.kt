@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController
 class MarkerController(
     private val markerService: MarkerService
 ) {
-    // --- role: ANYONE --- ///
+    // --- role: ANYONE --- //
     @GetMapping("/markers")
     fun getMarkers(@RequestParam(required = false) shortages: List<BloodType>?): List<MarkerResponse> {
         if(shortages.isNullOrEmpty()) return markerService.getAllMarkers()
@@ -36,6 +36,14 @@ class MarkerController(
         return markerService.getMarker(id)
     }
 
+    // --- role: STAFF --- //
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PutMapping("/markers/{id}/shortages")
+    fun putShortages(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @RequestBody shortageRequest: ShortageRequest) {
+        markerService.putShortages(jwt, id, shortageRequest)
+    }
+
+
     // --- role: ADMIN --- //
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/markers")
@@ -46,12 +54,6 @@ class MarkerController(
     @PutMapping("/markers/{id}")
     fun updateMarker(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @Valid @RequestBody markerRequest: MarkerRequest) : MarkerResponse {
         return markerService.putMarker(jwt, id, markerRequest)
-    }
-
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PutMapping("/markers/{id}/shortages")
-    fun putShortages(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @RequestBody shortageRequest: ShortageRequest) {
-        markerService.putShortages(jwt, id, shortageRequest)
     }
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
