@@ -1,4 +1,9 @@
 package io.github.asteriskdevv.bloodmap.exceptions
 
-class UserNameRequiredException {
+import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.ResponseStatus
+
+@ResponseStatus(value = HttpStatus.FORBIDDEN)
+class UserNameRequiredException() : RuntimeException() {
+    override val message: String = "Username required"
 }
