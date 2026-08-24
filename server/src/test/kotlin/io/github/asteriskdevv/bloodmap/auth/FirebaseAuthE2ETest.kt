@@ -33,4 +33,21 @@ class FirebaseAuthE2ETest {
         }
         println(response)
     }
+
+    @Test
+    fun signIn() {
+        val key = requireNotNull(environment.getProperty("firebase.web-api-key"))
+        val response = try {
+            RestClient.create().post()
+                .uri("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={key}", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(SignInRequest(email, password))
+                .retrieve()
+                .body(String::class.java)
+
+        } catch(e: RestClientResponseException) {
+            throw IllegalStateException("Could not login ${e.message} ${e.responseBodyAsString}")
+        }
+        println(response)
+    }
 }
