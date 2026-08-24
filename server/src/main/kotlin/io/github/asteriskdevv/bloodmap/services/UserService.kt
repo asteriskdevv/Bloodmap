@@ -47,23 +47,21 @@ class UserService(
 
     // --- role: STAFF --- //
     @Transactional(readOnly = false)
-    fun putAssignedMarker(jwt: Jwt, markerId: Long) : UserResponse {
+    fun putAssignedMarker(jwt: Jwt, markerId: Long) {
         val user = roleChecker.requireStaff(jwt)
 
         val marker = markerRepository.findByIdAndDeletedAtIsNull(markerId) ?: throw MarkerNotFoundException(markerId)
         if(user.assignedMarker == null) user.assignedMarker = marker
         else throw UserAlreadyAssignedException()
-        return UserResponse.convertFrom(user)
     }
 
     @Transactional(readOnly = false)
-    fun deleteAssignedMarker(jwt: Jwt, markerId: Long) : UserResponse {
+    fun deleteAssignedMarker(jwt: Jwt, markerId: Long) {
         val user = roleChecker.requireStaff(jwt)
 
         val marker = markerRepository.findByIdAndDeletedAtIsNull(markerId) ?: throw MarkerNotFoundException(markerId)
         if(user.assignedMarker != null) user.assignedMarker = null
         else throw UserNotAssignedException()
-        return UserResponse.convertFrom(user)
     }
 
     // --- role: ADMIN --- //

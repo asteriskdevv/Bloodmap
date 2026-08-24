@@ -3,7 +3,10 @@ package io.github.asteriskdevv.bloodmap.controllers
 
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
 import io.github.asteriskdevv.bloodmap.entities.Marker
+import io.github.asteriskdevv.bloodmap.enums.BloodType
+import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.services.UserService
+import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -11,6 +14,8 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
@@ -24,19 +29,22 @@ class UserController(
     }
 
     // --- role: USER --- //
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @PostMapping("/me/staff-application")
-    fun setStaffApplication(@AuthenticationPrincipal jwt: Jwt) : UserResponse {
-        return userService.setStaffApplication(jwt)
+    fun setStaffApplication(@AuthenticationPrincipal jwt: Jwt) {
+        userService.setStaffApplication(jwt)
     }
 
     // --- role: STAFF --- //
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @PutMapping("/me/assigned-marker")
-    fun putAssignedMarker(@AuthenticationPrincipal jwt: Jwt, @RequestBody markerId: Long) : UserResponse {
+    fun putAssignedMarker(@AuthenticationPrincipal jwt: Jwt, @RequestBody markerId: Long) {
         return userService.putAssignedMarker(jwt, markerId)
     }
 
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/me/assigned-marker")
-    fun deleteAssignedMarker(@AuthenticationPrincipal jwt: Jwt, @RequestBody markerId: Long) : UserResponse {
+    fun deleteAssignedMarker(@AuthenticationPrincipal jwt: Jwt, @RequestBody markerId: Long) {
         return userService.deleteAssignedMarker(jwt, markerId)
     }
 
