@@ -44,8 +44,8 @@ class UserController(
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/me/assigned-marker")
-    fun deleteAssignedMarker(@AuthenticationPrincipal jwt: Jwt, @RequestBody markerId: Long) {
-        return userService.deleteAssignedMarker(jwt, markerId)
+    fun deleteAssignedMarker(@AuthenticationPrincipal jwt: Jwt) {
+        return userService.deleteAssignedMarker(jwt)
     }
 
     // --- role: ADMIN --- //

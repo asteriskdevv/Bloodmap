@@ -56,10 +56,9 @@ class UserService(
     }
 
     @Transactional(readOnly = false)
-    fun deleteAssignedMarker(jwt: Jwt, markerId: Long) {
+    fun deleteAssignedMarker(jwt: Jwt) {
         val user = roleChecker.requireStaff(jwt)
 
-        val marker = markerRepository.findByIdAndDeletedAtIsNull(markerId) ?: throw MarkerNotFoundException(markerId)
         if(user.assignedMarker != null) user.assignedMarker = null
         else throw UserNotAssignedException()
     }
