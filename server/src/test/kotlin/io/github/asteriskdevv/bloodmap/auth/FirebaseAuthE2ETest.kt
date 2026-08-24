@@ -1,15 +1,21 @@
 package io.github.asteriskdevv.bloodmap.auth
 
+import io.github.asteriskdevv.bloodmap.dto.UserResponse
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.core.env.Environment
+import org.springframework.http.HttpEntity
+import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.security.oauth2.jwt.JwtDecoder
+import org.springframework.test.web.servlet.client.RestTestClient
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientResponseException
 
+@AutoConfigureRestTestClient
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Tag("authE2E")
 class FirebaseAuthE2ETest {
@@ -17,6 +23,9 @@ class FirebaseAuthE2ETest {
     lateinit var jwtDecoder: JwtDecoder
     @Autowired
     lateinit var environment: Environment
+    @Autowired
+    lateinit var restTestClient: RestTestClient
+
     val email: String = "example@example.com"
     val password: String = "examplePassword"
     val name: String = "John Doe"
@@ -56,9 +65,9 @@ class FirebaseAuthE2ETest {
     return requireNotNull(response)
     }
 
-    @Test
-    fun signInAndUpdateName() {
-        val idToken = signIn().idToken
+//    @Test
+    fun updateName(idToken: String) : UpdateResponse {
+//        val idToken = signIn().idToken
         val key = requireNotNull(environment.getProperty("firebase.web-api-key"))
         val response = try {
             RestClient.create().post()
@@ -66,16 +75,37 @@ class FirebaseAuthE2ETest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(UpdateRequest(idToken,name))
                 .retrieve()
-                .body(String::class.java)
+                .body(UpdateResponse::class.java)
         } catch(e: RestClientResponseException) {
             throw IllegalStateException("Could not update name ${e.message} ${e.responseBodyAsString}")
         }
-        println(response)
+    return requireNotNull(response)
+//        println(response)
+    }
+
+//    @Test
+    fun decodeToken(idToken: String) : Map<String, Any> {
+//        val idToken = signIn().idToken
+        return jwtDecoder.decode(idToken).claims
     }
 
     @Test
-    fun decodeToken() {
-        val idToken = signIn().idToken
-        println(jwtDecoder.decode(idToken).claims)
+    fun authFlow() {
+        val idToken = signUp().idToken
+        val response = updateName(idToken)
+        val idTokenAfterSignIn = signIn().idToken
+
+        println("Register\n" + decodeToken(idToken))
+        println("After Login\n" + decodeToken(idTokenAfterSignIn))
+
+        val meResponse = restTestClient.get()
+            .uri("/me")
+            .headers { it.setBearerAuth(idTokenAfterSignIn) }
+            .exchange()
+            .expectStatus().isOk
+            .expectBody(UserResponse::class.java)
+            .returnResult()
+            .responseBody
+        println("/me\n" + meResponse)
     }
 }
