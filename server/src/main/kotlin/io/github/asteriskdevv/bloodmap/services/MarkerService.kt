@@ -3,18 +3,28 @@ package io.github.asteriskdevv.bloodmap.services
 import io.github.asteriskdevv.bloodmap.dto.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.MarkerResponse
 import io.github.asteriskdevv.bloodmap.dto.ShortageRequest
+import io.github.asteriskdevv.bloodmap.entities.User
 import io.github.asteriskdevv.bloodmap.enums.BloodType
+import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerAlreadyExistsException
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerNotFoundException
+import io.github.asteriskdevv.bloodmap.exceptions.UserIncorrectRoleException
+import io.github.asteriskdevv.bloodmap.exceptions.UserNotFoundException
+import io.github.asteriskdevv.bloodmap.helpers.RoleChecker
 import io.github.asteriskdevv.bloodmap.repositories.MarkerRepository
+import io.github.asteriskdevv.bloodmap.repositories.UserRepository
+import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 @Transactional(readOnly = true)
 class MarkerService(
-    private val markerRepository: MarkerRepository
+    private val markerRepository: MarkerRepository,
+    private val userRepository: UserRepository,
+    private val roleChecker: RoleChecker
 ) {
+    // --- role: ANYONE --- //
     fun getAllMarkers(): List<MarkerResponse> {
         val markers = markerRepository.findAllByDeletedAtIsNull()
         return markers.map { marker -> MarkerResponse.convertFrom(marker) }
@@ -30,15 +40,32 @@ class MarkerService(
         return MarkerResponse.convertFrom(marker)
     }
 
+    // --- role: USER --- //
+
+
+    // --- role: STAFF --- //
     @Transactional(readOnly = false)
-    fun setMarker(markerRequest: MarkerRequest) : MarkerResponse {
+    fun putShortages(jwt: Jwt, id: Long, shortageRequest: ShortageRequest) {
+        roleChecker.requireStaff(jwt)
+
+        val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
+        marker.shortages = shortageRequest.fromListToSet()
+    }
+
+    // --- role: ADMIN --- //
+    @Transactional(readOnly = false)
+    fun setMarker(jwt: Jwt, markerRequest: MarkerRequest) : MarkerResponse {
+        roleChecker.requireAdmin(jwt)
+
         val marker = markerRequest.toEntity()
         if(markerRepository.existsByName(marker.name)) throw MarkerAlreadyExistsException(marker.name)
         else return MarkerResponse.convertFrom(markerRepository.save(marker))
     }
 
     @Transactional(readOnly = false)
-    fun putMarker(id: Long, markerRequest: MarkerRequest) : MarkerResponse {
+    fun putMarker(jwt: Jwt, id: Long, markerRequest: MarkerRequest) : MarkerResponse {
+        roleChecker.requireAdmin(jwt)
+
         val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
         if(markerRepository.existsByNameAndIdNot(markerRequest.name.trim(), id)) {
             throw MarkerAlreadyExistsException(markerRequest.name)
@@ -51,18 +78,16 @@ class MarkerService(
     }
 
     @Transactional(readOnly = false)
-    fun putShortages(id: Long, shortageRequest: ShortageRequest) {
-        // --- firebase uid authentication to be implemented --- //
-        val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
-        marker.shortages = shortageRequest.fromListToSet()
-    }
+    fun deleteMarker(jwt: Jwt, id: Long) {
+        roleChecker.requireAdmin(jwt)
 
-    @Transactional(readOnly = false)
-    fun deleteMarker(id: Long) {
-        // --- firebase uid authentication to be implemented --- //
         val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
         marker.exclude()
     }
+
+
+
+
 
 
 

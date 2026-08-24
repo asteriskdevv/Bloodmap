@@ -7,6 +7,8 @@ import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.services.MarkerService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController
 class MarkerController(
     private val markerService: MarkerService
 ) {
+    // --- role: ANYONE --- ///
     @GetMapping("/markers")
     fun getMarkers(@RequestParam(required = false) shortages: List<BloodType>?): List<MarkerResponse> {
         if(shortages.isNullOrEmpty()) return markerService.getAllMarkers()
@@ -33,27 +36,28 @@ class MarkerController(
         return markerService.getMarker(id)
     }
 
+    // --- role: ADMIN --- //
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/markers")
-    fun createMarker(@Valid @RequestBody markerRequest: MarkerRequest) : MarkerResponse {
-        return markerService.setMarker(markerRequest)
+    fun createMarker(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody markerRequest: MarkerRequest) : MarkerResponse {
+        return markerService.setMarker(jwt, markerRequest)
     }
 
     @PutMapping("/markers/{id}")
-    fun updateMarker(@PathVariable("id") id: Long, @Valid @RequestBody markerRequest: MarkerRequest) : MarkerResponse {
-        return markerService.putMarker(id, markerRequest)
+    fun updateMarker(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @Valid @RequestBody markerRequest: MarkerRequest) : MarkerResponse {
+        return markerService.putMarker(jwt, id, markerRequest)
     }
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PutMapping("/markers/{id}/shortages")
-    fun putShortages(@PathVariable("id") id: Long, @RequestBody shortageRequest: ShortageRequest) {
-        markerService.putShortages(id, shortageRequest)
+    fun putShortages(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @RequestBody shortageRequest: ShortageRequest) {
+        markerService.putShortages(jwt, id, shortageRequest)
     }
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/markers/{id}")
-    fun deleteMarker(@PathVariable("id") id: Long) {
-        markerService.deleteMarker(id)
+    fun deleteMarker(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long) {
+        markerService.deleteMarker(jwt, id)
     }
 
 //    @GetMapping("/deletedMarkers")
