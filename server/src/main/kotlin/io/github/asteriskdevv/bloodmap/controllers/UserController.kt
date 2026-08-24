@@ -1,11 +1,13 @@
 package io.github.asteriskdevv.bloodmap.controllers
 
 
+import io.github.asteriskdevv.bloodmap.dto.AssignedMarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
 import io.github.asteriskdevv.bloodmap.entities.Marker
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.services.UserService
+import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
@@ -38,14 +40,14 @@ class UserController(
     // --- role: STAFF --- //
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PutMapping("/me/assigned-marker")
-    fun putAssignedMarker(@AuthenticationPrincipal jwt: Jwt, @RequestBody markerId: Long) {
-        return userService.putAssignedMarker(jwt, markerId)
+    fun putAssignedMarker(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody assignedMarkerRequest: AssignedMarkerRequest) {
+        userService.putAssignedMarker(jwt, assignedMarkerRequest)
     }
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/me/assigned-marker")
     fun deleteAssignedMarker(@AuthenticationPrincipal jwt: Jwt) {
-        return userService.deleteAssignedMarker(jwt)
+        userService.deleteAssignedMarker(jwt)
     }
 
     // --- role: ADMIN --- //

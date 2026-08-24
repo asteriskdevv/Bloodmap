@@ -1,5 +1,6 @@
 package io.github.asteriskdevv.bloodmap.services
 
+import io.github.asteriskdevv.bloodmap.dto.AssignedMarkerRequest
 import org.springframework.security.oauth2.jwt.Jwt
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
 import io.github.asteriskdevv.bloodmap.entities.User
@@ -37,20 +38,20 @@ class UserService(
 
     // --- role: USER --- //
     @Transactional(readOnly = false)
-    fun setStaffApplication(jwt: Jwt) : UserResponse {
+    fun setStaffApplication(jwt: Jwt) {
         val user = roleChecker.requireUser(jwt)
 
         if(user.staffApplication != StaffApplication.PENDING) user.staffApplication = StaffApplication.PENDING
         else throw UserAlreadyAppliedOrApprovedException()
-        return UserResponse.convertFrom(user)
     }
 
     // --- role: STAFF --- //
     @Transactional(readOnly = false)
-    fun putAssignedMarker(jwt: Jwt, markerId: Long) {
+    fun putAssignedMarker(jwt: Jwt, assignedMarkerRequest: AssignedMarkerRequest) {
         val user = roleChecker.requireStaff(jwt)
 
-        val marker = markerRepository.findByIdAndDeletedAtIsNull(markerId) ?: throw MarkerNotFoundException(markerId)
+        val marker = markerRepository.findByIdAndDeletedAtIsNull(assignedMarkerRequest.markerId) ?:
+        throw MarkerNotFoundException(assignedMarkerRequest.markerId)
         if(user.assignedMarker == null) user.assignedMarker = marker
         else throw UserAlreadyAssignedException()
     }
