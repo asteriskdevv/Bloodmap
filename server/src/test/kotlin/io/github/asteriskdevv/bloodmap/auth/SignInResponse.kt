@@ -1,6 +1,10 @@
 package io.github.asteriskdevv.bloodmap.auth
 
-data class SignInResponse(
-    val id: Long,
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 
+@JsonIgnoreProperties(ignoreUnknown = true)
+data class SignInResponse(
+    val idToken: String,
+    val localId: String,
+    val registered: Boolean
 )
