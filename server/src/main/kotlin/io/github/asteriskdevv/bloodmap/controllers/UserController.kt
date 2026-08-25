@@ -3,6 +3,7 @@ package io.github.asteriskdevv.bloodmap.controllers
 
 import io.github.asteriskdevv.bloodmap.dto.AssignedMarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
+import io.github.asteriskdevv.bloodmap.dto.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.entities.Marker
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
@@ -59,7 +60,7 @@ class UserController(
     }
 
     @PatchMapping("/users/{id}")
-    fun updateStaffApplication(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long) {
-        userService.updateStaffApplication(jwt, id)
+    fun updateStaffApplication(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, userUpdateRequest: UserUpdateRequest) {
+        userService.updateStaffApplication(jwt, id, userUpdateRequest)
     }
 }

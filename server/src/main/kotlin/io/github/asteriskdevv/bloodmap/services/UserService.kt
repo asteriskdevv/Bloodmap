@@ -3,13 +3,17 @@ package io.github.asteriskdevv.bloodmap.services
 import io.github.asteriskdevv.bloodmap.dto.AssignedMarkerRequest
 import org.springframework.security.oauth2.jwt.Jwt
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
+import io.github.asteriskdevv.bloodmap.dto.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.entities.User
 import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerNotFoundException
 import io.github.asteriskdevv.bloodmap.exceptions.UserAlreadyAppliedOrApprovedException
 import io.github.asteriskdevv.bloodmap.exceptions.UserAlreadyAssignedException
+import io.github.asteriskdevv.bloodmap.exceptions.UserAlreadyStaffORAdminException
+import io.github.asteriskdevv.bloodmap.exceptions.UserInvalidDecisionException
 import io.github.asteriskdevv.bloodmap.exceptions.UserNameRequiredException
+import io.github.asteriskdevv.bloodmap.exceptions.UserNotAppliedOrApprovedException
 import io.github.asteriskdevv.bloodmap.exceptions.UserNotAssignedException
 import io.github.asteriskdevv.bloodmap.exceptions.UserNotFoundException
 import io.github.asteriskdevv.bloodmap.helpers.RoleChecker
@@ -75,18 +79,21 @@ class UserService(
     }
 
     @Transactional(readOnly = false)
-    fun updateStaffApplication(jwt: Jwt, id: Long) {
+    fun updateStaffApplication(jwt: Jwt, id: Long, userUpdateRequest: UserUpdateRequest) {
         roleChecker.requireAdmin(jwt)
 
         val user = userRepository.findByIdAndDeletedAtIsNull(id) ?: throw UserNotFoundException()
-        if(user.staffApplication == StaffApplication.PENDING) {
-            if(user.role == Role.USER) {
-                user.staffApplication = null
-                user.role = Role.STAFF
+        val decision = userUpdateRequest.applicationDecision
+        if(decision != StaffApplication.PENDING) {
+            if(user.staffApplication == StaffApplication.PENDING) {
+                if(user.role == Role.USER) {
+                    user.staffApplication = decision
+                    if(decision == StaffApplication.APPROVED) user.role = Role.STAFF
+                }
+                else throw UserAlreadyStaffORAdminException()
             }
-            else throw UserAlreadyAppliedOrApprovedException()
-
+            else throw UserNotAppliedOrApprovedException()
         }
-        else throw UserAlreadyAppliedOrApprovedException()
+        else throw UserInvalidDecisionException()
     }
 }
