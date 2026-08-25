@@ -6,7 +6,7 @@
 | GET | `/me` | | `UserResponse`, 200 |
 | GET | `/me/donations` | | `DonationResponse[]`, 200 |
 | POST | `/me/staff-application` | | 204 |
-| PUT | `/me/assigned-marker` | `UserResponse` | 204 |
+| PUT | `/me/assigned-marker` | `{markerId}` | 204 |
 | DELETE | `/me/assigned-marker` | | 204 |
 | GET | `/users?staffApplication={StaffApplication}` | | `UserResponse[]`, 200 |
 | PATCH | `/users/{id}` | `UserUpdateRequest` | `UserResponse`, 200 |
@@ -95,9 +95,10 @@
 
 #### `GET /me`
 - Fetched automatically after registration for `email / password`, and login or registration for `Google account` for database provisioning.
-- returns `403 FORBIDDEN` if name is null(not provided).
+- Returns `403 FORBIDDEN` if name is null(not provided).
 
 #### `PUT /me/assigned-marker`
+- Returns `409 CONFLICT` if the user already has a marker assigned.
 
 ### Markers
 - All HTTP methods should always exclude the result WHERE `deletedAt` is not NULL.
