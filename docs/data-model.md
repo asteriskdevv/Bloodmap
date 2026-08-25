@@ -56,11 +56,9 @@ Foreign Keys are highlightened for visibility.
 | Variable | Allowed Values |
 | --- | --- |
 | role | USER, STAFF, ADMIN |
-| staff_application | PENDING, REJECTED |
+| staff_application | PENDING, REJECTED, APPROVED |
 | donation_status | PENDING, CANCELLED, NOT_SHOWN, DONE |
 | donor_blood_type | A_POS, B_POS, O_POS, AB_POS, A_NEG, B_NEG, O_NEG, AB_NEG |
-
-- `staff_application` has `APPROVED` value, but it is request only value, and is never stored. Therefore, CHECK constraint excludes it.  See api-contract.md
 
 ## References
 - `users.assigned_marker_id`: `Marker.staffs` at app-model.md

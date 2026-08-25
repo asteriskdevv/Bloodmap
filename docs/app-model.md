@@ -8,7 +8,7 @@
 | id | Long | X | Internal ID to distinguish the user from the database |
 | firebaseUid | String | X | Identifier issued by firebase |
 | name | String | X | full name. |
-| staffApplication | Enum | O | If value exists, status is either PENDING or REJECTED. Otherwise, user did not apply to be a staff |
+| staffApplication | Enum | O | If value exists, status is PENDING, REJECTED or APPROVED. Otherwise, user did not apply to be a staff |
 
 ### Staff
 | Field | Type | Nullable | Description |
@@ -71,5 +71,3 @@
 | StaffApplication | PENDING, REJECTED, APPROVED |
 | DonationStatus | PENDING, CANCELLED, NOT_SHOWN, DONE |
 | BloodType | A_POS, B_POS, O_POS, AB_POS, A_NEG, B_NEG, O_NEG, AB_NEG |
-
-  - `APPROVED` in `StaffApplication` is only used when an admin submits a decision. Server never returns it. See api-contract.md

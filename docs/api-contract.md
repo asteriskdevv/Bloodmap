@@ -41,7 +41,7 @@
 ## DTO Schema
 
 ### DTO User
-- `UserUpdateRequest`: User.staffApplication - `APPROVED` or `REJECTED` (request only)
+- `UserUpdateRequest`: applicationDecision
 - `UserResponse`: User.id, User.name, User.role, User.staffApplication, User.assignedMarker
 
 ### DTO Marker
@@ -87,8 +87,10 @@
 
 #### `PATCH /users/{id}`
 - Returns `409 CONFLICT` if the referenced user's `staffApplication` is not `PENDING`.
-- `APPROVED` is a request only value and is never stored. On approval, the server sets the referenced user's `role` to `STAFF` and sets `staffApplication` to `null`.
-- `REJECTED` is stored directly as the user's `staffApplication`, and `role` stays `USER`.
+- Returns `409 CONFLICT` if the user's `role` is not `USER`.
+- Returns `400 BAD REQUEST` if the `staffApplication` in `UserUpdateRequest` is `PENDING`.
+- On approval, the server sets the referenced user's `role` to `STAFF`, and `staffApplication` to `APPROVED`.
+- On rejection, the referenced user's `role` stays `USER`, and `staffApplication` to `REJECTED`.
 
 #### `POST /me/staff-application`
 - Returns `409 CONFLICT` if the user already has a `PENDING` application.
@@ -102,10 +104,6 @@
 
 #### `GET /users?staffApplication=`
 - StaffApplication must be provided. Otherwise, returns `400 BAD REQUEST`.
-
-#### `PATCH /users/{id}`
-- Returns `409 CONFLICT` if reference user has not applied for staff application.
-- Returns `409 CONFLICT` if user's `role` is not `USER`
 
 ### Markers
 - All HTTP methods should always exclude the result WHERE `deletedAt` is not NULL.
