@@ -51,5 +51,10 @@ class UserController(
     }
 
     // --- role: ADMIN --- //
+    @GetMapping("/users")
+    fun getStaffApplications(@AuthenticationPrincipal jwt: Jwt, @RequestParam(required = true) staffApplication: StaffApplication ) : List<UserResponse> {
+        return userService.getStaffApplications(jwt, staffApplication)
+    }
+
 
 }

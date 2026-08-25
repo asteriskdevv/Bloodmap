@@ -65,4 +65,10 @@ class UserService(
     }
 
     // --- role: ADMIN --- //
+    fun getStaffApplications(jwt: Jwt, staffApplication: StaffApplication) : List<UserResponse> {
+        roleChecker.requireAdmin(jwt)
+
+        val users = userRepository.findAllByStaffApplicationAndDeletedAtIsNull(staffApplication)
+        return users.map { user -> UserResponse.convertFrom(user) }
+    }
 }

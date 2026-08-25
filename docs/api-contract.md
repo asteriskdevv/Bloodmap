@@ -100,6 +100,8 @@
 #### `PUT /me/assigned-marker`
 - Returns `409 CONFLICT` if the user already has a marker assigned.
 
+#### `GET /users?staffApplication=`
+- StaffApplication must be provided. Otherwise, returns `400 BAD REQUEST`.
 ### Markers
 - All HTTP methods should always exclude the result WHERE `deletedAt` is not NULL.
 - When checking deleted marker with ID, the server should return `404 NOT FOUND`.
