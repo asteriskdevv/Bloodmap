@@ -8,6 +8,7 @@ interface UserRepository : JpaRepository<User, Long> {
     // --- Finder: Actually finds and returns value --- //
     fun findByFirebaseUidAndDeletedAtIsNull(firebaseUid: String) : User?
     fun findAllByStaffApplicationAndDeletedAtIsNull(staffApplication: StaffApplication) : List<User>
+    fun findByIdAndDeletedAtIsNull(id: Long) : User?
 
     // --- Questioner: Checks if the value exists --- //
 

@@ -4,12 +4,14 @@ import io.github.asteriskdevv.bloodmap.dto.AssignedMarkerRequest
 import org.springframework.security.oauth2.jwt.Jwt
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
 import io.github.asteriskdevv.bloodmap.entities.User
+import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerNotFoundException
 import io.github.asteriskdevv.bloodmap.exceptions.UserAlreadyAppliedOrApprovedException
 import io.github.asteriskdevv.bloodmap.exceptions.UserAlreadyAssignedException
 import io.github.asteriskdevv.bloodmap.exceptions.UserNameRequiredException
 import io.github.asteriskdevv.bloodmap.exceptions.UserNotAssignedException
+import io.github.asteriskdevv.bloodmap.exceptions.UserNotFoundException
 import io.github.asteriskdevv.bloodmap.helpers.RoleChecker
 import io.github.asteriskdevv.bloodmap.repositories.MarkerRepository
 import io.github.asteriskdevv.bloodmap.repositories.UserRepository
@@ -70,5 +72,21 @@ class UserService(
 
         val users = userRepository.findAllByStaffApplicationAndDeletedAtIsNull(staffApplication)
         return users.map { user -> UserResponse.convertFrom(user) }
+    }
+
+    @Transactional(readOnly = false)
+    fun updateStaffApplication(jwt: Jwt, id: Long) {
+        roleChecker.requireAdmin(jwt)
+
+        val user = userRepository.findByIdAndDeletedAtIsNull(id) ?: throw UserNotFoundException()
+        if(user.staffApplication == StaffApplication.PENDING) {
+            if(user.role == Role.USER) {
+                user.staffApplication = null
+                user.role = Role.STAFF
+            }
+            else throw UserAlreadyAppliedOrApprovedException()
+
+        }
+        else throw UserAlreadyAppliedOrApprovedException()
     }
 }

@@ -102,6 +102,11 @@
 
 #### `GET /users?staffApplication=`
 - StaffApplication must be provided. Otherwise, returns `400 BAD REQUEST`.
+
+#### `PATCH /users/{id}`
+- Returns `409 CONFLICT` if reference user has not applied for staff application.
+- Returns `409 CONFLICT` if user's `role` is not `USER`
+
 ### Markers
 - All HTTP methods should always exclude the result WHERE `deletedAt` is not NULL.
 - When checking deleted marker with ID, the server should return `404 NOT FOUND`.
