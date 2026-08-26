@@ -3,7 +3,6 @@ package io.github.asteriskdevv.bloodmap.dto
 import io.github.asteriskdevv.bloodmap.entities.Donation
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
-import jakarta.validation.constraints.Future
 import java.time.Instant
 
 data class DonationResponse(

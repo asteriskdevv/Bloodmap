@@ -3,6 +3,8 @@ package io.github.asteriskdevv.bloodmap.services
 import io.github.asteriskdevv.bloodmap.dto.DonationCreateRequest
 import io.github.asteriskdevv.bloodmap.dto.DonationResponse
 import io.github.asteriskdevv.bloodmap.entities.Donation
+import io.github.asteriskdevv.bloodmap.enums.DonationStatus
+import io.github.asteriskdevv.bloodmap.exceptions.DonationAlreadyPendingException
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerNotFoundException
 import io.github.asteriskdevv.bloodmap.helpers.RoleChecker
 import io.github.asteriskdevv.bloodmap.repositories.DonationRepository
@@ -25,8 +27,10 @@ class DonationService(
     fun setDonation(jwt: Jwt, donationCreateRequest: DonationCreateRequest) : DonationResponse {
         val user = roleChecker.requireUser(jwt)
         val marker = markerRepository.findByIdAndDeletedAtIsNull(donationCreateRequest.markerId) ?: throw MarkerNotFoundException(donationCreateRequest.markerId)
+        val donation = donationRepository.existsByDonorAndDonationStatus(user, DonationStatus.PENDING)
 
-        return DonationResponse.convertFrom(donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = donationCreateRequest.scheduledAt)))
+        if(!donation) return DonationResponse.convertFrom(donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = donationCreateRequest.scheduledAt)))
+        else throw DonationAlreadyPendingException()
     }
 
     // --- role: STAFF --- //
