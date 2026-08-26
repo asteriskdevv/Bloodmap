@@ -2,6 +2,7 @@ package io.github.asteriskdevv.bloodmap.controllers
 
 
 import io.github.asteriskdevv.bloodmap.dto.AssignedMarkerRequest
+import io.github.asteriskdevv.bloodmap.dto.DonationResponse
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
 import io.github.asteriskdevv.bloodmap.dto.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.entities.Marker
@@ -31,6 +32,11 @@ class UserController(
     @GetMapping("/me")
     fun getMe(@AuthenticationPrincipal jwt: Jwt) : UserResponse {
         return userService.getMe(jwt)
+    }
+
+    @GetMapping("/me/donations")
+    fun getMeDonations(@AuthenticationPrincipal jwt: Jwt) : List<DonationResponse> {
+        return userService.getMeDonations(jwt)
     }
 
     // --- role: USER --- //

@@ -32,4 +32,10 @@ class RoleChecker(
         if(user.role != Role.USER) throw UserIncorrectRoleException(user.role, Role.USER)
         else return user
     }
+
+    fun requireAnyone(jwt: Jwt) : User {
+        val user = userRepository.findByFirebaseUidAndDeletedAtIsNull(requireNotNull(jwt.subject))
+        if(user == null) throw UserNotFoundException()
+        else return user
+    }
 }

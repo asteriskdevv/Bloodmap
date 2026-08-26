@@ -1,6 +1,7 @@
 package io.github.asteriskdevv.bloodmap.services
 
 import io.github.asteriskdevv.bloodmap.dto.AssignedMarkerRequest
+import io.github.asteriskdevv.bloodmap.dto.DonationResponse
 import org.springframework.security.oauth2.jwt.Jwt
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
 import io.github.asteriskdevv.bloodmap.dto.UserUpdateRequest
@@ -17,6 +18,7 @@ import io.github.asteriskdevv.bloodmap.exceptions.UserNotAppliedOrApprovedExcept
 import io.github.asteriskdevv.bloodmap.exceptions.UserNotAssignedException
 import io.github.asteriskdevv.bloodmap.exceptions.UserNotFoundException
 import io.github.asteriskdevv.bloodmap.helpers.RoleChecker
+import io.github.asteriskdevv.bloodmap.repositories.DonationRepository
 import io.github.asteriskdevv.bloodmap.repositories.MarkerRepository
 import io.github.asteriskdevv.bloodmap.repositories.UserRepository
 import org.springframework.transaction.annotation.Transactional
@@ -27,6 +29,7 @@ import org.springframework.stereotype.Service
 class UserService(
     private val userRepository: UserRepository,
     private val markerRepository: MarkerRepository,
+    private val donationRepository: DonationRepository,
     private val roleChecker: RoleChecker
 ) {
     // --- role: ANYONE --- //
@@ -40,6 +43,13 @@ class UserService(
             if(user.name != name) user.name = name
             return UserResponse.convertFrom(user)
         }
+    }
+
+    fun getMeDonations(jwt: Jwt) : List<DonationResponse> {
+        val user = roleChecker.requireAnyone(jwt)
+        val donations = donationRepository.findAllByDonor(user)
+
+        return donations.map { donation -> DonationResponse.convertFrom(donation) }
     }
 
     // --- role: USER --- //
