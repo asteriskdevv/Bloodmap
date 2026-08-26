@@ -7,7 +7,9 @@ import io.github.asteriskdevv.bloodmap.entities.Donation
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.exceptions.DonationAlreadyCancelledException
 import io.github.asteriskdevv.bloodmap.exceptions.DonationAlreadyPendingException
+import io.github.asteriskdevv.bloodmap.exceptions.DonationAlreadyProcessedException
 import io.github.asteriskdevv.bloodmap.exceptions.DonationIncorrectAssignmentException
+import io.github.asteriskdevv.bloodmap.exceptions.DonationIncorrectUserException
 import io.github.asteriskdevv.bloodmap.exceptions.DonationInsufficientRequestException
 import io.github.asteriskdevv.bloodmap.exceptions.DonationNotFoundException
 import io.github.asteriskdevv.bloodmap.exceptions.DonationStatusMisassignmentException
@@ -42,6 +44,18 @@ class DonationService(
         else throw DonationAlreadyPendingException()
     }
 
+    @Transactional(readOnly = false)
+    fun deleteDonation(jwt: Jwt, id: Long) {
+        val user = roleChecker.requireUser(jwt)
+        val donation = donationRepository.findByIdOrNull(id) ?: throw DonationNotFoundException()
+
+        if(user.id != donation.donor.id) throw DonationIncorrectUserException()
+        else {
+            if(donation.donationStatus != DonationStatus.PENDING) throw DonationAlreadyProcessedException()
+            else donation.donationStatus = DonationStatus.CANCELLED
+        }
+    }
+
     // --- role: STAFF --- //
     @Transactional(readOnly = false)
     fun updateDonation(jwt: Jwt, id: Long, donationUpdateRequest: DonationUpdateRequest) : DonationResponse {
@@ -60,16 +74,19 @@ class DonationService(
                     donation.donationStatus = DonationStatus.DONE
                     donation.donorBloodType = bloodType
                     donation.donatedAt = donatedAt
+                    donation.recordedBy = user
                 }
                 else if(decision == DonationStatus.CANCELLED) {
                     donation.donationStatus = DonationStatus.CANCELLED
                     donation.donorBloodType = null
                     donation.donatedAt = null
+                    donation.recordedBy = null
                 }
                 else if(decision == DonationStatus.NOT_SHOWN) {
                     donation.donationStatus = DonationStatus.NOT_SHOWN
                     donation.donorBloodType = null
                     donation.donatedAt = null
+                    donation.recordedBy = null
                 }
                 else if(decision == DonationStatus.PENDING) throw DonationStatusMisassignmentException()
             }

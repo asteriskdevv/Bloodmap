@@ -29,6 +29,11 @@ class DonationController(
         return donationService.setDonation(jwt, donationCreateRequest)
     }
 
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/donations/{id}")
+    fun deleteDonation(@AuthenticationPrincipal jwt: Jwt, @PathVariable id : Long) {
+        donationService.deleteDonation(jwt, id)
+    }
 
     // --- role: STAFF --- //
     @PatchMapping("/donations/{id}")
