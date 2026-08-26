@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 
 interface DonationRepository : JpaRepository<Donation, Long> {
     // --- Finder: Actually finds and returns value --- //
+    fun findByDonorAndDonationStatus(user: User, donationStatus: DonationStatus): Donation?
 
     // --- Questioner: Checks if the value exists --- //
     fun existsByDonorAndDonationStatus(user: User, donationStatus: DonationStatus): Boolean

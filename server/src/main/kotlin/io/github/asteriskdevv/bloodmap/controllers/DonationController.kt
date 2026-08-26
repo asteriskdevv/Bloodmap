@@ -2,11 +2,14 @@ package io.github.asteriskdevv.bloodmap.controllers
 
 import io.github.asteriskdevv.bloodmap.dto.DonationCreateRequest
 import io.github.asteriskdevv.bloodmap.dto.DonationResponse
+import io.github.asteriskdevv.bloodmap.dto.DonationUpdateRequest
 import io.github.asteriskdevv.bloodmap.services.DonationService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -23,6 +26,11 @@ class DonationController(
     @PostMapping("/donations")
     fun setDonation(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody donationCreateRequest: DonationCreateRequest) : DonationResponse {
         return donationService.setDonation(jwt, donationCreateRequest)
+    }
+
+    @PatchMapping("/donations/{id}")
+    fun updateDonation(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @Valid @RequestBody donationUpdateRequest: DonationUpdateRequest) : DonationResponse {
+        return donationService.updateDonation(jwt, id, donationUpdateRequest)
     }
 
     // --- role: STAFF --- //
