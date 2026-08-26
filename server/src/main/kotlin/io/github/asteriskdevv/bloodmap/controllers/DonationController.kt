@@ -1,0 +1,31 @@
+package io.github.asteriskdevv.bloodmap.controllers
+
+import io.github.asteriskdevv.bloodmap.dto.DonationCreateRequest
+import io.github.asteriskdevv.bloodmap.dto.DonationResponse
+import io.github.asteriskdevv.bloodmap.services.DonationService
+import jakarta.validation.Valid
+import org.springframework.http.HttpStatus
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+class DonationController(
+    private val donationService: DonationService
+) {
+    // --- role: ANYONE --- //
+
+    // --- role: USER --- //
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping("/donations")
+    fun setDonation(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody donationCreateRequest: DonationCreateRequest) : DonationResponse {
+        return donationService.setDonation(jwt, donationCreateRequest)
+    }
+
+    // --- role: STAFF --- //
+
+    // --- role: ADMIN --- //
+}
