@@ -8,6 +8,7 @@ import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -28,12 +29,12 @@ class DonationController(
         return donationService.setDonation(jwt, donationCreateRequest)
     }
 
+
+    // --- role: STAFF --- //
     @PatchMapping("/donations/{id}")
     fun updateDonation(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @Valid @RequestBody donationUpdateRequest: DonationUpdateRequest) : DonationResponse {
         return donationService.updateDonation(jwt, id, donationUpdateRequest)
     }
-
-    // --- role: STAFF --- //
 
     // --- role: ADMIN --- //
 }
