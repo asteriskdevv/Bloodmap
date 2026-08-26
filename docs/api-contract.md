@@ -131,11 +131,16 @@
 - Returns `400 BAD REQUEST` if `scheduledAt` is in the past.
 
 #### `PATCH /donations/{id}`
+- Sets the donation status to `CANCELLED`, `NOT_SHOWN`, or `DONE`.
+- Returns `403 FORBIDDEN` if `staff.assignedMarker.id` and `marker.id` is different.
 - Returns `409 CONFLICT` if the donation status is `CANCELLED`.
+- Returns `400 BAD REQUEST` if the given donation status from `DonationUpdateRequest` is `PENDING`.
 - If donationStatus is DONE, donorBloodType, donatedAt are required. Else if NOT_SHOWN, donorBloodType, donatedAt are fixed with null.
 
 #### `DELETE /donations/{id}`
+- Sets the donation status to `CANCELLED`.
 - Returns `409 CONFLICT` if the donation status is not `PENDING`.
+- Returns `403 FORBIDDEN` if `user.id` and `donor.id` is different.
 
 ### Announcements
 

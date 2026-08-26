@@ -39,7 +39,7 @@ Foreign Keys are highlightened for visibility.
 | donated_at | Timestamp | Attribute | O | Will only be valid when donationStatus == DONE. Otherwise, NULL. | |
 | scheduled_at | Timestamp | Attribute | X | When the donation was scheduled | |
 | **recorded_by** | Bigint | Foreign Key | O | Will only be valid when donationStatus == DONE. Otherwise, NULL. | |
-| donation_status | Varchar(20) | Attribute | X | Originally was an enum variable. See Enums below | Will only have values in Enums |
+| donation_status | Varchar(20) | Attribute | X | Originally was an enum variable. See Enums below. Deleting will set `donation_status` to CANCELLED. | Will only have values in Enums |
 
 ## Announcements
 | Field | ValueType | KeyType | Nullable | Description | Constraints |
