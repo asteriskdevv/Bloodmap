@@ -1,29 +1,28 @@
 package io.github.asteriskdevv.bloodmap.services
 
+import io.github.asteriskdevv.bloodmap.dto.DonationResponse
 import io.github.asteriskdevv.bloodmap.dto.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.MarkerResponse
 import io.github.asteriskdevv.bloodmap.dto.ShortageRequest
-import io.github.asteriskdevv.bloodmap.entities.User
 import io.github.asteriskdevv.bloodmap.enums.BloodType
-import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerAlreadyExistsException
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerIncorrectReferenceException
 import io.github.asteriskdevv.bloodmap.exceptions.MarkerNotFoundException
-import io.github.asteriskdevv.bloodmap.exceptions.UserIncorrectRoleException
 import io.github.asteriskdevv.bloodmap.exceptions.UserNotAssignedException
-import io.github.asteriskdevv.bloodmap.exceptions.UserNotFoundException
 import io.github.asteriskdevv.bloodmap.helpers.RoleChecker
+import io.github.asteriskdevv.bloodmap.repositories.DonationRepository
 import io.github.asteriskdevv.bloodmap.repositories.MarkerRepository
-import io.github.asteriskdevv.bloodmap.repositories.UserRepository
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDate
+import java.time.ZoneId
 
 @Service
 @Transactional(readOnly = true)
 class MarkerService(
     private val markerRepository: MarkerRepository,
-    private val userRepository: UserRepository,
+    private val donationRepository: DonationRepository,
     private val roleChecker: RoleChecker
 ) {
     // --- role: ANYONE --- //
@@ -49,11 +48,24 @@ class MarkerService(
     @Transactional(readOnly = false)
     fun putShortages(jwt: Jwt, id: Long, shortageRequest: ShortageRequest) {
         val user = roleChecker.requireStaff(jwt)
-
         val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
+
         user.assignedMarker ?: throw UserNotAssignedException()
         if(user.assignedMarker?.id == id) marker.shortages = shortageRequest.fromListToSet()
         else throw MarkerIncorrectReferenceException(marker.id)
+    }
+
+    fun getMarkersDonations(jwt: Jwt, id: Long, date: LocalDate, zone: ZoneId) : List<DonationResponse> {
+        val user = roleChecker.requireStaff(jwt)
+        val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
+
+        if(user.assignedMarker?.id != marker.id) throw MarkerIncorrectReferenceException(marker.id)
+        else {
+            val from = date.atStartOfDay(zone).toInstant()
+            val to = date.plusDays(1).atStartOfDay(zone).toInstant()
+            val donations = donationRepository.findDonationsByMarkersOfOneDay(marker, from, to)
+            return donations.map { donation -> DonationResponse.convertFrom(donation) }
+        }
     }
 
     // --- role: ADMIN --- //

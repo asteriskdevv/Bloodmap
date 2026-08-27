@@ -1,11 +1,13 @@
 package io.github.asteriskdevv.bloodmap.controllers
 
+import io.github.asteriskdevv.bloodmap.dto.DonationResponse
 import io.github.asteriskdevv.bloodmap.dto.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.MarkerResponse
 import io.github.asteriskdevv.bloodmap.dto.ShortageRequest
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.services.MarkerService
 import jakarta.validation.Valid
+import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
@@ -18,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.time.LocalDate
+import java.time.ZoneId
 
 @RestController
 class MarkerController(
@@ -41,6 +45,15 @@ class MarkerController(
     @PutMapping("/markers/{id}/shortages")
     fun putShortages(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @RequestBody shortageRequest: ShortageRequest) {
         markerService.putShortages(jwt, id, shortageRequest)
+    }
+
+    @GetMapping("/markers/{id}/donations")
+    fun getMarkersDonations(@AuthenticationPrincipal jwt: Jwt,
+                            @PathVariable("id") id: Long,
+                            @RequestParam(required = true) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) date: LocalDate,
+                            @RequestParam(required = true) zone: ZoneId
+    ): List<DonationResponse> {
+        return markerService.getMarkersDonations(jwt, id, date, zone)
     }
 
 
