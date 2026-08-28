@@ -33,7 +33,7 @@ In addition to the technical difficulty, anonymous blood donation is not viable 
 - ALL users must authenticate through Google or Email/Password.
 
 
-## Revise staff application approve/reject approach
+## Revise staff application approve/reject approach - 25 Aug 2026
 Commit #`6c61695`..`35f14c2`
 
 ### Initial design
@@ -70,4 +70,24 @@ Alternatively, we moved to expand the Enum variable to store `APPROVED`. This ap
 - `staffApplication` now includes `APPROVED`.
 - the `CHECK` constraint must include `APPROVED`.
 
+## Revise `GET /markers/{id}/donations` to get donations of a day - 27 Aug 2026
+Commit #`91b92a0`
 
+### Initial design
+- No boundaries were applied, and therefore all donation records of a marker were returned.
+
+### Reasoning
+Since blood dination is not a common event and requires terms to apply for another donation, accumulated records over time were not an issue for users. 
+
+However, it became an issue for the markers. As donation sites normally stores donation records gathered from huge amount of people, our initial design to acquire entire list of donations did not fit with the user case - **When a staff is sorting the list of upcoming donation applications at a donation site, they will normally require the applications of a day. Not the past, nor the future.**
+
+On this basis, we decided to set the boundary to return donations that is registered on one day.
+
+However, this accompanied different problem to solve alongwith its benefits. Considering that the applications are desigend to be used across multiple regions and servers are normally deployed on a cloud, or a fixed on-premises, `scheduledAt` is bounded to applicant's timezone constraints.
+
+This problem was addressed by taking their timezone and the date as parameters. 
+With these parameters, the endpoint queries the database and returns the donation applications that are scheduled from the start of the day, and the start of the next day.
+
+### Revised design
+- `GET /markers/{id}/donations` now requires parameters date, and zone id.
+- Now returns list of donations that are scheduled during the day.

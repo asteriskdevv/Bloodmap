@@ -19,7 +19,7 @@
 | POST | `/markers` | `MarkerRequest` | `MarkerResponse`, 201 |
 | GET | `/markers/{id}` | | `MarkerResponse`, 200 |
 | GET | `/markers?shortages={BloodType}` | | `MarkerResponse[]`, 200 |
-| GET | `/markers/{id}/donations` | | `DonationResponse[]`, 200 |
+| GET | `/markers/{id}/donations?date={LocalDate}&zone={ZoneId}` | | `DonationResponse[]`, 200 |
 | PUT | `/markers/{id}` | `MarkerRequest` | `MarkerResponse`, 200 |
 | PUT | `/markers/{id}/shortages` | `{shortages: [BloodType]}` | 204 |
 | DELETE | `/markers/{id}` | | 204 |
@@ -88,7 +88,7 @@
 #### `PATCH /users/{id}`
 - Returns `409 CONFLICT` if the referenced user's `staffApplication` is not `PENDING`.
 - Returns `409 CONFLICT` if the user's `role` is not `USER`.
-- Returns `400 BAD REQUEST` if the `staffApplication` in `UserUpdateRequest` is `PENDING`.
+- Returns `400 BAD REQUEST` if the `applicationDecision` in `UserUpdateRequest` is `PENDING`.
 - On approval, the server sets the referenced user's `role` to `STAFF`, and `staffApplication` to `APPROVED`.
 - On rejection, the referenced user's `role` stays `USER`, and `staffApplication` to `REJECTED`.
 
@@ -124,6 +124,12 @@
 - Returns `400 BAD REQUEST` if the latitude or the longitude is out of range.
 - String fields must be trimmed.
 
+#### `GET /markers/{id}/donations`
+- Returns `400 BAD REQUEST` if parameters are not provided.
+- Returns empty array if no donation was found.
+- Returns donations between the start of a day, and start of a day after - 24 hours.
+- Returns donations ordered by `scheduledAt`, earlier the higher.
+
 ### Donations
 
 #### `POST /donations`
@@ -144,5 +150,5 @@
 
 ### Announcements
 
-#### `POST /announcement`
+#### `POST /announcements`
 - String fields must be trimmed.
