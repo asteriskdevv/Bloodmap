@@ -1,0 +1,73 @@
+package io.github.asteriskdevv.bloodmap.donation
+
+import io.github.asteriskdevv.bloodmap.auth.SignInRequest
+import io.github.asteriskdevv.bloodmap.auth.SignInResponse
+import io.github.asteriskdevv.bloodmap.auth.SignUpRequest
+import io.github.asteriskdevv.bloodmap.auth.SignUpResponse
+import io.github.asteriskdevv.bloodmap.auth.UpdateRequest
+import io.github.asteriskdevv.bloodmap.auth.UpdateResponse
+import io.github.asteriskdevv.bloodmap.dto.UserResponse
+import org.springframework.http.MediaType
+import org.springframework.test.web.servlet.client.RestTestClient
+import org.springframework.web.client.RestClient
+import org.springframework.web.client.RestClientResponseException
+
+class TestHelpers(
+    private val restTestClient: RestTestClient,
+) {
+
+    fun signUp(email: String, password: String, key: String) : SignUpResponse {
+        val response = try {
+            RestClient.create().post()
+                .uri("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={key}", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(SignUpRequest(email, password))
+                .retrieve()
+                .body(SignUpResponse::class.java)
+        } catch(e: RestClientResponseException) {
+            throw IllegalStateException("Could not sign up ${e.message} ${e.responseBodyAsString}")
+        }
+        return requireNotNull(response)
+    }
+
+    fun signIn(email: String, password: String, key: String) : SignInResponse {
+        val response = try {
+            RestClient.create().post()
+                .uri("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={key}", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(SignInRequest(email, password))
+                .retrieve()
+                .body(SignInResponse::class.java)
+
+        } catch(e: RestClientResponseException) {
+            throw IllegalStateException("Could not login ${e.message} ${e.responseBodyAsString}")
+        }
+        return requireNotNull(response)
+    }
+
+    fun updateName(idToken: String, name: String, key: String) : UpdateResponse {
+        val response = try {
+            RestClient.create().post()
+                .uri("https://identitytoolkit.googleapis.com/v1/accounts:update?key={key}", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(UpdateRequest(idToken,name))
+                .retrieve()
+                .body(UpdateResponse::class.java)
+        } catch(e: RestClientResponseException) {
+            throw IllegalStateException("Could not update name ${e.message} ${e.responseBodyAsString}")
+        }
+        return requireNotNull(response)
+    }
+
+    fun getMe(idToken: String) : UserResponse{
+        val response = restTestClient.get()
+            .uri("/me")
+            .headers { it.setBearerAuth(idToken) }
+            .exchange()
+            .expectStatus().isOk
+            .expectBody(UserResponse::class.java)
+            .returnResult()
+            .responseBody
+        return requireNotNull(response)
+    }
+}

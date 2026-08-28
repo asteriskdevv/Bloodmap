@@ -1,5 +1,6 @@
 package io.github.asteriskdevv.bloodmap.auth
 
+import io.github.asteriskdevv.bloodmap.donation.TestHelpers
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -18,7 +19,9 @@ import org.springframework.web.client.RestClientResponseException
 @AutoConfigureRestTestClient
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Tag("authE2E")
-class FirebaseAuthE2ETest {
+class FirebaseAuthE2ETest(
+    val testHelpers: TestHelpers
+) {
     @Autowired
     lateinit var jwtDecoder: JwtDecoder
     @Autowired
@@ -31,59 +34,6 @@ class FirebaseAuthE2ETest {
     val name: String = "John Doe"
 
 //    @Test
-    fun signUp() : SignUpResponse {
-        val key = requireNotNull(environment.getProperty("firebase.web-api-key"))
-        val response = try {
-            RestClient.create().post()
-                .uri("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={key}", key)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(SignUpRequest(email, password))
-                .retrieve()
-                .body(SignUpResponse::class.java)
-        } catch(e: RestClientResponseException) {
-            throw IllegalStateException("Could not sign up ${e.message} ${e.responseBodyAsString}")
-        }
-//        println(response)
-    return requireNotNull(response)
-    }
-
-//    @Test
-    fun signIn() : SignInResponse {
-        val key = requireNotNull(environment.getProperty("firebase.web-api-key"))
-        val response = try {
-            RestClient.create().post()
-                .uri("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={key}", key)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(SignInRequest(email, password))
-                .retrieve()
-                .body(SignInResponse::class.java)
-
-        } catch(e: RestClientResponseException) {
-            throw IllegalStateException("Could not login ${e.message} ${e.responseBodyAsString}")
-        }
-//        println(response)
-    return requireNotNull(response)
-    }
-
-//    @Test
-    fun updateName(idToken: String) : UpdateResponse {
-//        val idToken = signIn().idToken
-        val key = requireNotNull(environment.getProperty("firebase.web-api-key"))
-        val response = try {
-            RestClient.create().post()
-                .uri("https://identitytoolkit.googleapis.com/v1/accounts:update?key={key}", key)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(UpdateRequest(idToken,name))
-                .retrieve()
-                .body(UpdateResponse::class.java)
-        } catch(e: RestClientResponseException) {
-            throw IllegalStateException("Could not update name ${e.message} ${e.responseBodyAsString}")
-        }
-    return requireNotNull(response)
-//        println(response)
-    }
-
-//    @Test
     fun decodeToken(idToken: String) : Map<String, Any> {
 //        val idToken = signIn().idToken
         return jwtDecoder.decode(idToken).claims
@@ -91,21 +41,15 @@ class FirebaseAuthE2ETest {
 
     @Test
     fun authFlow() {
-        val idToken = signUp().idToken
-        val response = updateName(idToken)
-        val idTokenAfterSignIn = signIn().idToken
+        val key = requireNotNull(environment.getProperty("firebase.web-api-key"))
+        val idToken = testHelpers.signUp(email, password, key).idToken
+        val response = testHelpers.updateName(idToken, name, key)
+        val idTokenAfterSignIn = testHelpers.signIn(email, password, key).idToken
 
         println("Register\n" + decodeToken(idToken))
         println("After Login\n" + decodeToken(idTokenAfterSignIn))
 
-        val meResponse = restTestClient.get()
-            .uri("/me")
-            .headers { it.setBearerAuth(idTokenAfterSignIn) }
-            .exchange()
-            .expectStatus().isOk
-            .expectBody(UserResponse::class.java)
-            .returnResult()
-            .responseBody
+        val meResponse = testHelpers.getMe(idTokenAfterSignIn)
         println("/me\n" + meResponse)
     }
 }
