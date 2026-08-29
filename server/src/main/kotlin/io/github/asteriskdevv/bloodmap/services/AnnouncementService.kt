@@ -22,7 +22,7 @@ class AnnouncementService(
     fun getAnnouncements(jwt: Jwt) : List<AnnouncementResponse> {
         roleChecker.requireAnyone(jwt)
 
-        val announcements = announcementRepository.findAll()
+        val announcements = announcementRepository.findAllByOrderByCreatedAtDesc()
         return announcements.map { announcement -> AnnouncementResponse.convertFrom(announcement) }
     }
 

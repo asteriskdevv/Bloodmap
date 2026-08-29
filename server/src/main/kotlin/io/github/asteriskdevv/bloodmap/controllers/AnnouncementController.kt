@@ -21,7 +21,7 @@ class AnnouncementController(
 ) {
     // --- role: ANYONE --- //
     @GetMapping("/announcements")
-    fun getAnnouncements(jwt: Jwt) : List<AnnouncementResponse> {
+    fun getAnnouncements(@AuthenticationPrincipal jwt: Jwt) : List<AnnouncementResponse> {
         return announcementService.getAnnouncements(jwt)
     }
 
