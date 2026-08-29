@@ -9,11 +9,11 @@ data class AnnouncementResponse(
     val title: String,
     val content: String,
     val createdAt: Instant,
-    val createdBy: User
+    val createdBy: String
 ) {
     companion object {
         fun convertFrom(announcement: Announcement) : AnnouncementResponse {
-            return AnnouncementResponse(requireNotNull(announcement.id), announcement.title, announcement.content, announcement.createdAt, announcement.createdBy)
+            return AnnouncementResponse(requireNotNull(announcement.id), announcement.title, announcement.content, announcement.createdAt, announcement.createdBy.name)
         }
     }
 }

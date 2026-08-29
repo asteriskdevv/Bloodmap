@@ -5,6 +5,7 @@ import io.github.asteriskdevv.bloodmap.dto.AnnouncementResponse
 import io.github.asteriskdevv.bloodmap.services.AnnouncementService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
+import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -31,13 +32,13 @@ class AnnouncementController(
     // --- role: ADMIN --- //
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/announcements")
-    fun createAnnouncement(jwt: Jwt, @Valid @RequestBody(required = true) announcementRequest: AnnouncementRequest ) : AnnouncementResponse {
+    fun createAnnouncement(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody(required = true) announcementRequest: AnnouncementRequest ) : AnnouncementResponse {
         return announcementService.createAnnouncement(jwt, announcementRequest)
     }
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/announcements/{id}")
-    fun deleteAnnouncement(jwt: Jwt, @PathVariable id: Long) {
+    fun deleteAnnouncement(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: Long) {
         announcementService.deleteAnnouncement(jwt, id)
     }
 
