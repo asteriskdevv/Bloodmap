@@ -23,8 +23,7 @@ class AnnouncementService(
         roleChecker.requireAnyone(jwt)
 
         val announcements = announcementRepository.findAll()
-        if(announcements.isEmpty()) throw AnnouncementNotFoundException()
-        else return announcements.map { announcement -> AnnouncementResponse.convertFrom(announcement) }
+        return announcements.map { announcement -> AnnouncementResponse.convertFrom(announcement) }
     }
 
     // --- role: USER --- //
