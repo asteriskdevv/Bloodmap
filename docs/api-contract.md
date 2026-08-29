@@ -6,13 +6,12 @@
 | GET | `/me` | | `UserResponse`, 200 |
 | GET | `/me/donations` | | `DonationResponse[]`, 200 |
 | POST | `/me/staff-application` | | 204 |
-| PUT | `/me/assigned-marker` | `{markerId}` | 204 |
+| PUT | `/me/assigned-marker` | `AssignedMarkerRequest` | 204 |
 | DELETE | `/me/assigned-marker` | | 204 |
 | GET | `/users?staffApplication={StaffApplication}` | | `UserResponse[]`, 200 |
 | PATCH | `/users/{id}` | `UserUpdateRequest` | `UserResponse`, 200 |
 
 ### Markers
-- DTO Schema can be found below the document.
 
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
@@ -21,7 +20,7 @@
 | GET | `/markers?shortages={BloodType}` | | `MarkerResponse[]`, 200 |
 | GET | `/markers/{id}/donations?date={LocalDate}&zone={ZoneId}` | | `DonationResponse[]`, 200 |
 | PUT | `/markers/{id}` | `MarkerRequest` | `MarkerResponse`, 200 |
-| PUT | `/markers/{id}/shortages` | `{shortages: [BloodType]}` | 204 |
+| PUT | `/markers/{id}/shortages` | `ShortageRequest` | 204 |
 | DELETE | `/markers/{id}` | | 204 |
 
 ### Donations
@@ -43,10 +42,12 @@
 ### DTO User
 - `UserUpdateRequest`: applicationDecision
 - `UserResponse`: User.id, User.name, User.role, User.staffApplication, User.assignedMarker
+- `AssignedMarkerRequest`: Marker.id
 
 ### DTO Marker
 - `MarkerRequest`: Marker.name, Marker.lat, Marker.lng
 - `MarkerResponse`: Marker.id, Marker.name, Marker.lat, Marker.lng, Marker.shortages
+- `ShortageRequest`: Marker.shortages
 
 ### DTO Donation
 - `DonationCreateRequest`: Marker.id, Donation.scheduledAt
@@ -105,6 +106,9 @@
 #### `GET /users?staffApplication=`
 - StaffApplication must be provided. Otherwise, returns `400 BAD REQUEST`.
 
+#### `GET /me/donations`
+- Returns all donations ordered by `scheduledAt`, earlier the higher.
+
 ### Markers
 - All HTTP methods should always exclude the result WHERE `deletedAt` is not NULL.
 - When checking deleted marker with ID, the server should return `404 NOT FOUND`.
@@ -125,9 +129,9 @@
 - String fields must be trimmed.
 
 #### `GET /markers/{id}/donations`
-- Returns `400 BAD REQUEST` if parameters are not provided.
-- Returns empty array if no donation was found.
-- Returns donations between the start of a day, and start of a day after - 24 hours.
+- Returns `400 BAD REQUEST` if parameters are not provided, or invalid.
+- If no donation was found, the endpoint responds `200 OK` and an empty list.
+- Returns donations from the start of a day, to start of a day after(24 hours) based on the provided date and zone.
 - Returns donations ordered by `scheduledAt`, earlier the higher.
 
 ### Donations
@@ -137,6 +141,7 @@
 - Returns `400 BAD REQUEST` if `scheduledAt` is in the past.
 
 #### `PATCH /donations/{id}`
+- Returns `404 NOT FOUND` if no donation was found with `donation.id`.
 - Sets the donation status to `CANCELLED`, `NOT_SHOWN`, or `DONE`.
 - Returns `403 FORBIDDEN` if `staff.assignedMarker.id` and `marker.id` is different.
 - Returns `409 CONFLICT` if the donation status is `CANCELLED`.
@@ -144,6 +149,7 @@
 - If donationStatus is DONE, donorBloodType, donatedAt are required. Else if NOT_SHOWN, donorBloodType, donatedAt are fixed with null.
 
 #### `DELETE /donations/{id}`
+- Returns `404 NOT FOUND` if no donation was found with `donation.id`.
 - Sets the donation status to `CANCELLED`.
 - Returns `409 CONFLICT` if the donation status is not `PENDING`.
 - Returns `403 FORBIDDEN` if `user.id` and `donor.id` is different.

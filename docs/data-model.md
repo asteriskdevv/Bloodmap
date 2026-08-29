@@ -75,4 +75,3 @@ Foreign Keys are highlightened for visibility.
 
 ## To Be Decided / Worked
 - Foreign Key Index
-- Duplicated reservations are only blocked from client-side. Implement server-side blockage.
