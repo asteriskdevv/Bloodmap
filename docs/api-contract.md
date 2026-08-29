@@ -107,7 +107,7 @@
 - StaffApplication must be provided. Otherwise, returns `400 BAD REQUEST`.
 
 #### `GET /me/donations`
-- Returns all donations ordered by `scheduledAt`, earlier the higher.
+- Returns all donations ordered by `scheduledAt`, from earliest to latest.
 
 ### Markers
 - All HTTP methods should always exclude the result WHERE `deletedAt` is not NULL.
@@ -158,3 +158,11 @@
 
 #### `POST /announcements`
 - String fields must be trimmed.
+
+#### `GET /announcements`
+- Returns announcements ordered by `createdAt`, from the latest to oldest.
+- If no announcement was found, the endpoint responds `200 OK` and an empty list.
+
+#### `DELETE /announcements/{id}`
+- Returns `404 NOT FOUND` if no announcement was found with the given id.
+- Unlike previous DELETE actions, removes the row from the repository.
