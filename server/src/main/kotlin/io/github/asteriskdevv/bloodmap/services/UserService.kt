@@ -47,7 +47,7 @@ class UserService(
 
     fun getMeDonations(jwt: Jwt) : List<DonationResponse> {
         val user = roleChecker.requireAnyone(jwt)
-        val donations = donationRepository.findAllByDonor(user)
+        val donations = donationRepository.findAllByDonorOrderByScheduledAtASC(user)
 
         return donations.map { donation -> DonationResponse.convertFrom(donation) }
     }

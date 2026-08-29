@@ -11,7 +11,7 @@ import java.time.Instant
 
 interface DonationRepository : JpaRepository<Donation, Long> {
     // --- Finder: Actually finds and returns value --- //
-    fun findAllByDonor(user: User) : List<Donation>
+    fun findAllByDonorOrderByScheduledAtAsc(user: User) : List<Donation>
 
     // --- Questioner: Checks if the value exists --- //
     fun existsByDonorAndDonationStatus(user: User, donationStatus: DonationStatus) : Boolean
