@@ -2,6 +2,7 @@ package io.github.asteriskdevv.bloodmap.integrationTests
 
 import io.github.asteriskdevv.bloodmap.dto.AssignedMarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
+import io.github.asteriskdevv.bloodmap.dto.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.entities.Marker
 import io.github.asteriskdevv.bloodmap.entities.User
 import io.github.asteriskdevv.bloodmap.enums.Role
@@ -66,19 +67,19 @@ class AccountIntegrationTests() {
     @Test
     fun postStaffApplicationCorrect() {
         userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
-        testHelpers.postRequestsWithoutBody("/me/staff-application", MockTokens.getUserMockToken()).isNoContent
+        testHelpers.postRequests("/me/staff-application", MockTokens.getUserMockToken()).isNoContent
     }
 
     @Test
     fun postStaffApplicationIncorrectRole() {
         userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF))
-        testHelpers.postRequestsWithoutBody("/me/staff-application", MockTokens.getStaffMockToken()).isForbidden
+        testHelpers.postRequests("/me/staff-application", MockTokens.getStaffMockToken()).isForbidden
     }
 
     @Test
     fun postStaffApplicationAlreadyPending() {
         userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER, staffApplication = StaffApplication.PENDING))
-        testHelpers.postRequestsWithoutBody("/me/staff-application", MockTokens.getUserMockToken()).isEqualTo(HttpStatus.CONFLICT)
+        testHelpers.postRequests("/me/staff-application", MockTokens.getUserMockToken()).isEqualTo(HttpStatus.CONFLICT)
     }
 
     // --- PUT /me/assigned-marker --- //
@@ -86,7 +87,7 @@ class AccountIntegrationTests() {
     fun putAssignedMarkerCorrect() {
         userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF))
         val marker = markerRepository.save(Marker(name = "mockMarker", lat = 0.0, lng = 0.0))
-        testHelpers.putRequests("/me/assigned-marker", MockTokens.getStaffMockToken(),
+        testHelpers.putRequestsWithBody("/me/assigned-marker", MockTokens.getStaffMockToken(),
             AssignedMarkerRequest(marker.id!!)).isNoContent
     }
 
@@ -94,14 +95,14 @@ class AccountIntegrationTests() {
     fun putAssignedMarkerIncorrectRole() {
         userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
         val marker = markerRepository.save(Marker(name = "mockMarker", lat = 0.0, lng = 0.0))
-        testHelpers.putRequests("/me/assigned-marker", MockTokens.getUserMockToken(),
+        testHelpers.putRequestsWithBody("/me/assigned-marker", MockTokens.getUserMockToken(),
             AssignedMarkerRequest(marker.id!!)).isForbidden
     }
 
     @Test
     fun putAssignedMarkerIncorrectMarker() {
         userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF))
-        testHelpers.putRequests("/me/assigned-marker", MockTokens.getStaffMockToken(),
+        testHelpers.putRequestsWithBody("/me/assigned-marker", MockTokens.getStaffMockToken(),
             AssignedMarkerRequest(markerId = 12345)).isNotFound
     }
 
@@ -123,5 +124,14 @@ class AccountIntegrationTests() {
     fun deletedAssignedMarkerNotAssigned() {
         userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF))
         testHelpers.deleteRequests("/me/assigned-marker", MockTokens.getStaffMockToken()).isForbidden
+    }
+
+    // --- GET /users --- //
+    @Test
+    fun getStaffApplicationCorrect() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+//        testHelpers.getRequests("/users", MockTokens.getAdminMockToken(), UserUpdateRequest(StaffApplication.APPROVED)).isOk
+        testHelpers.getRequestsStaffApplication("/users", MockTokens.getAdminMockToken(), UserUpdateRequest(
+            StaffApplication.APPROVED)).isOk
     }
 }

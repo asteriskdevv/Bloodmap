@@ -7,6 +7,7 @@ import io.github.asteriskdevv.bloodmap.auth.SignUpResponse
 import io.github.asteriskdevv.bloodmap.auth.UpdateRequest
 import io.github.asteriskdevv.bloodmap.auth.UpdateResponse
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
+import io.github.asteriskdevv.bloodmap.dto.UserUpdateRequest
 import org.mockito.kotlin.any
 import org.mockito.kotlin.whenever
 import org.springframework.http.MediaType
@@ -14,7 +15,6 @@ import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.web.servlet.client.RestTestClient
 import org.springframework.test.web.servlet.client.StatusAssertions
-import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientResponseException
 
@@ -87,7 +87,16 @@ class TestHelpers(
             .expectStatus()
     }
 
-    fun postRequestsWithoutBody(uri: String, jwt: Jwt) : StatusAssertions {
+    fun getRequestsStaffApplication(uri: String, jwt: Jwt, params: UserUpdateRequest) : StatusAssertions {
+        whenever(jwtDecoder.decode(any())).thenReturn(jwt)
+        return restTestClient.get()
+            .uri("$uri?staffApplication={params}", params.applicationDecision)
+            .headers { it.setBearerAuth("mockToken") }
+            .exchange()
+            .expectStatus()
+    }
+
+    fun postRequests(uri: String, jwt: Jwt) : StatusAssertions {
         whenever(jwtDecoder.decode(any())).thenReturn(jwt)
         return restTestClient.post()
             .uri(uri)
@@ -97,7 +106,7 @@ class TestHelpers(
             .expectStatus()
     }
 
-    fun postRequests(uri: String, jwt: Jwt, body: Any) : StatusAssertions {
+    fun postRequestsWithBody(uri: String, jwt: Jwt, body: Any) : StatusAssertions {
         whenever(jwtDecoder.decode(any())).thenReturn(jwt)
         return restTestClient.post()
             .uri(uri)
@@ -109,7 +118,7 @@ class TestHelpers(
     }
 
 
-    fun putRequestsWithoutBody(uri: String, jwt: Jwt) : StatusAssertions {
+    fun putRequests(uri: String, jwt: Jwt) : StatusAssertions {
         whenever(jwtDecoder.decode(any())).thenReturn(jwt)
         return restTestClient.put()
             .uri(uri)
@@ -119,7 +128,7 @@ class TestHelpers(
             .expectStatus()
     }
 
-    fun putRequests(uri: String, jwt: Jwt, body: Any) : StatusAssertions {
+    fun putRequestsWithBody(uri: String, jwt: Jwt, body: Any) : StatusAssertions {
         whenever(jwtDecoder.decode(any())).thenReturn(jwt)
         return restTestClient.put()
             .uri(uri)
