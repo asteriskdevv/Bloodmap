@@ -66,7 +66,7 @@ class UserController(
     }
 
     @PatchMapping("/users/{id}")
-    fun updateStaffApplication(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @Valid @RequestBody userUpdateRequest: UserUpdateRequest) {
-        userService.updateStaffApplication(jwt, id, userUpdateRequest)
+    fun updateStaffApplication(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @Valid @RequestBody userUpdateRequest: UserUpdateRequest) : UserResponse {
+        return userService.updateStaffApplication(jwt, id, userUpdateRequest)
     }
 }
