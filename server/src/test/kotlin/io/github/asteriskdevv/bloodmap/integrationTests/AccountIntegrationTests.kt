@@ -1,6 +1,8 @@
 package io.github.asteriskdevv.bloodmap.integrationTests
 
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
+import io.github.asteriskdevv.bloodmap.entities.User
+import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.helper.MockTokens
 import io.github.asteriskdevv.bloodmap.helper.TestHelpers
 import io.github.asteriskdevv.bloodmap.repositories.AnnouncementRepository
@@ -17,6 +19,8 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.data.repository.findByIdOrNull
+import org.springframework.http.HttpStatus
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.context.bean.override.mockito.MockitoBean
@@ -57,6 +61,26 @@ class AccountIntegrationTests() {
     // --- GET /me/donations --- //
     @Test
     fun getMeDonations() {
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
         testHelpers.getRequests("/me/donations", MockTokens.getUserMockToken()).isOk
+    }
+
+    // --- POST /me/staff-application --- //
+    @Test
+    fun postStaffApplicationCorrect() {
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        testHelpers.postRequestsWithoutBody("/me/staff-application", MockTokens.getUserMockToken()).isNoContent
+    }
+
+    @Test
+    fun postStaffApplicationIncorrectRole() {
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF))
+        testHelpers.postRequestsWithoutBody("/me/staff-application", MockTokens.getStaffMockToken()).isForbidden
+    }
+
+    @Test
+    fun postStaffApplicationAlreadyPending() {
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        testHelpers.postRequestsWithoutBody("/me/staff-application", MockTokens.getUserMockToken()).isEqualTo(HttpStatus.FORBIDDEN)
     }
 }

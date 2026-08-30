@@ -14,6 +14,7 @@ import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.web.servlet.client.RestTestClient
 import org.springframework.test.web.servlet.client.StatusAssertions
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientResponseException
 
@@ -82,6 +83,27 @@ class TestHelpers(
         return restTestClient.get()
             .uri(uri)
             .headers { it.setBearerAuth("mockToken") }
+            .exchange()
+            .expectStatus()
+    }
+
+    fun postRequestsWithoutBody(uri: String, jwt: Jwt) : StatusAssertions {
+        whenever(jwtDecoder.decode(any())).thenReturn(jwt)
+        return restTestClient.post()
+            .uri(uri)
+            .headers { it.setBearerAuth("mockToken") }
+            .contentType(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+    }
+
+    fun postRequests(uri: String, jwt: Jwt, body: Any) : StatusAssertions {
+        whenever(jwtDecoder.decode(any())).thenReturn(jwt)
+        return restTestClient.post()
+            .uri(uri)
+            .headers { it.setBearerAuth("mockToken") }
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body)
             .exchange()
             .expectStatus()
     }
