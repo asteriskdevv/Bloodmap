@@ -109,4 +109,24 @@ class AccountIntegrationTests() {
         testHelpers.putRequests("/me/assigned-marker", MockTokens.getStaffMockToken(),
             AssignedMarkerRequest(markerId = 12345)).isNotFound
     }
+
+    // --- DELETE /me/assigned-marker --- //
+    @Test
+    fun deleteAssignedMarkerCorrect() {
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF,
+            assignedMarker = Marker(name = "mockMarker", lat = 0.0, lng = 0.0)))
+        testHelpers.putRequestsWithoutBody("/me/assigned-marker", MockTokens.getStaffMockToken()).isNoContent
+    }
+
+    @Test
+    fun deleteAssignedMarkerIncorrectRole() {
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        testHelpers.putRequestsWithoutBody("/me/assigned-marker", MockTokens.getStaffMockToken()).isForbidden
+    }
+
+    @Test
+    fun deletedAssignedMarkerNotAssigned() {
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF))
+        testHelpers.putRequestsWithoutBody("/me/assigned-marker", MockTokens.getStaffMockToken()).isForbidden
+    }
 }
