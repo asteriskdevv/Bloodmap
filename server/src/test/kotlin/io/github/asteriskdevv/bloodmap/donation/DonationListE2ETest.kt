@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.web.servlet.client.RestTestClient
 import java.time.Instant
 import java.time.LocalDate
@@ -31,9 +32,10 @@ import java.time.ZoneId
 class DonationListE2ETest @Autowired constructor(
     val environment: Environment,
     val userRepository: UserRepository,
-    val restTestClient: RestTestClient
+    val restTestClient: RestTestClient,
+    val jwtDecoder: JwtDecoder
 ) {
-    private val testHelpers = TestHelpers(restTestClient)
+    private val testHelpers = TestHelpers(restTestClient, jwtDecoder)
     @Test
     fun getDonations() {
         val key = requireNotNull(environment.getProperty("firebase.web-api-key"))

@@ -13,22 +13,15 @@ import io.github.asteriskdevv.bloodmap.repositories.MarkerRepository
 import io.github.asteriskdevv.bloodmap.repositories.UserRepository
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.extension.ExtendWith
-import org.mockito.junit.jupiter.MockitoExtension
-import org.mockito.kotlin.any
-import org.mockito.kotlin.given
-import org.mockito.kotlin.verify
-import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
-import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.client.RestTestClient
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient
 
-@ExtendWith(MockitoExtension::class)
+@AutoConfigureRestTestClient
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class AccountIntegrationTests() {
     @MockitoBean
@@ -43,11 +36,12 @@ class AccountIntegrationTests() {
     lateinit var userRepository: UserRepository
     @Autowired
     lateinit var announcementRepository: AnnouncementRepository
-    val testHelpers = TestHelpers(restTestClient, jwtDecoder)
+    lateinit var testHelpers: TestHelpers
 
 
     @BeforeEach
     fun setup() {
+        testHelpers = TestHelpers(restTestClient, jwtDecoder)
         donationRepository.deleteAll()
         announcementRepository.deleteAll()
         userRepository.deleteAll()

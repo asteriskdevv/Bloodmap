@@ -49,7 +49,9 @@ allOpen {
 }
 
 tasks.withType<Test> {
-	useJUnitPlatform()
+	useJUnitPlatform() {
+		excludeTags("authE2E", "donationE2E")
+	}
 	testLogging {
 		showStandardStreams = true
 	}
