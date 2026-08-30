@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap.donation
+package io.github.asteriskdevv.bloodmap.helper
 
 import io.github.asteriskdevv.bloodmap.auth.SignInRequest
 import io.github.asteriskdevv.bloodmap.auth.SignInResponse
@@ -7,13 +7,19 @@ import io.github.asteriskdevv.bloodmap.auth.SignUpResponse
 import io.github.asteriskdevv.bloodmap.auth.UpdateRequest
 import io.github.asteriskdevv.bloodmap.auth.UpdateResponse
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
+import org.mockito.kotlin.any
+import org.mockito.kotlin.whenever
 import org.springframework.http.MediaType
+import org.springframework.security.oauth2.jwt.Jwt
+import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.web.servlet.client.RestTestClient
+import org.springframework.test.web.servlet.client.StatusAssertions
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientResponseException
 
 class TestHelpers(
     private val restTestClient: RestTestClient,
+    private val jwtDecoder: JwtDecoder
 ) {
 
     fun signUp(email: String, password: String, key: String) : SignUpResponse {
@@ -50,7 +56,7 @@ class TestHelpers(
             RestClient.create().post()
                 .uri("https://identitytoolkit.googleapis.com/v1/accounts:update?key={key}", key)
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(UpdateRequest(idToken,name))
+                .body(UpdateRequest(idToken, name))
                 .retrieve()
                 .body(UpdateResponse::class.java)
         } catch(e: RestClientResponseException) {
@@ -59,7 +65,7 @@ class TestHelpers(
         return requireNotNull(response)
     }
 
-    fun getMe(idToken: String) : UserResponse{
+    fun getMe(idToken: String) : UserResponse {
         val response = restTestClient.get()
             .uri("/me")
             .headers { it.setBearerAuth(idToken) }
@@ -69,5 +75,14 @@ class TestHelpers(
             .returnResult()
             .responseBody
         return requireNotNull(response)
+    }
+
+    fun getRequests(uri: String, jwt: Jwt) : StatusAssertions {
+        whenever(jwtDecoder.decode(any())).thenReturn(jwt)
+        return restTestClient.get()
+            .uri(uri)
+            .headers { it.setBearerAuth("mockToken") }
+            .exchange()
+            .expectStatus()
     }
 }

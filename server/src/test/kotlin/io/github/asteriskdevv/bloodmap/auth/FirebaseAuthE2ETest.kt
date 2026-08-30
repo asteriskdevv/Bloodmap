@@ -1,6 +1,6 @@
 package io.github.asteriskdevv.bloodmap.auth
 
-import io.github.asteriskdevv.bloodmap.donation.TestHelpers
+import io.github.asteriskdevv.bloodmap.helper.TestHelpers
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
