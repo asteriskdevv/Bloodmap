@@ -27,7 +27,6 @@ Foreign Keys are highlightened for visibility.
 | --- | --- | --- | --- | --- | --- |
 | **marker_id** | Bigint | Primary Key, Foreign Key | X | Marker ID to attach the blood shortage tag | |
 | blood_type | Varchar(20) | Primary Key | X | See `donor_blood_type` in Enums | CHECK will be applied to ensure bloodType is chosen among available bloodTypes |
-| attached_at | Timestamp | Attribute | X | When the tag was attached | |
 
 ## Donations
 | Field | ValueType | KeyType | Nullable | Description | Constraints |

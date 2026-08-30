@@ -117,6 +117,10 @@
 - Shortages parameter is optional. If empty, returns list of all markers.
 - If Multiple shortages parameters provided, each parameters are distinguished by "," and returns any marker that is shortage on any of provided parameters.
 - If query has no matching result, the endpoint responds `200 OK` and an empty list.
+
+#### `PUT /markers/{id}/shortages`
+- Returns `403 FORBIDDEN` if the user is accessing a marker that is not assigned to the user.
+- Returns `403 FORBIDDEN` if the user is not assigned to any marker.
   
 #### `POST /markers`
 - Returns `409 CONFLICT` if a marker with the same name already exists.
@@ -130,6 +134,8 @@
 
 #### `GET /markers/{id}/donations`
 - Returns `400 BAD REQUEST` if parameters are not provided, or invalid.
+- Returns `403 FORBIDDEN` if the user is accessing a marker that is not assigned to the user.
+- Returns `403 FORBIDDEN` if the user is not assigned to any marker.
 - If no donation was found, the endpoint responds `200 OK` and an empty list.
 - Returns donations from the start of a day, to start of a day after(24 hours) based on the provided date and zone.
 - Returns donations ordered by `scheduledAt`, earlier the higher.
