@@ -107,4 +107,16 @@ class TestHelpers(
             .exchange()
             .expectStatus()
     }
+
+
+    fun putRequests(uri: String, jwt: Jwt, body: Any) : StatusAssertions {
+        whenever(jwtDecoder.decode(any())).thenReturn(jwt)
+        return restTestClient.put()
+            .uri(uri)
+            .headers { it.setBearerAuth("mockToken") }
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body)
+            .exchange()
+            .expectStatus()
+    }
 }
