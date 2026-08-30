@@ -25,8 +25,8 @@ class DonationController(
     // --- role: USER --- //
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/donations")
-    fun setDonation(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody donationCreateRequest: DonationCreateRequest) : DonationResponse {
-        return donationService.setDonation(jwt, donationCreateRequest)
+    fun postDonation(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody donationCreateRequest: DonationCreateRequest) : DonationResponse {
+        return donationService.postDonation(jwt, donationCreateRequest)
     }
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -37,8 +37,8 @@ class DonationController(
 
     // --- role: STAFF --- //
     @PatchMapping("/donations/{id}")
-    fun updateDonation(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @Valid @RequestBody donationUpdateRequest: DonationUpdateRequest) : DonationResponse {
-        return donationService.updateDonation(jwt, id, donationUpdateRequest)
+    fun patchDonation(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @Valid @RequestBody donationUpdateRequest: DonationUpdateRequest) : DonationResponse {
+        return donationService.patchDonation(jwt, id, donationUpdateRequest)
     }
 
     // --- role: ADMIN --- //

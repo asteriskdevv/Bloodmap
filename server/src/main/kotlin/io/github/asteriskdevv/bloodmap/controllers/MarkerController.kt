@@ -30,14 +30,13 @@ class MarkerController(
     // --- role: ANYONE --- //
     @GetMapping("/markers")
     fun getMarkers(@RequestParam(required = false) shortages: List<BloodType>?): List<MarkerResponse> {
-        if(shortages.isNullOrEmpty()) return markerService.getAllMarkers()
-        else return markerService.getAllMarkersWithShortages(shortages)
-//        return markerService.getAllMarkers()
+        if(shortages.isNullOrEmpty()) return markerService.getMarkers()
+        else return markerService.getMarkersWithShortages(shortages)
     }
 
     @GetMapping("/markers/{id}")
     fun getMarkerById(@PathVariable("id") id: Long) : MarkerResponse {
-        return markerService.getMarker(id)
+        return markerService.getMarkerById(id)
     }
 
     // --- role: STAFF --- //
@@ -60,12 +59,12 @@ class MarkerController(
     // --- role: ADMIN --- //
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/markers")
-    fun createMarker(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody markerRequest: MarkerRequest) : MarkerResponse {
-        return markerService.setMarker(jwt, markerRequest)
+    fun postMarker(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody markerRequest: MarkerRequest) : MarkerResponse {
+        return markerService.postMarker(jwt, markerRequest)
     }
 
     @PutMapping("/markers/{id}")
-    fun updateMarker(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @Valid @RequestBody markerRequest: MarkerRequest) : MarkerResponse {
+    fun putMarker(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @Valid @RequestBody markerRequest: MarkerRequest) : MarkerResponse {
         return markerService.putMarker(jwt, id, markerRequest)
     }
 

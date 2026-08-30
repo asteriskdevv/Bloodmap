@@ -32,7 +32,7 @@ class AnnouncementService(
 
     // --- role: ADMIN --- //
     @Transactional(readOnly = false)
-    fun createAnnouncement(jwt: Jwt, announcementRequest: AnnouncementRequest) : AnnouncementResponse {
+    fun postAnnouncement(jwt: Jwt, announcementRequest: AnnouncementRequest) : AnnouncementResponse {
         val user = roleChecker.requireAdmin(jwt)
 
         return AnnouncementResponse.convertFrom(announcementRepository.save(Announcement(title = announcementRequest.title,

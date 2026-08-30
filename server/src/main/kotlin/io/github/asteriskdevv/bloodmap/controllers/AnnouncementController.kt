@@ -32,8 +32,8 @@ class AnnouncementController(
     // --- role: ADMIN --- //
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/announcements")
-    fun createAnnouncement(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody announcementRequest: AnnouncementRequest ) : AnnouncementResponse {
-        return announcementService.createAnnouncement(jwt, announcementRequest)
+    fun postAnnouncement(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody announcementRequest: AnnouncementRequest ) : AnnouncementResponse {
+        return announcementService.postAnnouncement(jwt, announcementRequest)
     }
 
     @ResponseStatus(HttpStatus.NO_CONTENT)

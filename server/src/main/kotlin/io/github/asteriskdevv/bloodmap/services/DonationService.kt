@@ -35,7 +35,7 @@ class DonationService(
 
     // --- role: USER --- //
     @Transactional(readOnly = false)
-    fun setDonation(jwt: Jwt, donationCreateRequest: DonationCreateRequest) : DonationResponse {
+    fun postDonation(jwt: Jwt, donationCreateRequest: DonationCreateRequest) : DonationResponse {
         val user = roleChecker.requireUser(jwt)
         val marker = markerRepository.findByIdAndDeletedAtIsNull(donationCreateRequest.markerId) ?: throw MarkerNotFoundException(donationCreateRequest.markerId)
         val donation = donationRepository.existsByDonorAndDonationStatus(user, DonationStatus.PENDING)
@@ -58,7 +58,7 @@ class DonationService(
 
     // --- role: STAFF --- //
     @Transactional(readOnly = false)
-    fun updateDonation(jwt: Jwt, id: Long, donationUpdateRequest: DonationUpdateRequest) : DonationResponse {
+    fun patchDonation(jwt: Jwt, id: Long, donationUpdateRequest: DonationUpdateRequest) : DonationResponse {
         val user = roleChecker.requireStaff(jwt)
         val donation = donationRepository.findByIdOrNull(id) ?: throw DonationNotFoundException()
 

@@ -42,8 +42,8 @@ class UserController(
     // --- role: USER --- //
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PostMapping("/me/staff-application")
-    fun setStaffApplication(@AuthenticationPrincipal jwt: Jwt) {
-        userService.setStaffApplication(jwt)
+    fun postStaffApplication(@AuthenticationPrincipal jwt: Jwt) {
+        userService.postStaffApplication(jwt)
     }
 
     // --- role: STAFF --- //
@@ -66,7 +66,7 @@ class UserController(
     }
 
     @PatchMapping("/users/{id}")
-    fun updateStaffApplication(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @Valid @RequestBody userUpdateRequest: UserUpdateRequest) : UserResponse {
-        return userService.updateStaffApplication(jwt, id, userUpdateRequest)
+    fun patchStaffApplication(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long, @Valid @RequestBody userUpdateRequest: UserUpdateRequest) : UserResponse {
+        return userService.patchStaffApplication(jwt, id, userUpdateRequest)
     }
 }

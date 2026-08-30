@@ -26,17 +26,17 @@ class MarkerService(
     private val roleChecker: RoleChecker
 ) {
     // --- role: ANYONE --- //
-    fun getAllMarkers(): List<MarkerResponse> {
+    fun getMarkers(): List<MarkerResponse> {
         val markers = markerRepository.findAllByDeletedAtIsNull()
         return markers.map { marker -> MarkerResponse.convertFrom(marker) }
     }
 
-    fun getAllMarkersWithShortages(shortages: List<BloodType>): List<MarkerResponse> {
+    fun getMarkersWithShortages(shortages: List<BloodType>): List<MarkerResponse> {
         val markers = markerRepository.findAllByShortages(shortages)
         return markers.map { marker -> MarkerResponse.convertFrom(marker) }
     }
 
-    fun getMarker(id: Long): MarkerResponse {
+    fun getMarkerById(id: Long): MarkerResponse {
         val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
         return MarkerResponse.convertFrom(marker)
     }
@@ -71,7 +71,7 @@ class MarkerService(
 
     // --- role: ADMIN --- //
     @Transactional(readOnly = false)
-    fun setMarker(jwt: Jwt, markerRequest: MarkerRequest) : MarkerResponse {
+    fun postMarker(jwt: Jwt, markerRequest: MarkerRequest) : MarkerResponse {
         roleChecker.requireAdmin(jwt)
 
         val marker = markerRequest.toEntity()

@@ -54,7 +54,7 @@ class UserService(
 
     // --- role: USER --- //
     @Transactional(readOnly = false)
-    fun setStaffApplication(jwt: Jwt) {
+    fun postStaffApplication(jwt: Jwt) {
         val user = roleChecker.requireUser(jwt)
 
         if(user.staffApplication != StaffApplication.PENDING) user.staffApplication = StaffApplication.PENDING
@@ -89,7 +89,7 @@ class UserService(
     }
 
     @Transactional(readOnly = false)
-    fun updateStaffApplication(jwt: Jwt, id: Long, userUpdateRequest: UserUpdateRequest) : UserResponse {
+    fun patchStaffApplication(jwt: Jwt, id: Long, userUpdateRequest: UserUpdateRequest) : UserResponse {
         roleChecker.requireAdmin(jwt)
 
         val user = userRepository.findByIdAndDeletedAtIsNull(id) ?: throw UserNotFoundException()
