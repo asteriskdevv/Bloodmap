@@ -74,9 +74,4 @@ class MarkerController(
     fun deleteMarker(@AuthenticationPrincipal jwt: Jwt, @PathVariable("id") id: Long) {
         markerService.deleteMarker(jwt, id)
     }
-
-//    @GetMapping("/deletedMarkers")
-//    fun getDeletedMarkers(): List<MarkerResponse> {
-//        return markerService.getDeletedMarkers()
-//    }
 }

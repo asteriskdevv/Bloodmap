@@ -18,6 +18,4 @@ interface MarkerRepository : JpaRepository<Marker, Long> {
     // --- Manual queries: Complex queries that can't be described in method queries --- //
     @Query("SELECT DISTINCT m FROM Marker m JOIN m.shortages s WHERE m.deletedAt IS NULL AND s IN :types")
     fun findAllByShortages(@Param("types") types: Collection<BloodType>) : List<Marker>
-
-//    fun findAllByDeletedAtIsNotNull(): List<Marker>
 }

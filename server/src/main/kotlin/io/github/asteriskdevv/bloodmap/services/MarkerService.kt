@@ -100,17 +100,4 @@ class MarkerService(
         val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
         marker.exclude()
     }
-
-
-
-
-
-
-
-//    fun getDeletedMarkers(): List<MarkerResponse> {
-//        val markers = markerRepository.findAllByDeletedAtIsNotNull()
-//        return markers.map { marker -> MarkerResponse.convertFrom(marker) }
-//    }
-
-
 }
