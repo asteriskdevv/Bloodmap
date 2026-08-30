@@ -5,6 +5,7 @@ import io.github.asteriskdevv.bloodmap.dto.UserResponse
 import io.github.asteriskdevv.bloodmap.entities.Marker
 import io.github.asteriskdevv.bloodmap.entities.User
 import io.github.asteriskdevv.bloodmap.enums.Role
+import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helper.MockTokens
 import io.github.asteriskdevv.bloodmap.helper.TestHelpers
 import io.github.asteriskdevv.bloodmap.repositories.AnnouncementRepository
@@ -76,8 +77,8 @@ class AccountIntegrationTests() {
 
     @Test
     fun postStaffApplicationAlreadyPending() {
-        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
-        testHelpers.postRequestsWithoutBody("/me/staff-application", MockTokens.getUserMockToken()).isEqualTo(HttpStatus.FORBIDDEN)
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER, staffApplication = StaffApplication.PENDING))
+        testHelpers.postRequestsWithoutBody("/me/staff-application", MockTokens.getUserMockToken()).isEqualTo(HttpStatus.CONFLICT)
     }
 
     // --- PUT /me/assigned-marker --- //
@@ -107,20 +108,20 @@ class AccountIntegrationTests() {
     // --- DELETE /me/assigned-marker --- //
     @Test
     fun deleteAssignedMarkerCorrect() {
-        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF,
-            assignedMarker = Marker(name = "mockMarker", lat = 0.0, lng = 0.0)))
-        testHelpers.putRequestsWithoutBody("/me/assigned-marker", MockTokens.getStaffMockToken()).isNoContent
+        val marker = markerRepository.save(Marker(name = "mockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        testHelpers.deleteRequests("/me/assigned-marker", MockTokens.getStaffMockToken()).isNoContent
     }
 
     @Test
     fun deleteAssignedMarkerIncorrectRole() {
         userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
-        testHelpers.putRequestsWithoutBody("/me/assigned-marker", MockTokens.getStaffMockToken()).isForbidden
+        testHelpers.deleteRequests("/me/assigned-marker", MockTokens.getUserMockToken()).isForbidden
     }
 
     @Test
     fun deletedAssignedMarkerNotAssigned() {
         userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF))
-        testHelpers.putRequestsWithoutBody("/me/assigned-marker", MockTokens.getStaffMockToken()).isForbidden
+        testHelpers.deleteRequests("/me/assigned-marker", MockTokens.getStaffMockToken()).isForbidden
     }
 }
