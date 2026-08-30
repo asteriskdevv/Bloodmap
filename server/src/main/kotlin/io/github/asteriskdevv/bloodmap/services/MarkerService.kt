@@ -59,6 +59,7 @@ class MarkerService(
         val user = roleChecker.requireStaff(jwt)
         val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
 
+        user.assignedMarker ?: throw UserNotAssignedException()
         if(user.assignedMarker?.id != marker.id) throw MarkerIncorrectReferenceException(marker.id)
         else {
             val from = date.atStartOfDay(zone).toInstant()
