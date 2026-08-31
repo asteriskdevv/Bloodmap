@@ -1,7 +1,6 @@
 package io.github.asteriskdevv.bloodmap.integrationTests
 
 import io.github.asteriskdevv.bloodmap.dto.AssignedMarkerRequest
-import io.github.asteriskdevv.bloodmap.dto.UserResponse
 import io.github.asteriskdevv.bloodmap.dto.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.entities.Marker
 import io.github.asteriskdevv.bloodmap.entities.User
@@ -131,14 +130,14 @@ class AccountIntegrationTests() {
     fun getStaffApplicationCorrect() {
         userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
         userRepository.save(User(firebaseUid = "mockTokenUser", name = "User", role = Role.USER, staffApplication = StaffApplication.PENDING))
-        testHelpers.getRequestsStaffApplication("/users", MockTokens.getAdminMockToken(), StaffApplication.PENDING).isOk
+        testHelpers.getRequestsWithParams("/users", MockTokens.getAdminMockToken(), "staffApplication", StaffApplication.PENDING).isOk
     }
 
     @Test
     fun getStaffApplicationIncorrectRole() {
         userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
         userRepository.save(User(firebaseUid = "mockTokenUser2", name = "user", role = Role.USER, staffApplication = StaffApplication.PENDING))
-        testHelpers.getRequestsStaffApplication("/users", MockTokens.getUserMockToken(), StaffApplication.PENDING).isForbidden
+        testHelpers.getRequestsWithParams("/users", MockTokens.getUserMockToken(), "staffApplication", StaffApplication.PENDING).isForbidden
     }
 
     // --- PATCH /users --- //

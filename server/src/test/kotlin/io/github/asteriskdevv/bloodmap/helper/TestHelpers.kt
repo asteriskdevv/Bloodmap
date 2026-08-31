@@ -88,10 +88,15 @@ class TestHelpers(
             .expectStatus()
     }
 
-    fun getRequestsStaffApplication(uri: String, jwt: Jwt, params: StaffApplication) : StatusAssertions {
+    fun getRequestsWithParams(uri: String, jwt: Jwt, paramsName: String, params: Any) : StatusAssertions {
         whenever(jwtDecoder.decode(any())).thenReturn(jwt)
+        var param: Any = params
+        if(params is Collection<*>) {
+            param = params.joinToString(",")
+        }
+
         return restTestClient.get()
-            .uri("$uri?staffApplication={params}", params)
+            .uri("$uri?$paramsName={params}", param)
             .headers { it.setBearerAuth("mockToken") }
             .exchange()
             .expectStatus()
