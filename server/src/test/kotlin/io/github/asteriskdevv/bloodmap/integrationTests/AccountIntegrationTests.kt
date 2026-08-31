@@ -130,8 +130,29 @@ class AccountIntegrationTests() {
     @Test
     fun getStaffApplicationCorrect() {
         userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
-//        testHelpers.getRequests("/users", MockTokens.getAdminMockToken(), UserUpdateRequest(StaffApplication.APPROVED)).isOk
-        testHelpers.getRequestsStaffApplication("/users", MockTokens.getAdminMockToken(), UserUpdateRequest(
-            StaffApplication.APPROVED)).isOk
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "User", role = Role.USER, staffApplication = StaffApplication.PENDING))
+        testHelpers.getRequestsStaffApplication("/users", MockTokens.getAdminMockToken(), StaffApplication.PENDING).isOk
+    }
+
+    @Test
+    fun getStaffApplicationIncorrectRole() {
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        userRepository.save(User(firebaseUid = "mockTokenUser2", name = "user", role = Role.USER, staffApplication = StaffApplication.PENDING))
+        testHelpers.getRequestsStaffApplication("/users", MockTokens.getUserMockToken(), StaffApplication.PENDING).isForbidden
+    }
+
+    // --- PATCH /users --- //
+    @Test
+    fun patchStaffApplicationCorrect() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER, staffApplication = StaffApplication.PENDING))
+        testHelpers.patchRequestsByIdWithBody("/users", MockTokens.getAdminMockToken(), user.id!!, UserUpdateRequest(StaffApplication.APPROVED)).isOk
+    }
+
+    @Test
+    fun patchStaffApplicationIncorrectRole() {
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF))
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER, staffApplication = StaffApplication.PENDING))
+        testHelpers.patchRequestsByIdWithBody("/users", MockTokens.getStaffMockToken(), user.id!!, UserUpdateRequest(StaffApplication.APPROVED)).isForbidden
     }
 }

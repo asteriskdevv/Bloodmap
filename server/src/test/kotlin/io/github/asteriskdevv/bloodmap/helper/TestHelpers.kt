@@ -8,6 +8,7 @@ import io.github.asteriskdevv.bloodmap.auth.UpdateRequest
 import io.github.asteriskdevv.bloodmap.auth.UpdateResponse
 import io.github.asteriskdevv.bloodmap.dto.UserResponse
 import io.github.asteriskdevv.bloodmap.dto.UserUpdateRequest
+import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import org.mockito.kotlin.any
 import org.mockito.kotlin.whenever
 import org.springframework.http.MediaType
@@ -87,10 +88,10 @@ class TestHelpers(
             .expectStatus()
     }
 
-    fun getRequestsStaffApplication(uri: String, jwt: Jwt, params: UserUpdateRequest) : StatusAssertions {
+    fun getRequestsStaffApplication(uri: String, jwt: Jwt, params: StaffApplication) : StatusAssertions {
         whenever(jwtDecoder.decode(any())).thenReturn(jwt)
         return restTestClient.get()
-            .uri("$uri?staffApplication={params}", params.applicationDecision)
+            .uri("$uri?staffApplication={params}", params)
             .headers { it.setBearerAuth("mockToken") }
             .exchange()
             .expectStatus()
@@ -144,6 +145,28 @@ class TestHelpers(
         return restTestClient.delete()
             .uri(uri)
             .headers { it.setBearerAuth("mockToken") }
+            .exchange()
+            .expectStatus()
+    }
+
+    fun patchRequestsWithBody(uri: String, jwt: Jwt, body: Any) : StatusAssertions {
+        whenever(jwtDecoder.decode(any())).thenReturn(jwt)
+        return restTestClient.patch()
+            .uri(uri)
+            .headers { it.setBearerAuth("mockToken") }
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body)
+            .exchange()
+            .expectStatus()
+    }
+
+    fun patchRequestsByIdWithBody(uri: String, jwt: Jwt, id: Long, body: Any) : StatusAssertions {
+        whenever(jwtDecoder.decode(any())).thenReturn(jwt)
+        return restTestClient.patch()
+            .uri("$uri/{id}", id)
+            .headers { it.setBearerAuth("mockToken") }
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body)
             .exchange()
             .expectStatus()
     }
