@@ -19,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.client.RestTestClient
+import java.time.Instant
 import kotlin.test.assertEquals
 
 @AutoConfigureRestTestClient
@@ -88,6 +89,25 @@ class MarkerIntegrationTests {
 
         assertEquals(2, response?.size)
     }
+
+    // --- GET /markers/{id} --- //
+    @Test
+    fun getMarkerByIdCorrect() {
+        val marker = markerRepository.save(Marker(name = "MockMarker1", lat = 0.0, lng = 0.0))
+        testHelpers.getRequestsById("/markers", MockTokens.getUserMockToken(), marker.id!!).isOk
+    }
+
+    @Test
+    fun getMarkerByIdOfDeletedMarker() {
+        val marker = markerRepository.save(Marker(name = "MockMarker1", lat = 0.0, lng = 0.0, deletedAt = Instant.now()))
+        testHelpers.getRequestsById("/markers", MockTokens.getUserMockToken(), marker.id!!).isNotFound
+    }
+
+    @Test
+    fun getMarkerByInvalidId() {
+        testHelpers.getRequestsById("/markers", MockTokens.getUserMockToken(), 999L).isNotFound
+    }
+
 
 
 }
