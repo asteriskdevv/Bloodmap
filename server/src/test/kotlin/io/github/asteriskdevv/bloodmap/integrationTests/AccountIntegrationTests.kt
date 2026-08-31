@@ -155,4 +155,27 @@ class AccountIntegrationTests() {
         val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER, staffApplication = StaffApplication.PENDING))
         testHelpers.patchRequestsByIdWithBody("/users", MockTokens.getStaffMockToken(), user.id!!, UserUpdateRequest(StaffApplication.APPROVED)).isForbidden
     }
+
+    @Test
+    fun patchStaffApplicationUserNotApplied() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER, staffApplication = null))
+        testHelpers.patchRequestsByIdWithBody("/users", MockTokens.getAdminMockToken(), user.id!!, UserUpdateRequest(StaffApplication.APPROVED)).isEqualTo(
+            HttpStatus.CONFLICT)
+    }
+
+    @Test
+    fun patchStaffApplicationUserAlreadyApproved() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.STAFF))
+        testHelpers.patchRequestsByIdWithBody("/users", MockTokens.getAdminMockToken(), user.id!!, UserUpdateRequest(StaffApplication.APPROVED)).isEqualTo(
+            HttpStatus.CONFLICT)
+    }
+
+    @Test
+    fun patchStaffApplicationInvalidDecision() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER, staffApplication = StaffApplication.PENDING))
+        testHelpers.patchRequestsByIdWithBody("/users", MockTokens.getAdminMockToken(), user.id!!, UserUpdateRequest(StaffApplication.PENDING)).isBadRequest
+    }
 }
