@@ -1,0 +1,73 @@
+package io.github.asteriskdevv.bloodmap.integrationTests
+
+import io.github.asteriskdevv.bloodmap.dto.AnnouncementRequest
+import io.github.asteriskdevv.bloodmap.dto.AnnouncementResponse
+import io.github.asteriskdevv.bloodmap.entities.User
+import io.github.asteriskdevv.bloodmap.enums.Role
+import io.github.asteriskdevv.bloodmap.helper.MockTokens
+import io.github.asteriskdevv.bloodmap.helper.TestHelpers
+import io.github.asteriskdevv.bloodmap.repositories.AnnouncementRepository
+import io.github.asteriskdevv.bloodmap.repositories.DonationRepository
+import io.github.asteriskdevv.bloodmap.repositories.MarkerRepository
+import io.github.asteriskdevv.bloodmap.repositories.UserRepository
+import org.junit.jupiter.api.BeforeEach
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.security.oauth2.jwt.JwtDecoder
+import org.springframework.test.context.bean.override.mockito.MockitoBean
+import org.springframework.test.web.servlet.client.RestTestClient
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@AutoConfigureRestTestClient
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class AnnouncementIntegrationTests {
+    @MockitoBean
+    lateinit var jwtDecoder: JwtDecoder
+    @Autowired
+    lateinit var restTestClient: RestTestClient
+    @Autowired
+    lateinit var donationRepository: DonationRepository
+    @Autowired
+    lateinit var markerRepository: MarkerRepository
+    @Autowired
+    lateinit var userRepository: UserRepository
+    @Autowired
+    lateinit var announcementRepository: AnnouncementRepository
+    lateinit var testHelpers: TestHelpers
+
+
+    @BeforeEach
+    fun setup() {
+        testHelpers = TestHelpers(restTestClient, jwtDecoder)
+        donationRepository.deleteAll()
+        announcementRepository.deleteAll()
+        userRepository.deleteAll()
+        markerRepository.deleteAll()
+    }
+
+    // --- POST /announcements --- //
+    @Test
+    fun postAnnouncementsCorrect() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val response = testHelpers.postRequestsWithBody("/announcements", MockTokens.getAdminMockToken(),
+            AnnouncementRequest(" untrimmed title ", "content")).isCreated
+            .expectBody(AnnouncementResponse::class.java)
+            .returnResult().responseBody
+
+        assertEquals("untrimmed title", response!!.title)
+        assertEquals("content", response.content)
+        assertEquals("admin", response.createdBy)
+    }
+
+    @Test
+    fun postAnnouncementsIncorrectRole() {
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        testHelpers.postRequestsWithBody("/announcements", MockTokens.getUserMockToken(),
+            AnnouncementRequest(" untrimmed title ", "content")).isForbidden
+    }
+
+
+
+}
