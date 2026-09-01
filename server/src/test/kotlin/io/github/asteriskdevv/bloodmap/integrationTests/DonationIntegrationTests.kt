@@ -2,9 +2,11 @@ package io.github.asteriskdevv.bloodmap.integrationTests
 
 import io.github.asteriskdevv.bloodmap.dto.DonationCreateRequest
 import io.github.asteriskdevv.bloodmap.dto.DonationResponse
+import io.github.asteriskdevv.bloodmap.dto.DonationUpdateRequest
 import io.github.asteriskdevv.bloodmap.entities.Donation
 import io.github.asteriskdevv.bloodmap.entities.Marker
 import io.github.asteriskdevv.bloodmap.entities.User
+import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.helper.MockTokens
@@ -18,6 +20,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.context.bean.override.mockito.MockitoBean
@@ -101,6 +104,149 @@ class DonationIntegrationTests {
         userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
         testHelpers.postRequestsWithBody("/donations", MockTokens.getUserMockToken(),
             DonationCreateRequest(markerId = 999L, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS))).isNotFound
+    }
+
+    // --- PATCH /donations/{id} --- //
+    @Test
+    fun patchDonationsByIdCorrect() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        val staff = userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        val donation = donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.PENDING))
+        val response = testHelpers.patchRequestsByIdWithBody("/donations", MockTokens.getStaffMockToken(), donation.id!!,
+            DonationUpdateRequest(donationStatus = DonationStatus.DONE, donorBloodType = BloodType.O_POS, donatedAt = Instant.now().plus(25, ChronoUnit.HOURS)))
+            .isOk.expectBody(DonationResponse::class.java)
+            .returnResult().responseBody
+        val updatedResponse = donationRepository.findByIdOrNull(donation.id!!)
+
+        assertEquals(marker.id!!, response!!.markerId)
+        assertEquals("user", response.donorName)
+        assertEquals(DonationStatus.DONE, response.donationStatus)
+        assertEquals(BloodType.O_POS, response.donorBloodType)
+        assertEquals(staff.id, updatedResponse!!.recordedBy?.id)
+    }
+
+    @Test
+    fun patchDonationsByIdIncorrectRole() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        val donation = donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.PENDING))
+        testHelpers.patchRequestsByIdWithBody("/donations", MockTokens.getUserMockToken(), donation.id!!,
+            DonationUpdateRequest(donationStatus = DonationStatus.DONE, donorBloodType = BloodType.O_POS, donatedAt = Instant.now().plus(25, ChronoUnit.HOURS)))
+            .isForbidden
+    }
+
+    @Test
+    fun patchDonationsByIdIncorrectDonation() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.PENDING))
+        testHelpers.patchRequestsByIdWithBody("/donations", MockTokens.getStaffMockToken(), 999L,
+            DonationUpdateRequest(donationStatus = DonationStatus.DONE, donorBloodType = BloodType.O_POS, donatedAt = Instant.now().plus(25, ChronoUnit.HOURS)))
+            .isNotFound
+    }
+
+    @Test
+    fun patchDonationsByIdIncorrectMarker() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker1 = markerRepository.save(Marker(name = "MockMarker1", lat = 0.0, lng = 0.0))
+        val marker2 = markerRepository.save(Marker(name = "MockMarker2", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker1))
+        val donation = donationRepository.save(Donation(donor = user, marker = marker2, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.PENDING))
+        testHelpers.patchRequestsByIdWithBody("/donations", MockTokens.getStaffMockToken(), donation.id!!,
+            DonationUpdateRequest(donationStatus = DonationStatus.DONE, donorBloodType = BloodType.O_POS, donatedAt = Instant.now().plus(25, ChronoUnit.HOURS)))
+            .isForbidden
+    }
+
+    @Test
+    fun patchDonationsByIdCorrectingMistypedCancelled() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        val donation = donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.DONE, donatedAt = Instant.now().plus(25, ChronoUnit.HOURS), donorBloodType = BloodType.O_POS))
+        val response = testHelpers.patchRequestsByIdWithBody("/donations", MockTokens.getStaffMockToken(), donation.id!!,
+            DonationUpdateRequest(donationStatus = DonationStatus.CANCELLED, donorBloodType = null, donatedAt = null))
+            .isOk.expectBody(DonationResponse::class.java)
+            .returnResult().responseBody
+        val updatedResponse = donationRepository.findByIdOrNull(donation.id!!)
+
+        assertEquals(null, response!!.donorBloodType)
+        assertEquals(null, response.donatedAt)
+        assertEquals(DonationStatus.CANCELLED, response.donationStatus)
+        assertEquals(null, updatedResponse!!.recordedBy?.id)
+    }
+
+    @Test
+    fun patchDonationsByIdCorrectingMistypedNotShown() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        val donation = donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.DONE, donatedAt = Instant.now().plus(25, ChronoUnit.HOURS), donorBloodType = BloodType.O_POS))
+        val response = testHelpers.patchRequestsByIdWithBody("/donations", MockTokens.getStaffMockToken(), donation.id!!,
+            DonationUpdateRequest(donationStatus = DonationStatus.NOT_SHOWN, donorBloodType = null, donatedAt = null))
+            .isOk.expectBody(DonationResponse::class.java)
+            .returnResult().responseBody
+        val updatedResponse = donationRepository.findByIdOrNull(donation.id!!)
+
+        assertEquals(null, response!!.donorBloodType)
+        assertEquals(null, response.donatedAt)
+        assertEquals(DonationStatus.NOT_SHOWN, response.donationStatus)
+        assertEquals(null, updatedResponse!!.recordedBy?.id)
+    }
+
+    @Test
+    fun patchDonationsByIdAlreadyCancelled() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        val donation = donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.CANCELLED))
+        testHelpers.patchRequestsByIdWithBody("/donations", MockTokens.getStaffMockToken(), donation.id!!,
+            DonationUpdateRequest(donationStatus = DonationStatus.CANCELLED, donorBloodType = null, donatedAt = null))
+            .isEqualTo(HttpStatus.CONFLICT)
+    }
+
+    @Test
+    fun patchDonationsByIdSettingStatusToPending() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        val donation = donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.PENDING))
+        testHelpers.patchRequestsByIdWithBody("/donations", MockTokens.getStaffMockToken(), donation.id!!,
+            DonationUpdateRequest(donationStatus = DonationStatus.PENDING, donorBloodType = null, donatedAt = null))
+            .isBadRequest
+    }
+
+    @Test
+    fun patchDonationsByIdMissingBloodType() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        val donation = donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.PENDING))
+        testHelpers.patchRequestsByIdWithBody("/donations", MockTokens.getStaffMockToken(), donation.id!!,
+            DonationUpdateRequest(donationStatus = DonationStatus.DONE, donorBloodType = null, donatedAt = Instant.now().plus(25, ChronoUnit.HOURS)))
+            .isBadRequest
+    }
+
+    @Test
+    fun patchDonationsByIdMissingDonatedAt() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        val donation = donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.PENDING))
+        testHelpers.patchRequestsByIdWithBody("/donations", MockTokens.getStaffMockToken(), donation.id!!,
+            DonationUpdateRequest(donationStatus = DonationStatus.DONE, donorBloodType = BloodType.B_POS, donatedAt = null))
+            .isBadRequest
     }
 
 }
