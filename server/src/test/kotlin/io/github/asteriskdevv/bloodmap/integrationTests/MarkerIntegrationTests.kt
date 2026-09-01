@@ -1,9 +1,12 @@
 package io.github.asteriskdevv.bloodmap.integrationTests
 
+import io.github.asteriskdevv.bloodmap.dto.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.MarkerResponse
 import io.github.asteriskdevv.bloodmap.dto.ShortageRequest
 import io.github.asteriskdevv.bloodmap.entities.Marker
+import io.github.asteriskdevv.bloodmap.entities.User
 import io.github.asteriskdevv.bloodmap.enums.BloodType
+import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.helper.MockTokens
 import io.github.asteriskdevv.bloodmap.helper.TestHelpers
 import io.github.asteriskdevv.bloodmap.repositories.AnnouncementRepository
@@ -16,6 +19,7 @@ import org.mockito.kotlin.verify
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.http.HttpStatus
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.client.RestTestClient
@@ -108,6 +112,58 @@ class MarkerIntegrationTests {
         testHelpers.getRequestsById("/markers", MockTokens.getUserMockToken(), 999L).isNotFound
     }
 
+    // --- POST /markers --- //
+    @Test
+    fun postMarkersCorrect() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val response = testHelpers.postRequestsWithBody("/markers", MockTokens.getAdminMockToken(),
+            MarkerRequest(name = "MockMarker", lat = 0.0, lng = 0.0)).isCreated
+            .expectBody(MarkerResponse::class.java)
+            .returnResult().responseBody
 
+        assertEquals("MockMarker", response!!.name)
+        assertEquals(0.0, response.lat)
+        assertEquals(0.0, response.lng)
+    }
+
+    @Test
+    fun postMarkersIncludingSpaceInTheName() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val response = testHelpers.postRequestsWithBody("/markers", MockTokens.getAdminMockToken(),
+            MarkerRequest(name = " MockMarker ", lat = 0.0, lng = 0.0)).isCreated
+            .expectBody(MarkerResponse::class.java)
+            .returnResult().responseBody
+
+        assertEquals("MockMarker", response!!.name)
+    }
+
+    @Test
+    fun postMarkersWhenMarkerAlreadyExist() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        testHelpers.postRequestsWithBody("/markers", MockTokens.getAdminMockToken(),
+            MarkerRequest(name = "MockMarker", lat = 0.0, lng = 0.0)).isEqualTo(HttpStatus.CONFLICT)
+    }
+
+    @Test
+    fun postMarkersWithIncorrectRole() {
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        testHelpers.postRequestsWithBody("/markers", MockTokens.getUserMockToken(),
+            MarkerRequest(name = "MockMarker", lat = 0.0, lng = 0.0)).isForbidden
+    }
+
+    @Test
+    fun postMarkersWithIncorrectLatitude() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        testHelpers.postRequestsWithBody("/markers", MockTokens.getAdminMockToken(),
+            MarkerRequest(name = "MockMarker", lat = 999.9, lng = 0.0)).isBadRequest
+    }
+
+    @Test
+    fun postMarkersWithIncorrectLongitude() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        testHelpers.postRequestsWithBody("/markers", MockTokens.getAdminMockToken(),
+            MarkerRequest(name = "MockMarker", lat = 0.0, lng = 999.9)).isBadRequest
+    }
 
 }
