@@ -249,4 +249,42 @@ class DonationIntegrationTests {
             .isBadRequest
     }
 
+    // --- DELETE /donations/{id} --- //
+    @Test
+    fun deleteDonationsByIdCorrect() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        val donation = donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.PENDING))
+        testHelpers.deleteRequestsById("/donations", MockTokens.getUserMockToken(), donation.id!!).isNoContent
+        val response = testHelpers.getRequests("/me/donations", MockTokens.getUserMockToken()).isOk.expectBody(Array<DonationResponse>::class.java)
+            .returnResult().responseBody
+
+        assertEquals(1, response!!.size)
+        assertEquals(donation.donor.name, response[0].donorName)
+        assertEquals(DonationStatus.CANCELLED, response[0].donationStatus)
+    }
+
+    @Test
+    fun deleteDonationsByIncorrectId() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        val donation = donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.PENDING))
+        testHelpers.deleteRequestsById("/donations", MockTokens.getUserMockToken(), 999L).isNotFound
+    }
+
+    @Test
+    fun deleteDonationsByIdOfSomeoneElse() {
+        val user1 = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user1", role = Role.USER))
+        val user2 = userRepository.save(User(firebaseUid = "mockTokenUser2", name = "user2", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        val donation1 = donationRepository.save(Donation(donor = user1, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.PENDING))
+        val donation2 = donationRepository.save(Donation(donor = user2, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.PENDING))
+        donationRepository.save(Donation(donor = user2, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.PENDING))
+        testHelpers.deleteRequestsById("/donations", MockTokens.getUserMockToken(), donation2.id!!).isForbidden
+    }
 }
