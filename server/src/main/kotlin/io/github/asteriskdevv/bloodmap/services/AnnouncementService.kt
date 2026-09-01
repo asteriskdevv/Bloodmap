@@ -35,8 +35,9 @@ class AnnouncementService(
     fun postAnnouncement(jwt: Jwt, announcementRequest: AnnouncementRequest) : AnnouncementResponse {
         val user = roleChecker.requireAdmin(jwt)
 
-        return AnnouncementResponse.convertFrom(announcementRepository.save(Announcement(title = announcementRequest.title,
-            content = announcementRequest.content,
+        return AnnouncementResponse.convertFrom(announcementRepository.save(Announcement(
+            title = announcementRequest.title.trim(),
+            content = announcementRequest.content.trim(),
             createdAt = Instant.now(),
             createdBy = user)))
     }
