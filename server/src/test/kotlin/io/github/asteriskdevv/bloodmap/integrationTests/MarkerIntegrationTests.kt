@@ -153,16 +153,79 @@ class MarkerIntegrationTests {
     }
 
     @Test
-    fun postMarkersWithIncorrectLatitude() {
+    fun postMarkersWithInvalidLatitude() {
         userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
         testHelpers.postRequestsWithBody("/markers", MockTokens.getAdminMockToken(),
             MarkerRequest(name = "MockMarker", lat = 999.9, lng = 0.0)).isBadRequest
     }
 
     @Test
-    fun postMarkersWithIncorrectLongitude() {
+    fun postMarkersWithInvalidLongitude() {
         userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
         testHelpers.postRequestsWithBody("/markers", MockTokens.getAdminMockToken(),
+            MarkerRequest(name = "MockMarker", lat = 0.0, lng = 999.9)).isBadRequest
+    }
+
+    // --- PUT /markers/{id} --- //
+    @Test
+    fun putMarkersByIdCorrect() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        val response = testHelpers.putRequestsByIdWithBody("/markers", MockTokens.getAdminMockToken(), marker.id!!,
+            MarkerRequest(name = "MockMarker", lat = 10.0, lng = 5.0)).isOk
+            .expectBody(MarkerResponse::class.java)
+            .returnResult().responseBody
+        val response2 = testHelpers.putRequestsByIdWithBody("/markers", MockTokens.getAdminMockToken(), marker.id!!,
+            MarkerRequest(name = " renamedMockMarker ", lat = 0.0, lng = 0.0)).isOk
+            .expectBody(MarkerResponse::class.java)
+            .returnResult().responseBody
+
+        assertEquals("MockMarker", response!!.name)
+        assertEquals(10.0, response.lat)
+        assertEquals(5.0, response.lng)
+
+        assertEquals("renamedMockMarker", response2!!.name)
+        assertEquals(0.0, response2.lat)
+        assertEquals(0.0, response2.lng)
+    }
+
+    @Test
+    fun putMarkersByIdNameAlreadyExists() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        markerRepository.save(Marker(name = "MockMarker1", lat = 0.0, lng = 0.0))
+        val marker = markerRepository.save(Marker(name = "MockMarker2", lat = 0.0, lng = 0.0))
+        testHelpers.putRequestsByIdWithBody("/markers", MockTokens.getAdminMockToken(), marker.id!!,
+            MarkerRequest(name = "MockMarker1", lat = 0.0, lng = 0.0)).isEqualTo(HttpStatus.CONFLICT)
+    }
+
+    @Test
+    fun putMarkersByIdIncorrectRole() {
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        testHelpers.putRequestsByIdWithBody("/markers", MockTokens.getUserMockToken(), marker.id!!,
+            MarkerRequest(name = "renamedMockMarker", lat = 10.0, lng = 5.0)).isForbidden
+    }
+
+    @Test
+    fun putMarkersByIncorrectId() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        testHelpers.putRequestsByIdWithBody("/markers", MockTokens.getAdminMockToken(), 999L,
+            MarkerRequest(name = "MockMarker", lat = 10.0, lng = 5.0)).isNotFound
+    }
+
+    @Test
+    fun putMarkersByIdInvalidLatitude() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        testHelpers.putRequestsByIdWithBody("/markers", MockTokens.getAdminMockToken(), marker.id!!,
+            MarkerRequest(name = "MockMarker", lat = 999.9, lng = 0.0)).isBadRequest
+    }
+
+    @Test
+    fun putMarkersByIdInvalidLongitude() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        val response = testHelpers.putRequestsByIdWithBody("/markers", MockTokens.getAdminMockToken(), marker.id!!,
             MarkerRequest(name = "MockMarker", lat = 0.0, lng = 999.9)).isBadRequest
     }
 
