@@ -164,6 +164,8 @@
 
 #### `POST /announcements`
 - String fields must be trimmed.
+- Returns `400 BAD REQUEST` if title is blank or longer than 100 characters.
+- Returns `400 BAD REQUEST` if the content is blank or longer than 300 characters.
 
 #### `GET /announcements`
 - Returns announcements ordered by `createdAt`, from the latest to oldest.
