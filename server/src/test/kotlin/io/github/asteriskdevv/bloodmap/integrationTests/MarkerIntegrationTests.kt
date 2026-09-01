@@ -1,8 +1,10 @@
 package io.github.asteriskdevv.bloodmap.integrationTests
 
+import io.github.asteriskdevv.bloodmap.dto.DonationResponse
 import io.github.asteriskdevv.bloodmap.dto.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dto.MarkerResponse
 import io.github.asteriskdevv.bloodmap.dto.ShortageRequest
+import io.github.asteriskdevv.bloodmap.entities.Donation
 import io.github.asteriskdevv.bloodmap.entities.Marker
 import io.github.asteriskdevv.bloodmap.entities.User
 import io.github.asteriskdevv.bloodmap.enums.BloodType
@@ -24,6 +26,9 @@ import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.client.RestTestClient
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlin.test.assertEquals
 
 @AutoConfigureRestTestClient
@@ -303,4 +308,81 @@ class MarkerIntegrationTests {
             ShortageRequest(shortages = setOf(BloodType.B_POS, BloodType.O_NEG).toList())).isNotFound
     }
 
+    // --- GET /markers/{id}/donations --- //
+    @Test
+    fun getMarkersDonationsByIdCorrect() {
+        val user1 = userRepository.save(User(firebaseUid = "mockTokenUser1", name = "user1", role = Role.USER))
+        val user2 = userRepository.save(User(firebaseUid = "mockTokenUser2", name = "user2", role = Role.USER))
+        val user3 = userRepository.save(User(firebaseUid = "mockTokenUser3", name = "user3", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        val date = LocalDate.of(2026, 9, 1)
+        val zone = ZoneId.of("Australia/Melbourne")
+        val scheduledAt = date.atStartOfDay(zone).toInstant().plus(12, ChronoUnit.HOURS)
+        donationRepository.save(Donation(donor = user1, marker = marker, scheduledAt = scheduledAt))
+        donationRepository.save(Donation(donor = user2, marker = marker, scheduledAt = scheduledAt.plus(5, ChronoUnit.MINUTES)))
+        donationRepository.save(Donation(donor = user3, marker = marker, scheduledAt = scheduledAt.plus(24, ChronoUnit.HOURS)))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        val response = testHelpers.getRequestsByIdAndDomainInOneDay("/markers", MockTokens.getStaffMockToken(), marker.id!!, "donations",
+            date, zone)
+            .isOk.expectBody(Array<DonationResponse>::class.java)
+            .returnResult().responseBody
+
+        assertEquals(2, response!!.size)
+        assertEquals("user1", response[0].donorName)
+        assertEquals("user2", response[1].donorName)
+    }
+
+    @Test
+    fun getMarkersDonationsByIdIncorrectRole() {
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        val date = LocalDate.of(2026, 9, 1)
+        val zone = ZoneId.of("Australia/Melbourne")
+        val scheduledAt = date.atStartOfDay(zone).toInstant().plus(12, ChronoUnit.HOURS)
+        testHelpers.getRequestsByIdAndDomainInOneDay("/markers", MockTokens.getUserMockToken(), marker.id!!, "donations",
+            date, zone)
+            .isForbidden
+    }
+
+    @Test
+    fun getMarkersDonationsByIdAssignedToDifferentMarker() {
+        val marker1 = markerRepository.save(Marker(name = "MockMarker1", lat = 0.0, lng = 0.0))
+        val marker2 = markerRepository.save(Marker(name = "MockMarker2", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker1))
+        val date = LocalDate.of(2026, 9, 1)
+        val zone = ZoneId.of("Australia/Melbourne")
+        testHelpers.getRequestsByIdAndDomainInOneDay("/markers", MockTokens.getStaffMockToken(), marker2.id!!, "donations",
+            date, zone)
+            .isForbidden
+    }
+
+    @Test
+    fun getMarkersDonationsByIdNotAssignedToMarker() {
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF))
+        val date = LocalDate.of(2026, 9, 1)
+        val zone = ZoneId.of("Australia/Melbourne")
+        testHelpers.getRequestsByIdAndDomainInOneDay("/markers", MockTokens.getStaffMockToken(), marker.id!!, "donations",
+            date, zone)
+            .isForbidden
+    }
+
+    @Test
+    fun getMarkersDonationsByIdNoMatchingResult() {
+        val user1 = userRepository.save(User(firebaseUid = "mockTokenUser1", name = "user1", role = Role.USER))
+        val user2 = userRepository.save(User(firebaseUid = "mockTokenUser2", name = "user2", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        val date = LocalDate.of(2026, 9, 1)
+        val zone = ZoneId.of("Australia/Melbourne")
+        val scheduledAt = date.atStartOfDay(zone).toInstant()
+        donationRepository.save(Donation(donor = user1, marker = marker, scheduledAt = scheduledAt.plus(1, ChronoUnit.DAYS)))
+        donationRepository.save(Donation(donor = user2, marker = marker, scheduledAt = scheduledAt.plus(2, ChronoUnit.DAYS)))
+        val response = testHelpers.getRequestsByIdAndDomainInOneDay("/markers", MockTokens.getStaffMockToken(), marker.id!!, "donations",
+            date, zone)
+            .isOk.expectBody(Array<DonationResponse>::class.java)
+            .returnResult().responseBody
+
+        assertEquals(0, response!!.size)
+    }
 }

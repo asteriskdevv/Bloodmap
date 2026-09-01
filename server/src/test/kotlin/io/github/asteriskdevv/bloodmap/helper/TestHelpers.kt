@@ -18,6 +18,8 @@ import org.springframework.test.web.servlet.client.RestTestClient
 import org.springframework.test.web.servlet.client.StatusAssertions
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientResponseException
+import java.time.LocalDate
+import java.time.ZoneId
 
 class TestHelpers(
     private val restTestClient: RestTestClient,
@@ -92,6 +94,15 @@ class TestHelpers(
         whenever(jwtDecoder.decode(any())).thenReturn(jwt)
         return restTestClient.get()
             .uri("$uri/{id}", id)
+            .headers { it.setBearerAuth("mockToken") }
+            .exchange()
+            .expectStatus()
+    }
+
+    fun getRequestsByIdAndDomainInOneDay(uri: String, jwt: Jwt, id: Long, domain: String, date: LocalDate, zone: ZoneId) : StatusAssertions {
+        whenever(jwtDecoder.decode(any())).thenReturn(jwt)
+        return restTestClient.get()
+            .uri("$uri/{id}/$domain?date={date}&zone={zone}", id, date, zone)
             .headers { it.setBearerAuth("mockToken") }
             .exchange()
             .expectStatus()
