@@ -68,6 +68,25 @@ class AnnouncementIntegrationTests {
             AnnouncementRequest(" untrimmed title ", "content")).isForbidden
     }
 
+    @Test
+    fun postAnnouncementsBlankTitle() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        testHelpers.postRequestsWithBody("/announcements", MockTokens.getAdminMockToken(),
+            AnnouncementRequest("", "content")).isBadRequest
+    }
 
+    @Test
+    fun postAnnouncementsBlankContent() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        testHelpers.postRequestsWithBody("/announcements", MockTokens.getAdminMockToken(),
+            AnnouncementRequest("title", "a".repeat(301))).isBadRequest
+    }
+
+    @Test
+    fun postAnnouncementsExceedingTitle() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        testHelpers.postRequestsWithBody("/announcements", MockTokens.getAdminMockToken(),
+            AnnouncementRequest("a".repeat(101), "content")).isBadRequest
+    }
 
 }
