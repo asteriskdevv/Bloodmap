@@ -2,6 +2,7 @@ package io.github.asteriskdevv.bloodmap.integrationTests
 
 import io.github.asteriskdevv.bloodmap.dto.AnnouncementRequest
 import io.github.asteriskdevv.bloodmap.dto.AnnouncementResponse
+import io.github.asteriskdevv.bloodmap.entities.Announcement
 import io.github.asteriskdevv.bloodmap.entities.User
 import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.helper.MockTokens
@@ -17,6 +18,8 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.client.RestTestClient
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -89,4 +92,28 @@ class AnnouncementIntegrationTests {
             AnnouncementRequest("a".repeat(101), "content")).isBadRequest
     }
 
+    // --- GET /announcements --- //
+    @Test
+    fun getAnnouncements() {
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val admin = userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val announcement1 = announcementRepository.save(Announcement(
+            title = "title1",
+            content = "content1",
+            createdAt = Instant.now(),
+            createdBy = admin))
+        val announcement2 = announcementRepository.save(Announcement(
+            title = "title2",
+            content = "content2",
+            createdAt = Instant.now().plus(1, ChronoUnit.MINUTES),
+            createdBy = admin
+        ))
+        val response = testHelpers.getRequests("/announcements", MockTokens.getUserMockToken()).isOk
+            .expectBody(Array<AnnouncementResponse>::class.java)
+            .returnResult().responseBody
+
+        assertEquals(2, response!!.size)
+        assertEquals(announcement2.title, response[0].title)
+        assertEquals(announcement1.title, response[1].title)
+    }
 }
