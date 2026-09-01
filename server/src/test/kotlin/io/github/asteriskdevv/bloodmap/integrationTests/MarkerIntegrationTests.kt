@@ -256,4 +256,51 @@ class MarkerIntegrationTests {
         testHelpers.deleteRequestsById("/markers", MockTokens.getAdminMockToken(), 999L).isNotFound
     }
 
+    // --- PUT /markers/{id}/shortages --- //
+    @Test
+    fun putMarkersShortagesByIdCorrect() {
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        testHelpers.putRequestsByIdAndDomainWithBody("/markers", MockTokens.getStaffMockToken(), marker.id!!, "shortages",
+            ShortageRequest(shortages = setOf(BloodType.B_POS, BloodType.O_NEG).toList())).isNoContent
+        val response = testHelpers.getRequestsById("/markers", MockTokens.getStaffMockToken(), marker.id!!).isOk
+            .expectBody(MarkerResponse::class.java)
+            .returnResult().responseBody
+
+        assertEquals(setOf(BloodType.B_POS, BloodType.O_NEG), response!!.shortages.toSet())
+    }
+
+    @Test
+    fun putMarkersShortagesByIdIncorrectRole() {
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        testHelpers.putRequestsByIdAndDomainWithBody("/markers", MockTokens.getUserMockToken(), marker.id!!, "shortages",
+            ShortageRequest(shortages = setOf(BloodType.B_POS, BloodType.O_NEG).toList())).isForbidden
+    }
+
+    @Test
+    fun putMarkersShortagesByIdAssignedToDifferentMarker() {
+        val marker1 = markerRepository.save(Marker(name = "MockMarker1", lat = 0.0, lng = 0.0))
+        val marker2 = markerRepository.save(Marker(name = "MockMarker2", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker1))
+        testHelpers.putRequestsByIdAndDomainWithBody("/markers", MockTokens.getStaffMockToken(), marker2.id!!, "shortages",
+            ShortageRequest(shortages = setOf(BloodType.B_POS, BloodType.O_NEG).toList())).isForbidden
+    }
+
+    @Test
+    fun putMarkersShortagesByIdNotAssignedToMarker() {
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF))
+        testHelpers.putRequestsByIdAndDomainWithBody("/markers", MockTokens.getStaffMockToken(), marker.id!!, "shortages",
+            ShortageRequest(shortages = setOf(BloodType.B_POS, BloodType.O_NEG).toList())).isForbidden
+    }
+
+    @Test
+    fun putMarkersShortageByIncorrectId() {
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
+        testHelpers.putRequestsByIdAndDomainWithBody("/markers", MockTokens.getStaffMockToken(), 999L, "shortages",
+            ShortageRequest(shortages = setOf(BloodType.B_POS, BloodType.O_NEG).toList())).isNotFound
+    }
+
 }

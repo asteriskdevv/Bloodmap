@@ -165,6 +165,17 @@ class TestHelpers(
             .expectStatus()
     }
 
+    fun putRequestsByIdAndDomainWithBody(uri: String, jwt: Jwt, id: Long, domain: String, body: Any) : StatusAssertions {
+        whenever(jwtDecoder.decode(any())).thenReturn(jwt)
+        return restTestClient.put()
+            .uri("$uri/{id}/$domain", id)
+            .headers { it.setBearerAuth("mockToken") }
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body)
+            .exchange()
+            .expectStatus()
+    }
+
     fun deleteRequests(uri: String, jwt: Jwt) : StatusAssertions {
         whenever(jwtDecoder.decode(any())).thenReturn(jwt)
         return restTestClient.delete()
