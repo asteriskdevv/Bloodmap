@@ -229,4 +229,31 @@ class MarkerIntegrationTests {
             MarkerRequest(name = "MockMarker", lat = 0.0, lng = 999.9)).isBadRequest
     }
 
+    // --- DELETE /markers/{id} --- //
+    @Test
+    fun deleteMarkersByIdCorrect() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        testHelpers.deleteRequestsById("/markers", MockTokens.getAdminMockToken(), marker.id!!).isNoContent
+        testHelpers.getRequestsById("/markers", MockTokens.getAdminMockToken(), marker.id!!).isNotFound
+        val response = testHelpers.getRequests("/markers", MockTokens.getAdminMockToken()).isOk
+            .expectBody(Array<MarkerResponse>::class.java)
+            .returnResult().responseBody
+
+        assertEquals(0, response!!.size)
+    }
+
+    @Test
+    fun deleteMarkersByIdIncorrectRole() {
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        testHelpers.deleteRequestsById("/markers", MockTokens.getUserMockToken(), marker.id!!).isForbidden
+    }
+
+    @Test
+    fun deleteMarkersByInvalidId() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        testHelpers.deleteRequestsById("/markers", MockTokens.getAdminMockToken(), 999L).isNotFound
+    }
+
 }

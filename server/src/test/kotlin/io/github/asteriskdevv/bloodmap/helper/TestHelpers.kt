@@ -174,6 +174,15 @@ class TestHelpers(
             .expectStatus()
     }
 
+    fun deleteRequestsById(uri: String, jwt: Jwt, id: Long) : StatusAssertions {
+        whenever(jwtDecoder.decode(any())).thenReturn(jwt)
+        return restTestClient.delete()
+            .uri("$uri/{id}", id)
+            .headers { it.setBearerAuth("mockToken") }
+            .exchange()
+            .expectStatus()
+    }
+
     fun patchRequestsWithBody(uri: String, jwt: Jwt, body: Any) : StatusAssertions {
         whenever(jwtDecoder.decode(any())).thenReturn(jwt)
         return restTestClient.patch()
