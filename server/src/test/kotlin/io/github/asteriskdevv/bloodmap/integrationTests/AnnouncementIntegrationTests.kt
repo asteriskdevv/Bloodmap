@@ -82,6 +82,13 @@ class AnnouncementIntegrationTests {
     fun postAnnouncementsBlankContent() {
         userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
         testHelpers.postRequestsWithBody("/announcements", MockTokens.getAdminMockToken(),
+            AnnouncementRequest("title", "")).isBadRequest
+    }
+
+    @Test
+    fun postAnnouncementsExceedingContent() {
+        userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        testHelpers.postRequestsWithBody("/announcements", MockTokens.getAdminMockToken(),
             AnnouncementRequest("title", "a".repeat(301))).isBadRequest
     }
 
@@ -116,4 +123,46 @@ class AnnouncementIntegrationTests {
         assertEquals(announcement2.title, response[0].title)
         assertEquals(announcement1.title, response[1].title)
     }
+
+    // --- DELETE /announcements/{id} --- //
+    @Test
+    fun deleteAnnouncementsByIdCorrect() {
+        val admin = userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val announcement = announcementRepository.save(Announcement(
+            title = "title1",
+            content = "content1",
+            createdAt = Instant.now(),
+            createdBy = admin))
+
+        testHelpers.deleteRequestsById("/announcements", MockTokens.getAdminMockToken(), announcement.id!!).isNoContent
+        val response = testHelpers.getRequests("/announcements", MockTokens.getAdminMockToken()).isOk
+            .expectBody(Array<AnnouncementResponse>::class.java)
+            .returnResult().responseBody
+
+        assertEquals(0, response!!.size)
+    }
+
+    @Test
+    fun deleteAnnouncementsByIdIncorrectRole() {
+        val admin = userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val announcement = announcementRepository.save(Announcement(
+            title = "title1",
+            content = "content1",
+            createdAt = Instant.now(),
+            createdBy = admin))
+        userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        testHelpers.deleteRequestsById("/announcements", MockTokens.getUserMockToken(), announcement.id!!).isForbidden
+    }
+
+    @Test
+    fun deleteAnnouncementsByIncorrectId() {
+        val admin = userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
+        val announcement = announcementRepository.save(Announcement(
+            title = "title1",
+            content = "content1",
+            createdAt = Instant.now(),
+            createdBy = admin))
+        testHelpers.deleteRequestsById("/announcements", MockTokens.getAdminMockToken(), 999L).isNotFound
+    }
+
 }
