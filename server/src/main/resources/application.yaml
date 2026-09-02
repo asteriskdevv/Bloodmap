@@ -9,5 +9,8 @@ spring:
           audiences: [bloodmap-39d4b]
   config:
     import: optional:file:.env[.properties]
+  mvc:
+    problemdetails:
+      enabled: true
 
 

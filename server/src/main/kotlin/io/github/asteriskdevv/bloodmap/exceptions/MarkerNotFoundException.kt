@@ -1,11 +1,14 @@
 package io.github.asteriskdevv.bloodmap.exceptions
 
 import org.springframework.http.HttpStatus
-import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.ErrorResponseException
+import java.net.URI
 
-@ResponseStatus(HttpStatus.NOT_FOUND)
 class MarkerNotFoundException(
-    val markerId: Long
-) : RuntimeException() {
-    override val message: String = "Marker with ID: $markerId not found"
+    markerId: Long
+) : ErrorResponseException(HttpStatus.NOT_FOUND) {
+    init {
+        setType(URI.create("urn:bloodmap.marker-not-found"))
+        setDetail("Marker with ID: $markerId was not found.")
+    }
 }
