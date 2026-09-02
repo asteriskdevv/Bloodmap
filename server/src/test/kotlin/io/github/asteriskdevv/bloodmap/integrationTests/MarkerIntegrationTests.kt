@@ -114,9 +114,7 @@ class MarkerIntegrationTests {
 
     @Test
     fun getMarkerByInvalidId() {
-        val response = testHelpers.getRequestsById("/markers", MockTokens.getUserMockToken(), 999L).isNotFound
-//            .expectBody().returnResult().responseBody
-//        println(response!!.decodeToString())
+        testHelpers.getRequestsById("/markers", MockTokens.getUserMockToken(), 999L).isNotFound
     }
 
     // --- POST /markers --- //

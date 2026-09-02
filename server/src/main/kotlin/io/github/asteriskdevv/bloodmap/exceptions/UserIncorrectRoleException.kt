@@ -2,11 +2,14 @@ package io.github.asteriskdevv.bloodmap.exceptions
 
 import io.github.asteriskdevv.bloodmap.enums.Role
 import org.springframework.http.HttpStatus
-import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.ErrorResponseException
+import java.net.URI
 
-@ResponseStatus(value = HttpStatus.FORBIDDEN)
-class UserIncorrectRoleException(given: Role, required: Role) : RuntimeException() {
-    val givenRole: String = given.name
-    val requiredRole: String = required.name
-    override val message = "Incorrect role provided. User role: $givenRole, Required role: $requiredRole"
+class UserIncorrectRoleException(given: Role, required: Role) : ErrorResponseException(HttpStatus.FORBIDDEN) {
+    init {
+        val givenRole: String = given.name
+        val requiredRole: String = required.name
+        setType(URI.create("urn:bloodmap:user-incorrect-role"))
+        setDetail("Incorrect role provided. User role: $givenRole, Required role: $requiredRole")
+    }
 }

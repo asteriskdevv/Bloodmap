@@ -8,7 +8,7 @@ class MarkerNotFoundException(
     markerId: Long
 ) : ErrorResponseException(HttpStatus.NOT_FOUND) {
     init {
-        setType(URI.create("urn:bloodmap.marker-not-found"))
+        setType(URI.create("urn:bloodmap:marker-not-found"))
         setDetail("Marker with ID: $markerId was not found.")
     }
 }

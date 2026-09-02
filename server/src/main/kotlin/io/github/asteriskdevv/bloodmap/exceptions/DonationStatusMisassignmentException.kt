@@ -1,9 +1,12 @@
 package io.github.asteriskdevv.bloodmap.exceptions
 
 import org.springframework.http.HttpStatus
-import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.ErrorResponseException
+import java.net.URI
 
-@ResponseStatus(value = HttpStatus.BAD_REQUEST)
-class DonationStatusMisassignmentException() : RuntimeException() {
-    override val message = "Donation status is should not remain PENDING."
+class DonationStatusMisassignmentException() : ErrorResponseException(HttpStatus.BAD_REQUEST) {
+    init {
+        setType(URI.create("urn:bloodmap:donation-status-misassignment"))
+        setDetail("Donation status should not remain as PENDING.")
+    }
 }

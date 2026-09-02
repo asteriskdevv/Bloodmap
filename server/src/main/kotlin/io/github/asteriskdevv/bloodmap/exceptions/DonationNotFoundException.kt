@@ -1,9 +1,12 @@
 package io.github.asteriskdevv.bloodmap.exceptions
 
 import org.springframework.http.HttpStatus
-import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.ErrorResponseException
+import java.net.URI
 
-@ResponseStatus(code = HttpStatus.NOT_FOUND)
-class DonationNotFoundException() : RuntimeException() {
-    override val message = "Donation was not found."
+class DonationNotFoundException() : ErrorResponseException(HttpStatus.NOT_FOUND) {
+    init {
+        setType(URI.create("urn:bloodmap:donation-not-found"))
+        setDetail("Donation was not found.")
+    }
 }
