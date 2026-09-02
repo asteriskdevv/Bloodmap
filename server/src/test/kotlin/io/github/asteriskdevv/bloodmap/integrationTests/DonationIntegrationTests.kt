@@ -287,4 +287,13 @@ class DonationIntegrationTests {
             donationStatus = DonationStatus.PENDING))
         testHelpers.deleteRequestsById("/donations", MockTokens.getUserMockToken(), donation2.id!!).isForbidden
     }
+
+    @Test
+    fun deleteDonationByIdAlreadyProcessed() {
+        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
+        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
+        val donation = donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
+            donationStatus = DonationStatus.DONE))
+        testHelpers.deleteRequestsById("/donations", MockTokens.getUserMockToken(), donation.id!!).isEqualTo(HttpStatus.CONFLICT)
+    }
 }
