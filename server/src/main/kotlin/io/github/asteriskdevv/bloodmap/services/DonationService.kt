@@ -9,7 +9,7 @@ import io.github.asteriskdevv.bloodmap.exceptions.DonationAlreadyCancelledExcept
 import io.github.asteriskdevv.bloodmap.exceptions.DonationAlreadyPendingException
 import io.github.asteriskdevv.bloodmap.exceptions.DonationAlreadyProcessedException
 import io.github.asteriskdevv.bloodmap.exceptions.DonationIncorrectAssignmentException
-import io.github.asteriskdevv.bloodmap.exceptions.DonationIncorrectUserException
+import io.github.asteriskdevv.bloodmap.exceptions.DonationIncorrectUserReferenceException
 import io.github.asteriskdevv.bloodmap.exceptions.DonationInsufficientRequestException
 import io.github.asteriskdevv.bloodmap.exceptions.DonationNotFoundException
 import io.github.asteriskdevv.bloodmap.exceptions.DonationStatusMisassignmentException
@@ -49,7 +49,7 @@ class DonationService(
         val user = roleChecker.requireUser(jwt)
         val donation = donationRepository.findByIdOrNull(id) ?: throw DonationNotFoundException()
 
-        if(user.id != donation.donor.id) throw DonationIncorrectUserException()
+        if(user.id != donation.donor.id) throw DonationIncorrectUserReferenceException()
         else {
             if(donation.donationStatus != DonationStatus.PENDING) throw DonationAlreadyProcessedException()
             else donation.donationStatus = DonationStatus.CANCELLED

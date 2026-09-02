@@ -4,9 +4,9 @@ import org.springframework.http.HttpStatus
 import org.springframework.web.ErrorResponseException
 import java.net.URI
 
-class DonationIncorrectUserException() : ErrorResponseException(HttpStatus.FORBIDDEN) {
+class DonationIncorrectUserReferenceException() : ErrorResponseException(HttpStatus.FORBIDDEN) {
     init {
-        setType(URI.create("urn:bloodmap:donation-incorrect-user"))
+        setType(URI.create("urn:bloodmap:donation-incorrect-user-reference"))
         setDetail("Provided donation is not your donation appointment.")
     }
 }
