@@ -83,25 +83,63 @@
 | `GET /announcements` | ANYONE |
 
 ## Boundaries
+- All error responses return HTTP status and problem detail in `application/problem+json` format.
+- Error responses include their distinguishable `type`.
+- Error responses have default title regarding their HTTP status. This is because their type describes the cause of the error.
+- Any responses with missing `type` and HTTP status `400 BAD REQUEST` represent missing field, or invalid range of variables in request format.
+
+### Exception Types
+
+#### **400 BAD REQUEST**
+- `user-invalid-decision`
+- `donation-status-misassignment`
+- `donation-insufficient-request`
+
+#### **403 FORBIDDEN**
+- `user-incorrect-role`
+- `user-not-assigned`
+- `user-name-required`
+- `marker-incorrect-reference`
+- `donation-incorrect-user-reference`
+- `donation-incorrect-assignment`
+
+#### **404 NOT FOUND**
+- `user-not-found`
+- `marker-not-found`
+- `donation-not-found`
+- `announcement-not-found`
+
+#### **409 CONFLICT**
+- `user-already-applied-or-approved`
+- `user-already-assigned`
+- `user-already-staff-or-admin`
+- `user-not-applied-or-approved`
+- `marker-already-exists`
+- `donation-already-pending`
+- `donation-already-processed`
+- `donation-already-cancelled`
 
 ### Accounts
+- Returns `user-incorrect-role` if the endpoints were accessed by other roles other than they accept.
 
 #### `PATCH /users/{id}`
-- Returns `409 CONFLICT` if the referenced user's `staffApplication` is not `PENDING`.
-- Returns `409 CONFLICT` if the user's `role` is not `USER`.
-- Returns `400 BAD REQUEST` if the `applicationDecision` in `UserUpdateRequest` is `PENDING`.
+- Returns `user-not-applied-or-approved` if the referenced user's `staffApplication` is not `PENDING`.
+- Returns `user-already-staff-or-admin` if the user's `role` is not `USER`.
+- Returns `user-invalid-decision` if the `applicationDecision` in `UserUpdateRequest` is `PENDING`.
+- Returns `user-not-found` if no users found with given id.
 - On approval, the server sets the referenced user's `role` to `STAFF`, and `staffApplication` to `APPROVED`.
 - On rejection, the referenced user's `role` stays `USER`, and `staffApplication` to `REJECTED`.
 
 #### `POST /me/staff-application`
-- Returns `409 CONFLICT` if the user already has a `PENDING` application.
+- Returns `user-already-applied-or-approved` if the user already has a `PENDING` application.
 
 #### `GET /me`
 - Fetched automatically after registration for `email / password`, and login or registration for `Google account` for database provisioning.
-- Returns `403 FORBIDDEN` if name is null(not provided).
+- Returns `user-name-required` if name is null(not provided).
 
 #### `PUT /me/assigned-marker`
-- Returns `409 CONFLICT` if the user already has a marker assigned.
+- Returns `user-already-assigned` if the user already has a marker assigned.
+- Returns `marker-not-found` if no marker was found with given id from the request.
 
 #### `GET /users?staffApplication=`
 - StaffApplication must be provided. Otherwise, returns `400 BAD REQUEST`.
@@ -109,9 +147,13 @@
 #### `GET /me/donations`
 - Returns all donations ordered by `scheduledAt`, from earliest to latest.
 
+#### `DELETE /me/assigned-marker`
+- Returns `user-not-assigned` if user has no marker assigned.
+
 ### Markers
 - All HTTP methods should always exclude the result WHERE `deletedAt` is not NULL.
-- When checking deleted marker with ID, the server should return `404 NOT FOUND`.
+- When checking deleted marker with ID, the server should return `marker-not-found`.
+- Returns `user-incorrect-role` if the endpoints were accessed by other roles other than they accept.
 
 #### `GET /markers?shortages={BloodType}`
 - Shortages parameter is optional. If empty, returns list of all markers.
@@ -119,58 +161,62 @@
 - If query has no matching result, the endpoint responds `200 OK` and an empty list.
 
 #### `PUT /markers/{id}/shortages`
-- Returns `403 FORBIDDEN` if the user is accessing a marker that is not assigned to the user.
-- Returns `403 FORBIDDEN` if the user is not assigned to any marker.
+- Returns `marker-incorrect-reference` if the user is accessing a marker that is not assigned to the user.
+- Returns `user-not-assigned` if the user is not assigned to any marker.
   
 #### `POST /markers`
-- Returns `409 CONFLICT` if a marker with the same name already exists.
-- Returns `400 BAD REQUEST` if the latitude or the longitude is out of range.
+- Returns `marker-already-exists` if a marker with the same name already exists.
+- Returns `400 BAD REQUEST` if the latitude is out of +- 90' range, or longitude is out of +- 180' range.
 - String fields must be trimmed.
 
 #### `PUT /markers/{id}`
-- Returns `409 CONFLICT` if a marker with the same name excluding itself already exists.
-- Returns `400 BAD REQUEST` if the latitude or the longitude is out of range.
+- Returns `marker-already-exists` if a marker with the same name excluding itself already exists.
+- Returns `400 BAD REQUEST` if the latitude is out of +- 90' range, or longitude is out of +- 180' range.
 - String fields must be trimmed.
 
 #### `GET /markers/{id}/donations`
 - Returns `400 BAD REQUEST` if parameters are not provided, or invalid.
-- Returns `403 FORBIDDEN` if the user is accessing a marker that is not assigned to the user.
-- Returns `403 FORBIDDEN` if the user is not assigned to any marker.
+- Returns `marker-incorrect-reference` if the user is accessing a marker that is not assigned to the user.
+- Returns `user-not-assigned` if the user is not assigned to any marker.
 - If no donation was found, the endpoint responds `200 OK` and an empty list.
 - Returns donations from the start of a day, to start of a day after(24 hours) based on the provided date and zone.
 - Returns donations ordered by `scheduledAt`, earlier the higher.
 
 ### Donations
+- Returns `user-incorrect-role` if the endpoints were accessed by other roles other than they accept.
 
 #### `POST /donations`
-- Returns `409 CONFLICT` if the user already has a donation with status `PENDING`.
 - Returns `400 BAD REQUEST` if `scheduledAt` is in the past.
+- Returns `donation-already-pending` if the user already has a donation with status `PENDING`.
+- Returns `marker-not-found` if no marker was found with given id from the request.
 
 #### `PATCH /donations/{id}`
-- Returns `404 NOT FOUND` if no donation was found with `donation.id`.
+- Returns `donation-not-found` if no donation was found with given id.
 - Sets the donation status to `CANCELLED`, `NOT_SHOWN`, or `DONE`.
-- Returns `403 FORBIDDEN` if `staff.assignedMarker.id` and `marker.id` is different.
-- Returns `409 CONFLICT` if the donation status is `CANCELLED`.
-- Returns `400 BAD REQUEST` if the given donation status from `DonationUpdateRequest` is `PENDING`.
+- Returns `donation-incorrect-assignment` if `staff.assignedMarker.id` and `marker.id` is different.
+- Returns `donation-already-cancelled` if the donation status is `CANCELLED`.
+- Returns `donation-status-misassignment` if the given donation status from `DonationUpdateRequest` is `PENDING`.
+- Returns `donation-insufficient-request` if donationStatus is `DONE`, but other fields are missing.
 - If donationStatus is DONE, donorBloodType, donatedAt are required. Else if NOT_SHOWN, donorBloodType, donatedAt are fixed with null.
 
 #### `DELETE /donations/{id}`
-- Returns `404 NOT FOUND` if no donation was found with `donation.id`.
+- Returns `donation-not-found` if no donation was found with given id.
 - Sets the donation status to `CANCELLED`.
-- Returns `409 CONFLICT` if the donation status is not `PENDING`.
-- Returns `403 FORBIDDEN` if `user.id` and `donor.id` is different.
+- Returns `donation-already-processed` if the donation status is not `PENDING`.
+- Returns `donation-incorrect-user-reference` if `user.id` and `donor.id` is different.
 
 ### Announcements
+- Returns `user-incorrect-role` if the endpoints were accessed by other roles other than they accept.
 
 #### `POST /announcements`
-- String fields must be trimmed.
 - Returns `400 BAD REQUEST` if title is blank or longer than 100 characters.
 - Returns `400 BAD REQUEST` if the content is blank or longer than 300 characters.
+- String fields must be trimmed.
 
 #### `GET /announcements`
 - Returns announcements ordered by `createdAt`, from the latest to oldest.
 - If no announcement was found, the endpoint responds `200 OK` and an empty list.
 
 #### `DELETE /announcements/{id}`
-- Returns `404 NOT FOUND` if no announcement was found with the given id.
+- Returns `announcement-not-found` if no announcement was found with the given id.
 - Unlike previous DELETE actions, removes the row from the repository.
