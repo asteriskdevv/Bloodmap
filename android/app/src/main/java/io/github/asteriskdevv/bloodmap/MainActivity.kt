@@ -1,22 +1,31 @@
 package io.github.asteriskdevv.bloodmap
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         this.enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        val fragment: Fragment = MapFragment()
-        val bundle = Bundle()
-        bundle.putString("role", getIntent().getStringExtra("role"))
-        bundle.putString("id", getIntent().getStringExtra("id"))
-        fragment.setArguments(bundle)
-        loadFragment(fragment)
+        val authorized: Boolean = false
+        if(!authorized) {
+            val intent = Intent(this@MainActivity, LoginActivity::class.java)
+            startActivity(intent)
+        }
+
+//        val fragment: Fragment = MapFragment()
+//        val bundle = Bundle()
+//        bundle.putString("role", getIntent().getStringExtra("role"))
+//        bundle.putString("id", getIntent().getStringExtra("id"))
+//        fragment.setArguments(bundle)
+//        loadFragment(fragment)
 
         //        if(role.equals("user")) {
 //            fragment = new UserFragment();
@@ -31,10 +40,10 @@ class MainActivity : AppCompatActivity() {
 //        }
     }
 
-    private fun loadFragment(fragment: Fragment) {
-        val fragmentManager = getSupportFragmentManager()
-        val fragmentTransaction = fragmentManager.beginTransaction()
-        fragmentTransaction.replace(R.id.map, fragment)
-        fragmentTransaction.commit()
-    }
+//    private fun loadFragment(fragment: Fragment) {
+//        val fragmentManager = getSupportFragmentManager()
+//        val fragmentTransaction = fragmentManager.beginTransaction()
+//        fragmentTransaction.replace(R.id.map, fragment)
+//        fragmentTransaction.commit()
+//    }
 }
