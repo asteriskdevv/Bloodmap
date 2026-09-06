@@ -9,6 +9,9 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.viewModels
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.auth
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.Call
 import okhttp3.Callback
@@ -55,4 +58,11 @@ class LoginActivity : AppCompatActivity() {
             }
         })
     }
+//
+//    override fun onStart() {
+//        super.onStart()
+//        val currentUser = auth.currentUser
+//        if(currentUser != null)
+//            reload()
+//    }
 }
