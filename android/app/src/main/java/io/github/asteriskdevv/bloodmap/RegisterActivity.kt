@@ -1,5 +1,6 @@
 package io.github.asteriskdevv.bloodmap
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -32,7 +33,12 @@ class RegisterActivity : AppCompatActivity() {
         setContentView(R.layout.activity_register)
 
         registerViewModel.user.observe(this, Observer { user ->
-
+            if(user == null) {} // alert authentication failure
+            else {
+                val intent = Intent(this@RegisterActivity, MainActivity::class.java)
+                startActivity(intent)
+                finish()
+            }
         })
 
         val register = findViewById<Button>(R.id.register)

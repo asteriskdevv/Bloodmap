@@ -5,6 +5,9 @@ import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.auth
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -14,10 +17,11 @@ class MainActivity : AppCompatActivity() {
         this.enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        val authorized: Boolean = false
-        if(!authorized) {
+        var user: FirebaseUser? = Firebase.auth.currentUser
+        if(user == null) {
             val intent = Intent(this@MainActivity, LoginActivity::class.java)
             startActivity(intent)
+            finish()
         }
 
 //        val fragment: Fragment = MapFragment()

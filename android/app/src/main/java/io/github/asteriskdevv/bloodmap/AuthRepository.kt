@@ -17,7 +17,6 @@ import javax.inject.Singleton
 
 class AuthRepository @Inject constructor() {
     private var auth = Firebase.auth
-//    var user: FirebaseUser? = auth.currentUser
     private val user = MutableLiveData<FirebaseUser?>()
 
     fun getUser() : LiveData<FirebaseUser?> {
@@ -36,6 +35,7 @@ class AuthRepository @Inject constructor() {
                             user.value = auth.currentUser
                         } else {
                             user.value = null
+                            auth.currentUser!!.delete()
                         }
                 }
             } else {
