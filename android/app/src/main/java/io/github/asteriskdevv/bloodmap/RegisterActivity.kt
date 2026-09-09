@@ -1,6 +1,8 @@
 package io.github.asteriskdevv.bloodmap
 
 import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
+import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -25,6 +27,7 @@ class RegisterActivity : AppCompatActivity() {
             when(result) {
                 AuthResult.AUTHORIZED -> {
                     val intent = Intent(this@RegisterActivity, MainActivity::class.java)
+                    intent.flags = FLAG_ACTIVITY_CLEAR_TASK or FLAG_ACTIVITY_NEW_TASK
                     startActivity(intent)
                     finish()
                 }
