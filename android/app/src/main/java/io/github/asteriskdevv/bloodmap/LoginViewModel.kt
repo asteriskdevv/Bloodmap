@@ -13,8 +13,4 @@ class LoginViewModel @Inject constructor(
     fun login(email: String, pw: String) {
         authRepository.loginFirebase(email, pw)
     }
-
-    fun register(email: String, pw: String, name: String) {
-        authRepository.registerFirebase(email, pw, name)
-    }
 }

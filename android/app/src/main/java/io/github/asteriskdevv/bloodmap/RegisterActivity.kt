@@ -34,6 +34,7 @@ class RegisterActivity : AppCompatActivity() {
                 AuthResult.REGISTRATION_FAILED -> {
                     Toast.makeText(this@RegisterActivity, message, Toast.LENGTH_LONG).show()
                 }
+                else -> {  } // When AuthResult is LOGIN_FAILED. However, it's irrelevant with RegisterActivity, and therefore no action will be taken.
             }
         })
 

@@ -4,5 +4,5 @@ enum class AuthResult {
     AUTHORIZED,
     UPDATE_FAILED,
     REGISTRATION_FAILED,
-
+    LOGIN_FAILED
 }

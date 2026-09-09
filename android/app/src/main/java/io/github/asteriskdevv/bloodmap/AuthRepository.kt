@@ -1,6 +1,5 @@
 package io.github.asteriskdevv.bloodmap
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.Firebase
@@ -16,7 +15,13 @@ class AuthRepository @Inject constructor() {
         return authState
     }
     fun loginFirebase(email: String, pw: String) {
-
+        auth.signInWithEmailAndPassword(email, pw).addOnCompleteListener { task ->
+            if(task.isSuccessful) {
+                authState.value = AuthState(AuthResult.AUTHORIZED, null)
+            } else {
+                authState.value = AuthState(AuthResult.LOGIN_FAILED, task.exception!!.message)
+            }
+        }
     }
 
     fun registerFirebase(email: String, pw: String, name: String) {
