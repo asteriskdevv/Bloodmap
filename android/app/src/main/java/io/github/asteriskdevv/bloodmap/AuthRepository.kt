@@ -4,23 +4,16 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
-import javax.inject.Singleton
 
 class AuthRepository @Inject constructor() {
     private var auth = Firebase.auth
-    private val user = MutableLiveData<FirebaseUser?>()
+    private val authState = MutableLiveData<AuthState>()
 
-    fun getUser() : LiveData<FirebaseUser?> {
-        return user
+    fun getAuthState() : LiveData<AuthState?> {
+        return authState
     }
     fun loginFirebase(email: String, pw: String) {
 
@@ -31,15 +24,15 @@ class AuthRepository @Inject constructor() {
             if(task.isSuccessful) {
                 auth.currentUser!!.updateProfile(UserProfileChangeRequest.Builder()
                     .setDisplayName(name).build()).addOnCompleteListener { task ->
-                        if(task.isSuccessful) {
-                            user.value = auth.currentUser
-                        } else {
-                            user.value = null
-                            auth.currentUser!!.delete()
-                        }
+                    if(task.isSuccessful) {
+                        authState.value = AuthState(AuthResult.AUTHORIZED, null)
+                    } else {
+                        authState.value = AuthState(AuthResult.UPDATE_FAILED, task.exception!!.message)
+                        auth.currentUser!!.delete()
+                    }
                 }
             } else {
-                user.value = null
+                authState.value = AuthState(AuthResult.REGISTRATION_FAILED, task.exception!!.message)
             }
         }
     }

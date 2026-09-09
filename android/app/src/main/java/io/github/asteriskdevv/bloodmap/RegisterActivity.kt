@@ -2,27 +2,14 @@ package io.github.asteriskdevv.bloodmap
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
-import android.widget.Spinner
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import dagger.hilt.android.AndroidEntryPoint
-import okhttp3.Call
-import okhttp3.Callback
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody
-import okhttp3.Response
-import org.json.JSONException
-import org.json.JSONObject
-import java.io.IOException
 
 @AndroidEntryPoint
 class RegisterActivity : AppCompatActivity() {
@@ -32,12 +19,21 @@ class RegisterActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register)
 
-        registerViewModel.user.observe(this, Observer { user ->
-            if(user == null) {} // alert authentication failure
-            else {
-                val intent = Intent(this@RegisterActivity, MainActivity::class.java)
-                startActivity(intent)
-                finish()
+        registerViewModel.authState.observe(this, Observer { authState ->
+            val result = authState!!.authResult
+            val message = authState.message
+            when(result) {
+                AuthResult.AUTHORIZED -> {
+                    val intent = Intent(this@RegisterActivity, MainActivity::class.java)
+                    startActivity(intent)
+                    finish()
+                }
+                AuthResult.UPDATE_FAILED -> {
+                    Toast.makeText(this@RegisterActivity, message, Toast.LENGTH_LONG).show()
+                }
+                AuthResult.REGISTRATION_FAILED -> {
+                    Toast.makeText(this@RegisterActivity, message, Toast.LENGTH_LONG).show()
+                }
             }
         })
 
