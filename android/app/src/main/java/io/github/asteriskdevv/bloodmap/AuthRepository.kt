@@ -27,17 +27,20 @@ class AuthRepository @Inject constructor() {
     fun registerFirebase(email: String, pw: String, name: String) {
         auth.createUserWithEmailAndPassword(email, pw).addOnCompleteListener { task ->
             if(task.isSuccessful) {
-                auth.currentUser!!.updateProfile(UserProfileChangeRequest.Builder()
-                    .setDisplayName(name).build()).addOnCompleteListener { task ->
-                    if(task.isSuccessful) {
-                        authState.value = AuthState(AuthResult.AUTHORIZED, null)
-                    } else {
-                        authState.value = AuthState(AuthResult.UPDATE_FAILED, task.exception!!.message)
-                        auth.currentUser!!.delete()
-                    }
-                }
+                updateNameFirebase(name)
             } else {
                 authState.value = AuthState(AuthResult.REGISTRATION_FAILED, task.exception!!.message)
+            }
+        }
+    }
+
+    fun updateNameFirebase(name: String) {
+        auth.currentUser!!.updateProfile(UserProfileChangeRequest.Builder()
+            .setDisplayName(name).build()).addOnCompleteListener { task ->
+            if(task.isSuccessful) {
+                authState.value = AuthState(AuthResult.AUTHORIZED, null)
+            } else {
+                authState.value = AuthState(AuthResult.UPDATE_FAILED, task.exception!!.message)
             }
         }
     }

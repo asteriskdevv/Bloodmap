@@ -33,6 +33,10 @@ class RegisterActivity : AppCompatActivity() {
                 }
                 AuthResult.UPDATE_FAILED -> {
                     Toast.makeText(this@RegisterActivity, message, Toast.LENGTH_LONG).show()
+                    val intent = Intent(this@RegisterActivity, UpdateNameActivity::class.java)
+                    intent.flags = FLAG_ACTIVITY_CLEAR_TASK or FLAG_ACTIVITY_NEW_TASK
+                    startActivity(intent)
+                    finish()
                 }
                 AuthResult.REGISTRATION_FAILED -> {
                     Toast.makeText(this@RegisterActivity, message, Toast.LENGTH_LONG).show()

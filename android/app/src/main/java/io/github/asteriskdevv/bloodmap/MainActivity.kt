@@ -22,6 +22,12 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this@MainActivity, LoginActivity::class.java)
             startActivity(intent)
             finish()
+        } else {
+            if(user.displayName == null || user.displayName!!.isEmpty()) {
+                val intent = Intent(this@MainActivity, UpdateNameActivity::class.java)
+                startActivity(intent)
+                finish()
+            }
         }
 
         val signOutBtn = findViewById<Button>(R.id.signOutBtn)
