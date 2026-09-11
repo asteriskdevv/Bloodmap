@@ -2,14 +2,50 @@ package io.github.asteriskdevv.bloodmap
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
-import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.viewModels
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.paddingFrom
+import androidx.compose.foundation.layout.visible
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Observer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -19,7 +55,10 @@ class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         this.enableEdgeToEdge()
-        setContentView(R.layout.activity_login)
+
+        setContent {
+            LoginView()
+        }
 
         loginViewModel.authState.observe(this@LoginActivity, Observer { authState ->
             val result = authState!!.authResult
@@ -37,34 +76,157 @@ class LoginActivity : AppCompatActivity() {
                 // no action will be taken.
             }
         })
+    }
 
-        val login = findViewById<Button>(R.id.loginBtn)
-        login.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                val email = findViewById<EditText>(R.id.email).text.toString().trim()
-                val pw = findViewById<EditText>(R.id.password).text.toString().trim()
-                if (email.isEmpty() || pw.isEmpty()) {
-                    Toast.makeText(this@LoginActivity, "Field is empty.", Toast.LENGTH_SHORT).show()
-                    return
-                } else {
-                    loginViewModel.login(email, pw)
+    @Preview
+    @Composable
+    private fun LoginView() {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center
+        ) {
+            var emailErrorMessage by remember { mutableStateOf("") }
+            var passwordErrorMessage by remember { mutableStateOf("") }
+            var emailError by remember { mutableStateOf(false) }
+            var passwordError by remember { mutableStateOf(false) }
+            var emailField = rememberTextFieldState("")
+            var passwordField = rememberTextFieldState("")
+
+            Column(
+                modifier = Modifier.fillMaxWidth()
+                    .offset(y = (-80).dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                DisplayLogo()
+            }
+            val email = textFieldEmail(emailField, emailErrorMessage, emailError)
+            val password = textFieldPassword(passwordField, passwordErrorMessage, passwordError)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 15.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                val modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                LoginBtn(modifier) {
+                    emailErrorMessage = ""; passwordErrorMessage = ""
+                    emailError = false; passwordError = false
+                    if(!email.isValidEmailFormat()) {
+                        emailErrorMessage = "Email is not valid"
+                        emailError = true
+                    }
+                    if(email.isEmpty()) {
+                        emailErrorMessage = "Email is empty"
+                        emailError = true
+                    }
+                    if(!password.isLongerThanMinimumLength()) {
+                        passwordErrorMessage = "Password should be at least 6 characters long"
+                        passwordError = true
+                    }
+                    if(password.isEmpty()) {
+                        passwordErrorMessage = "Password is empty"
+                        passwordError = true
+                    }
+
+                    if(emailError || passwordError) return@LoginBtn
+                    else {
+                        loginViewModel.login(email, password)
+                    }
+                }
+                RegisterBtn(modifier) {
+                    val intent = Intent(this@LoginActivity, RegisterActivity::class.java)
+                    startActivity(intent)
                 }
             }
-        })
-
-        val register = findViewById<Button>(R.id.registerBtn)
-        register.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                val intent = Intent(this@LoginActivity, RegisterActivity::class.java)
-                startActivity(intent)
-            }
-        })
+        }
     }
-//
-//    override fun onStart() {
-//        super.onStart()
-//        val currentUser = auth.currentUser
-//        if(currentUser != null)
-//            reload()
-//    }
+
+    @Composable
+    fun textFieldEmail(field: TextFieldState, errorMessage: String, hadError: Boolean) : String {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            OutlinedTextField(
+                state = field,
+                placeholder = { Text(text = "Email address") },
+                modifier = Modifier.textFieldModifiers()
+            )
+        }
+        Text(
+            text = errorMessage,
+            color = Color.Red,
+            modifier = Modifier
+                .visible(hadError)
+                .padding(horizontal = 15.dp)
+        )
+        return field.text.toString()
+    }
+
+    @Composable
+    fun textFieldPassword(field: TextFieldState, errorMessage: String, hadError: Boolean) : String{
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            OutlinedTextField(
+                state = field,
+                placeholder = { Text(text = "Password") },
+                modifier = Modifier.textFieldModifiers()
+            )
+        }
+        Text(
+            text = errorMessage,
+            color = Color.Red,
+            modifier = Modifier
+                .visible(hadError)
+                .padding(horizontal = 15.dp)
+        )
+        return field.text.toString()
+    }
+
+    @Composable
+    fun LoginBtn(modifier: Modifier, onClick: () -> Unit) {
+        Button(
+            colors = ButtonColors(
+                containerColor = Color(0xFF3F51B5),
+                contentColor = Color.White,
+                disabledContainerColor = Color.Gray,
+                disabledContentColor = Color.White
+            ),
+            shape = RoundedCornerShape(5.dp),
+            modifier = modifier.buttonModifiers().padding(start = 15.dp, end = 7.5.dp),
+            onClick = { onClick() }) {
+            Text(
+                text = "Login",
+                fontSize = 20.sp
+            )
+        }
+    }
+
+    @Composable
+    fun RegisterBtn(modifier: Modifier, onClick: () -> Unit) {
+        Button(
+            colors = ButtonColors(
+                containerColor = Color(0xFF3F51B5),
+                contentColor = Color.White,
+                disabledContainerColor = Color.Gray,
+                disabledContentColor = Color.White
+            ),
+            shape = RoundedCornerShape(5.dp),
+            modifier = modifier.buttonModifiers().padding(start = 7.5.dp, end = 15.dp),
+            onClick = { onClick() }) {
+            Text(
+                text = "Register",
+                fontSize = 20.sp
+            )
+        }
+    }
+
+    @Composable
+    fun DisplayLogo() {
+        Text(
+            text = "Bloodmap",
+            modifier = Modifier,
+            color = Color.DarkGray,
+            fontSize = 32.sp,
+            fontWeight = FontWeight(500)
+            )
+    }
 }
