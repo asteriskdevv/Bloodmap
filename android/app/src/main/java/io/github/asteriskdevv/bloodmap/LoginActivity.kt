@@ -67,13 +67,40 @@ class LoginActivity : AppCompatActivity() {
     @Composable
     private fun LoginView() {
         Column {
+            var emailErrorMessage by remember { mutableStateOf("") }
+            var passwordErrorMessage by remember { mutableStateOf("") }
+            var emailError by remember { mutableStateOf(false) }
+            var passwordError by remember { mutableStateOf(false) }
+            var emailField = rememberTextFieldState("")
+            var passwordField = rememberTextFieldState("")
+
             DisplayLogo()
-//            val loginDetails = displayLoginFields("")
-            val email = textFieldEmail()
-            val password = textFieldPassword()
+            val email = textFieldEmail(emailField, emailErrorMessage, emailError)
+            val password = textFieldPassword(passwordField, passwordErrorMessage, passwordError)
             LoginBtn {
-//                loginViewModel.login(email, password)
-                Log.d("ComposeTest", "Validation Worked")
+                emailErrorMessage = ""; passwordErrorMessage = ""
+                emailError = false; passwordError = false
+                if(!email.isValidEmailFormat()) {
+                    emailErrorMessage = "Email is not valid"
+                    emailError = true
+                }
+                if(email.isEmpty()) {
+                    emailErrorMessage = "Email is empty"
+                    emailError = true
+                }
+                if(!password.isLongerThanMinimumLength()) {
+                    passwordErrorMessage = "Password should be at least 6 characters long"
+                    passwordError = true
+                }
+                if(password.isEmpty()) {
+                    passwordErrorMessage = "Password is empty"
+                    passwordError = true
+                }
+
+                if(emailError || passwordError) return@LoginBtn
+                else {
+                    loginViewModel.login(email, password)
+                }
             }
             RegisterBtn {
                 val intent = Intent(this@LoginActivity, RegisterActivity::class.java)
@@ -83,49 +110,33 @@ class LoginActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun textFieldEmail() : String {
-//        val email = rememberTextFieldState(initialText = "")
-        var email by remember { mutableStateOf("") }
+    fun textFieldEmail(field: TextFieldState, errorMessage: String, hadError: Boolean) : String {
         TextField(
-            value = email,
-            onValueChange = { email = it }
+            state = field,
+            placeholder = { Text(text = "Email address") }
         )
-        if(email.isEmpty()) {
+        if(hadError) {
             Text(
-                text = "Field is empty",
+                text = errorMessage,
                 color = Color.Red
             )
         }
-        if(!email.isValidEmailFormat()) {
-            Text(
-                text = "Invalid email format",
-                color = Color.Red
-            )
-        }
-        return email
+        return field.text.toString()
     }
 
     @Composable
-    fun textFieldPassword() : String {
-//        val password = rememberTextFieldState(initialText = "")
-        var password by remember { mutableStateOf("") }
+    fun textFieldPassword(field: TextFieldState, errorMessage: String, hadError: Boolean) : String{
         TextField(
-            value = password,
-            onValueChange = { password = it }
+            state = field,
+            placeholder = { Text(text = "Password") }
         )
-        if(password.isEmpty()) {
+        if(hadError) {
             Text(
-                text = "Password should be longer than 6 characters",
+                text = errorMessage,
                 color = Color.Red
             )
         }
-        if(!password.isLongerThanMinimumLength()) {
-            Text(
-                text = "Password should be longer than 6 characters",
-                color = Color.Red
-            )
-        }
-        return password
+        return field.text.toString()
     }
 
     @Composable
