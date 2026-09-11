@@ -10,7 +10,7 @@ class LoginViewModel @Inject constructor(
     private val authRepository: AuthRepository
 ) : ViewModel() {
     val authState: LiveData<AuthState?> = authRepository.getAuthState()
-    fun login(loginDetails: LoginDetails) {
-        authRepository.loginFirebase(loginDetails.email, loginDetails.password)
+    fun login(email: String, password: String) {
+        authRepository.loginFirebase(email, password)
     }
 }

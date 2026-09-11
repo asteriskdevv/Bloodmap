@@ -55,20 +55,6 @@ class LoginActivity : AppCompatActivity() {
                 // no action will be taken.
             }
         })
-
-//        val login = findViewById<Button>(R.id.loginBtn)
-//        login.setOnClickListener(object : View.OnClickListener {
-//            override fun onClick(view: View?) {
-//                val email = findViewById<EditText>(R.id.email).text.toString().trim()
-//                val pw = findViewById<EditText>(R.id.password).text.toString().trim()
-//                if (email.isEmpty() || pw.isEmpty()) {
-//                    Toast.makeText(this@LoginActivity, "Field is empty.", Toast.LENGTH_SHORT).show()
-//                    return
-//                } else {
-//                    loginViewModel.login(email, pw)
-//                }
-//            }
-//        })
     }
 
     @Preview
@@ -76,15 +62,15 @@ class LoginActivity : AppCompatActivity() {
     private fun LoginView() {
         Column {
             DisplayLogo()
-            val loginDetails = displayLoginFields("")
+//            val loginDetails = displayLoginFields("")
+            val email = textFieldEmail("")
+            val password = textFieldPassword("")
             LoginBtn {
-                val email = loginDetails.email
-                val password = loginDetails.password
                 if(email.isEmpty()) { displayLoginFields(errorMessage = "Email is empty", hadError = true); return@LoginBtn }
                 if(password.isEmpty()) { displayLoginFields(errorMessage = "Password is empty", hadError = true); return@LoginBtn }
                 if(!email.isValidEmailFormat()) { return@LoginBtn }
                 if(!password.isLongerThanMinimumLength()) { return@LoginBtn }
-                loginViewModel.login(loginDetails)
+                loginViewModel.login(email, password)
             }
             RegisterBtn {
                 val intent = Intent(this@LoginActivity, RegisterActivity::class.java)
@@ -93,27 +79,32 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-
     @Composable
-    fun displayLoginFields(errorMessage: String, hadError: Boolean = false) : LoginDetails {
+    fun textFieldEmail(errorMessage: String, hadError: Boolean = false) : String {
         val email = rememberTextFieldState(initialText = "")
-        val password = rememberTextFieldState(initialText = "")
-
         TextField(
             state = email,
-            placeholder = { Text("Email address") },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            placeholder = { Text("Email address") }
         )
-        Text(text = errorMessage,
-            modifier = Modifier.visible(hadError))
+        Text(
+            text = errorMessage,
+            modifier = Modifier.visible(hadError)
+        )
+        return email.text.toString()
+    }
+
+    @Composable
+    fun textFieldPassword(errorMessage: String, hadError: Boolean = false) : String {
+        val password = rememberTextFieldState(initialText = "")
         TextField(
             state = password,
-            placeholder = { Text("Password") },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            placeholder = { Text("Password") }
         )
-        Text(text = errorMessage,
-            modifier = Modifier.visible(hadError))
-        return LoginDetails(email.text.toString(), password.text.toString())
+        Text(
+            text = errorMessage,
+            modifier = Modifier.visible(hadError)
+        )
+        return password.text.toString()
     }
 
     @Composable
