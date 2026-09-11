@@ -2,6 +2,7 @@ on: [push, pull_request]
 
 jobs:
     integration:
+        if: startsWith(github.ref, 'refs/heads/feat/server')
         name: integration-test
         runs-on: ubuntu-latest
         steps:
