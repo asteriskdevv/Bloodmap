@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.paddingFrom
 import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -25,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -66,7 +68,10 @@ class LoginActivity : AppCompatActivity() {
     @Preview
     @Composable
     private fun LoginView() {
-        Column {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             var emailErrorMessage by remember { mutableStateOf("") }
             var passwordErrorMessage by remember { mutableStateOf("") }
             var emailError by remember { mutableStateOf(false) }
@@ -113,7 +118,8 @@ class LoginActivity : AppCompatActivity() {
     fun textFieldEmail(field: TextFieldState, errorMessage: String, hadError: Boolean) : String {
         TextField(
             state = field,
-            placeholder = { Text(text = "Email address") }
+            placeholder = { Text(text = "Email address") },
+            modifier = Modifier.TextFieldModifiers()
         )
         if(hadError) {
             Text(
@@ -128,7 +134,8 @@ class LoginActivity : AppCompatActivity() {
     fun textFieldPassword(field: TextFieldState, errorMessage: String, hadError: Boolean) : String{
         TextField(
             state = field,
-            placeholder = { Text(text = "Password") }
+            placeholder = { Text(text = "Password") },
+            modifier = Modifier.TextFieldModifiers()
         )
         if(hadError) {
             Text(
