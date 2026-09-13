@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.viewModels
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.OutlinedTextField
@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Observer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
@@ -275,13 +276,7 @@ class LoginActivity : AppCompatActivity() {
 
     @Composable
     fun GoogleLoginBtn(onClick: () -> Unit) {
-        Button(
-            colors = ButtonColors(
-                containerColor = Color(0xFF3F51B5),
-                contentColor = Color.White,
-                disabledContainerColor = Color.Gray,
-                disabledContentColor = Color.White
-            ),
+        IconButton(
             shape = RoundedCornerShape(5.dp),
             modifier = Modifier
                 .fillMaxWidth()
@@ -289,9 +284,9 @@ class LoginActivity : AppCompatActivity() {
                 .padding(start = 15.dp, end = 15.dp),
             onClick = { onClick() }
         ) {
-            Text(
-                text = "Google Login",
-                fontSize = 20.sp
+            Image(
+                painter = painterResource(id = R.drawable.google_login_image),
+                contentDescription = "Google Login"
             )
         }
     }
