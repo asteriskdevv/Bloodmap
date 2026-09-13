@@ -3,6 +3,7 @@ package io.github.asteriskdevv.bloodmap
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Bundle
+import android.util.Base64
 import android.util.Log
 import android.view.View
 import android.widget.EditText
@@ -57,10 +58,12 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.lifecycle.lifecycleScope
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import java.security.SecureRandom
 
 @AndroidEntryPoint
 class LoginActivity : AppCompatActivity() {
@@ -103,8 +106,8 @@ class LoginActivity : AppCompatActivity() {
             var passwordErrorMessage by remember { mutableStateOf("") }
             var emailError by remember { mutableStateOf(false) }
             var passwordError by remember { mutableStateOf(false) }
-            var emailField = rememberTextFieldState("")
-            var passwordField = rememberTextFieldState("")
+            val emailField = rememberTextFieldState("")
+            val passwordField = rememberTextFieldState("")
 
             Column(
                 modifier = Modifier
@@ -163,12 +166,11 @@ class LoginActivity : AppCompatActivity() {
             ) {
                 GoogleLoginBtn() {
                     val credentialManager = CredentialManager.create(baseContext)
-                    val googleIdOption = GetGoogleIdOption.Builder()
-                        .setServerClientId(getString(R.string.default_web_client_id))
-                        .setFilterByAuthorizedAccounts(true)
+                    val loginOption = GetSignInWithGoogleOption.Builder(serverClientId = getString(R.string.default_web_client_id))
+                        .setNonce(generateRandomNonce())
                         .build()
                     val request = GetCredentialRequest.Builder()
-                        .addCredentialOption(googleIdOption)
+                        .addCredentialOption(loginOption)
                         .build()
 
                     lifecycleScope.launch {
@@ -185,8 +187,7 @@ class LoginActivity : AppCompatActivity() {
                                 loginViewModel.loginGoogle(googleIdTokenCredential.idToken)
                             }
                         } catch(e: GetCredentialException) {
-                            Log.e("Credential Error", e.localizedMessage)
-                            // -- To Be Added : display error on the view
+                            Toast.makeText(this@LoginActivity, "Login failed: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -300,5 +301,11 @@ class LoginActivity : AppCompatActivity() {
             fontSize = 32.sp,
             fontWeight = FontWeight(500)
             )
+    }
+
+    fun generateRandomNonce(byteLength: Int = 32) : String {
+        val randomBytes = ByteArray(byteLength)
+        SecureRandom().nextBytes(randomBytes)
+        return Base64.encodeToString(randomBytes, Base64.NO_WRAP or Base64.URL_SAFE or Base64.NO_PADDING)
     }
 }
