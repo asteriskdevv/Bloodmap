@@ -1,6 +1,7 @@
 package io.github.asteriskdevv.bloodmap
 
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -26,6 +27,9 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -46,7 +50,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.lifecycle.lifecycleScope
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class LoginActivity : AppCompatActivity() {
@@ -93,7 +106,8 @@ class LoginActivity : AppCompatActivity() {
             var passwordField = rememberTextFieldState("")
 
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
                     .offset(y = (-80).dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -138,6 +152,42 @@ class LoginActivity : AppCompatActivity() {
                 RegisterBtn(modifier) {
                     val intent = Intent(this@LoginActivity, RegisterActivity::class.java)
                     startActivity(intent)
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                GoogleLoginBtn() {
+                    val credentialManager = CredentialManager.create(baseContext)
+                    val googleIdOption = GetGoogleIdOption.Builder()
+                        .setServerClientId(getString(R.string.default_web_client_id))
+                        .setFilterByAuthorizedAccounts(true)
+                        .build()
+                    val request = GetCredentialRequest.Builder()
+                        .addCredentialOption(googleIdOption)
+                        .build()
+
+                    lifecycleScope.launch {
+                        try {
+                            val result = credentialManager.getCredential(
+                                context = baseContext,
+                                request = request
+                            )
+                            
+                            val credential = result.credential
+
+                            if(credential is CustomCredential && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                                val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                                loginViewModel.loginGoogle(googleIdTokenCredential.idToken)
+                            }
+                        } catch(e: GetCredentialException) {
+                            Log.e("Credential Error", e.localizedMessage)
+                            // -- To Be Added : display error on the view
+                        }
+                    }
                 }
             }
         }
@@ -191,7 +241,9 @@ class LoginActivity : AppCompatActivity() {
                 disabledContentColor = Color.White
             ),
             shape = RoundedCornerShape(5.dp),
-            modifier = modifier.buttonModifiers().padding(start = 15.dp, end = 7.5.dp),
+            modifier = modifier
+                .buttonModifiers()
+                .padding(start = 15.dp, end = 7.5.dp),
             onClick = { onClick() }) {
             Text(
                 text = "Login",
@@ -210,10 +262,35 @@ class LoginActivity : AppCompatActivity() {
                 disabledContentColor = Color.White
             ),
             shape = RoundedCornerShape(5.dp),
-            modifier = modifier.buttonModifiers().padding(start = 7.5.dp, end = 15.dp),
+            modifier = modifier
+                .buttonModifiers()
+                .padding(start = 7.5.dp, end = 15.dp),
             onClick = { onClick() }) {
             Text(
                 text = "Register",
+                fontSize = 20.sp
+            )
+        }
+    }
+
+    @Composable
+    fun GoogleLoginBtn(onClick: () -> Unit) {
+        Button(
+            colors = ButtonColors(
+                containerColor = Color(0xFF3F51B5),
+                contentColor = Color.White,
+                disabledContainerColor = Color.Gray,
+                disabledContentColor = Color.White
+            ),
+            shape = RoundedCornerShape(5.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .buttonModifiers()
+                .padding(start = 15.dp, end = 15.dp),
+            onClick = { onClick() }
+        ) {
+            Text(
+                text = "Google Login",
                 fontSize = 20.sp
             )
         }
