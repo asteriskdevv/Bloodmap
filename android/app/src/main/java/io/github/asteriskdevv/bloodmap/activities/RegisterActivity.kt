@@ -41,7 +41,6 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.helpers.isLongerThanMinimumLength
 import io.github.asteriskdevv.bloodmap.helpers.isValidEmailFormat
-import io.github.asteriskdevv.bloodmap.helpers.textFieldConfirmPassword
 import io.github.asteriskdevv.bloodmap.helpers.textFieldEmail
 import io.github.asteriskdevv.bloodmap.helpers.textFieldName
 import io.github.asteriskdevv.bloodmap.helpers.textFieldPassword
@@ -111,8 +110,8 @@ class RegisterActivity : AppCompatActivity() {
                 DisplayLogo()
             }
             val email = textFieldEmail(emailField, emailErrorMessage, emailError)
-            val password = textFieldPassword(passwordField, passwordErrorMessage, passwordError)
-            val confirmPassword = textFieldConfirmPassword(confirmPasswordField, confirmPasswordErrorMessage, confirmPasswordError)
+            val password = textFieldPassword(passwordField, "Password", passwordErrorMessage, passwordError)
+            val confirmPassword = textFieldPassword(confirmPasswordField, "Confirm Password", confirmPasswordErrorMessage, confirmPasswordError)
             val name = textFieldName(nameField, nameErrorMessage, nameError)
 
             Row(
@@ -121,8 +120,8 @@ class RegisterActivity : AppCompatActivity() {
                     .padding(vertical = 15.dp)
             ) {
                 SubmitBtn() {
-                    emailErrorMessage = ""; passwordErrorMessage = ""; nameErrorMessage = ""
-                    emailError = false; passwordError = false; nameError = false
+                    emailErrorMessage = ""; passwordErrorMessage = ""; nameErrorMessage = ""; confirmPasswordErrorMessage = ""
+                    emailError = false; passwordError = false; nameError = false; confirmPasswordError = false
                     if(!email.isValidEmailFormat()) {
                         emailErrorMessage = "Email is not valid"
                         emailError = true

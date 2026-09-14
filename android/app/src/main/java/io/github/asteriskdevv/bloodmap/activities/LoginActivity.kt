@@ -109,7 +109,7 @@ class LoginActivity : AppCompatActivity() {
                 DisplayLogo()
             }
             val email = textFieldEmail(emailField, emailErrorMessage, emailError)
-            val password = textFieldPassword(passwordField, passwordErrorMessage, passwordError)
+            val password = textFieldPassword(passwordField, "Password", passwordErrorMessage, passwordError)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
