@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap
+package io.github.asteriskdevv.bloodmap.helpers
 
 import android.util.Patterns
 

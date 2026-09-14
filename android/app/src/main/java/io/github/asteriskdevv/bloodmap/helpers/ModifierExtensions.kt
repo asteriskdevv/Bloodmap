@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap
+package io.github.asteriskdevv.bloodmap.helpers
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding

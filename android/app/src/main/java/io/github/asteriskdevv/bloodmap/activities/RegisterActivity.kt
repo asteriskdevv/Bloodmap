@@ -1,11 +1,9 @@
-package io.github.asteriskdevv.bloodmap
+package io.github.asteriskdevv.bloodmap.activities
 
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.os.Bundle
-import android.view.View
-import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -29,12 +27,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Observer
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.asteriskdevv.bloodmap.R
+import io.github.asteriskdevv.bloodmap.viewmodels.RegisterViewModel
+import io.github.asteriskdevv.bloodmap.enums.AuthResult
+import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
+import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
+import io.github.asteriskdevv.bloodmap.helpers.isLongerThanMinimumLength
+import io.github.asteriskdevv.bloodmap.helpers.isValidEmailFormat
+import io.github.asteriskdevv.bloodmap.helpers.textFieldEmail
+import io.github.asteriskdevv.bloodmap.helpers.textFieldName
+import io.github.asteriskdevv.bloodmap.helpers.textFieldPassword
 
 @AndroidEntryPoint
 class RegisterActivity : AppCompatActivity() {

@@ -1,10 +1,10 @@
-package io.github.asteriskdevv.bloodmap
+package io.github.asteriskdevv.bloodmap.viewmodels
 
-import androidx.credentials.Credential
-import androidx.credentials.GetCredentialRequest
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.asteriskdevv.bloodmap.models.AuthRepository
+import io.github.asteriskdevv.bloodmap.dtos.AuthState
 import javax.inject.Inject
 
 @HiltViewModel
