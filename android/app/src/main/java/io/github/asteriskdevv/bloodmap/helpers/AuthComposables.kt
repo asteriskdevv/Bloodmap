@@ -64,6 +64,25 @@ fun textFieldPassword(field: TextFieldState, errorMessage: String, hadError: Boo
 }
 
 @Composable
+fun textFieldConfirmPassword(field: TextFieldState, errorMessage: String, hadError: Boolean) : String {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        OutlinedTextField(
+            state = field,
+            placeholder = { Text(text = "Confirm Password") },
+            modifier = Modifier.textFieldModifiers()
+        )
+    }
+    Text(
+        text = errorMessage,
+        color = Color.Red,
+        modifier = Modifier
+            .visible(hadError)
+            .padding(horizontal = 15.dp)
+    )
+    return field.text.toString()
+}
+
+@Composable
 fun textFieldName(field: TextFieldState, errorMessage: String, hadError: Boolean) : String {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         OutlinedTextField(

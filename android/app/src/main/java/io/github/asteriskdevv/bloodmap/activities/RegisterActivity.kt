@@ -5,6 +5,8 @@ import android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +41,7 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.helpers.isLongerThanMinimumLength
 import io.github.asteriskdevv.bloodmap.helpers.isValidEmailFormat
+import io.github.asteriskdevv.bloodmap.helpers.textFieldConfirmPassword
 import io.github.asteriskdevv.bloodmap.helpers.textFieldEmail
 import io.github.asteriskdevv.bloodmap.helpers.textFieldName
 import io.github.asteriskdevv.bloodmap.helpers.textFieldPassword
@@ -49,7 +52,10 @@ class RegisterActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_register)
+        this.enableEdgeToEdge()
+        setContent {
+            RegisterView()
+        }
 
         registerViewModel.authState.observe(this, Observer { authState ->
             val result = authState!!.authResult
@@ -85,12 +91,15 @@ class RegisterActivity : AppCompatActivity() {
         ) {
             var emailErrorMessage by remember { mutableStateOf("") }
             var passwordErrorMessage by remember { mutableStateOf("") }
+            var confirmPasswordErrorMessage by remember { mutableStateOf("") }
             var nameErrorMessage by remember { mutableStateOf("") }
             var emailError by remember { mutableStateOf(false) }
             var passwordError by remember { mutableStateOf(false) }
+            var confirmPasswordError by remember { mutableStateOf(false) }
             var nameError by remember { mutableStateOf(false) }
             val emailField = rememberTextFieldState("")
             val passwordField = rememberTextFieldState("")
+            val confirmPasswordField = rememberTextFieldState("")
             val nameField = rememberTextFieldState("")
 
             Column(
@@ -103,6 +112,7 @@ class RegisterActivity : AppCompatActivity() {
             }
             val email = textFieldEmail(emailField, emailErrorMessage, emailError)
             val password = textFieldPassword(passwordField, passwordErrorMessage, passwordError)
+            val confirmPassword = textFieldConfirmPassword(confirmPasswordField, confirmPasswordErrorMessage, confirmPasswordError)
             val name = textFieldName(nameField, nameErrorMessage, nameError)
 
             Row(
@@ -129,12 +139,16 @@ class RegisterActivity : AppCompatActivity() {
                         passwordErrorMessage = "Password is empty"
                         passwordError = true
                     }
+                    if(password != confirmPassword) {
+                        confirmPasswordErrorMessage = "Password does not match"
+                        confirmPasswordError = true
+                    }
                     if(name.isEmpty()) {
                         nameErrorMessage = "Name is empty"
                         nameError = true
                     }
 
-                    if(emailError || passwordError || nameError) return@SubmitBtn
+                    if(emailError || passwordError || confirmPasswordError || nameError) return@SubmitBtn
                     else {
                         registerViewModel.register(email, password, name)
                     }
