@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap
+package io.github.asteriskdevv.bloodmap.enums
 
 enum class AuthResult {
     AUTHORIZED,

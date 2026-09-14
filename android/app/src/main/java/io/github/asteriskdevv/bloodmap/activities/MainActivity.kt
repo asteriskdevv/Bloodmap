@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap
+package io.github.asteriskdevv.bloodmap.activities
 
 import android.content.Intent
 import android.os.Bundle
@@ -9,6 +9,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.asteriskdevv.bloodmap.R
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {

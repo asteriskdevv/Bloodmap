@@ -1,39 +1,27 @@
-package io.github.asteriskdevv.bloodmap
+package io.github.asteriskdevv.bloodmap.activities
 
 import android.content.Intent
-import android.graphics.drawable.Icon
 import android.os.Bundle
 import android.util.Base64
-import android.util.Log
-import android.view.View
-import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.viewModels
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.paddingFrom
-import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonColors
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,26 +30,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Observer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.lifecycle.lifecycleScope
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.asteriskdevv.bloodmap.viewmodels.LoginViewModel
+import io.github.asteriskdevv.bloodmap.R
+import io.github.asteriskdevv.bloodmap.enums.AuthResult
+import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
+import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
+import io.github.asteriskdevv.bloodmap.helpers.isLongerThanMinimumLength
+import io.github.asteriskdevv.bloodmap.helpers.isValidEmailFormat
+import io.github.asteriskdevv.bloodmap.helpers.textFieldEmail
+import io.github.asteriskdevv.bloodmap.helpers.textFieldPassword
 import kotlinx.coroutines.launch
 import java.security.SecureRandom
 
@@ -118,7 +109,7 @@ class LoginActivity : AppCompatActivity() {
                 DisplayLogo()
             }
             val email = textFieldEmail(emailField, emailErrorMessage, emailError)
-            val password = textFieldPassword(passwordField, passwordErrorMessage, passwordError)
+            val password = textFieldPassword(passwordField, "Password", passwordErrorMessage, passwordError)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -196,44 +187,6 @@ class LoginActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun textFieldEmail(field: TextFieldState, errorMessage: String, hadError: Boolean) : String {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            OutlinedTextField(
-                state = field,
-                placeholder = { Text(text = "Email address") },
-                modifier = Modifier.textFieldModifiers()
-            )
-        }
-        Text(
-            text = errorMessage,
-            color = Color.Red,
-            modifier = Modifier
-                .visible(hadError)
-                .padding(horizontal = 15.dp)
-        )
-        return field.text.toString()
-    }
-
-    @Composable
-    fun textFieldPassword(field: TextFieldState, errorMessage: String, hadError: Boolean) : String{
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            OutlinedTextField(
-                state = field,
-                placeholder = { Text(text = "Password") },
-                modifier = Modifier.textFieldModifiers()
-            )
-        }
-        Text(
-            text = errorMessage,
-            color = Color.Red,
-            modifier = Modifier
-                .visible(hadError)
-                .padding(horizontal = 15.dp)
-        )
-        return field.text.toString()
-    }
-
-    @Composable
     fun LoginBtn(modifier: Modifier, onClick: () -> Unit) {
         Button(
             colors = ButtonColors(
@@ -267,7 +220,8 @@ class LoginActivity : AppCompatActivity() {
             modifier = modifier
                 .buttonModifiers()
                 .padding(start = 7.5.dp, end = 15.dp),
-            onClick = { onClick() }) {
+            onClick = { onClick() }
+        ) {
             Text(
                 text = "Register",
                 fontSize = 20.sp
@@ -290,17 +244,6 @@ class LoginActivity : AppCompatActivity() {
                 contentDescription = "Google Login"
             )
         }
-    }
-
-    @Composable
-    fun DisplayLogo() {
-        Text(
-            text = "Bloodmap",
-            modifier = Modifier,
-            color = Color.DarkGray,
-            fontSize = 32.sp,
-            fontWeight = FontWeight(500)
-            )
     }
 
     fun generateRandomNonce(byteLength: Int = 32) : String {

@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap
+package io.github.asteriskdevv.bloodmap.activities
 
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -10,10 +10,11 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Observer
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.asteriskdevv.bloodmap.R
+import io.github.asteriskdevv.bloodmap.viewmodels.UpdateNameViewModel
+import io.github.asteriskdevv.bloodmap.enums.AuthResult
 
 @AndroidEntryPoint
 class UpdateNameActivity : AppCompatActivity() {

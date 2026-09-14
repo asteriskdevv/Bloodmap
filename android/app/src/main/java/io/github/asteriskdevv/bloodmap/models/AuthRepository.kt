@@ -1,19 +1,13 @@
-package io.github.asteriskdevv.bloodmap
+package io.github.asteriskdevv.bloodmap.models
 
-import androidx.credentials.Credential
-import androidx.credentials.CustomCredential
-import androidx.credentials.GetCredentialRequest
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.lifecycleScope
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
 import com.google.firebase.Firebase
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
-import kotlinx.coroutines.launch
+import io.github.asteriskdevv.bloodmap.dtos.AuthState
+import io.github.asteriskdevv.bloodmap.enums.AuthResult
 import javax.inject.Inject
 
 class AuthRepository @Inject constructor() {
@@ -23,8 +17,8 @@ class AuthRepository @Inject constructor() {
     fun getAuthState() : LiveData<AuthState?> {
         return authState
     }
-    fun loginFirebase(email: String, pw: String) {
-        auth.signInWithEmailAndPassword(email, pw).addOnCompleteListener { task ->
+    fun loginFirebase(email: String, password: String) {
+        auth.signInWithEmailAndPassword(email, password).addOnCompleteListener { task ->
             if(task.isSuccessful) {
                 authState.value = AuthState(AuthResult.AUTHORIZED, null)
             } else {
@@ -33,18 +27,20 @@ class AuthRepository @Inject constructor() {
         }
     }
 
-    fun registerFirebase(email: String, pw: String, name: String) {
-        auth.createUserWithEmailAndPassword(email, pw).addOnCompleteListener { task ->
+    fun registerFirebase(email: String, password: String, name: String) {
+        auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener { task ->
             if(task.isSuccessful) {
                 updateNameFirebase(name)
             } else {
-                authState.value = AuthState(AuthResult.REGISTRATION_FAILED, task.exception!!.message)
+                authState.value =
+                    AuthState(AuthResult.REGISTRATION_FAILED, task.exception!!.message)
             }
         }
     }
 
     fun updateNameFirebase(name: String) {
-        auth.currentUser!!.updateProfile(UserProfileChangeRequest.Builder()
+        auth.currentUser!!.updateProfile(
+            UserProfileChangeRequest.Builder()
             .setDisplayName(name).build()).addOnCompleteListener { task ->
             if(task.isSuccessful) {
                 authState.value = AuthState(AuthResult.AUTHORIZED, null)
