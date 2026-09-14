@@ -10,7 +10,7 @@ class RegisterViewModel @Inject constructor(
     private val authRepository: AuthRepository
 ) : ViewModel() {
     val authState: LiveData<AuthState?> = authRepository.getAuthState()
-    fun register(email: String, pw: String, name: String) {
-        authRepository.registerFirebase(email, pw, name)
+    fun register(email: String, password: String, name: String) {
+        authRepository.registerFirebase(email, password, name)
     }
 }

@@ -23,8 +23,8 @@ class AuthRepository @Inject constructor() {
     fun getAuthState() : LiveData<AuthState?> {
         return authState
     }
-    fun loginFirebase(email: String, pw: String) {
-        auth.signInWithEmailAndPassword(email, pw).addOnCompleteListener { task ->
+    fun loginFirebase(email: String, password: String) {
+        auth.signInWithEmailAndPassword(email, password).addOnCompleteListener { task ->
             if(task.isSuccessful) {
                 authState.value = AuthState(AuthResult.AUTHORIZED, null)
             } else {
@@ -33,8 +33,8 @@ class AuthRepository @Inject constructor() {
         }
     }
 
-    fun registerFirebase(email: String, pw: String, name: String) {
-        auth.createUserWithEmailAndPassword(email, pw).addOnCompleteListener { task ->
+    fun registerFirebase(email: String, password: String, name: String) {
+        auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener { task ->
             if(task.isSuccessful) {
                 updateNameFirebase(name)
             } else {

@@ -5,11 +5,34 @@ import android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.os.Bundle
 import android.view.View
-import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Observer
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -44,21 +67,96 @@ class RegisterActivity : AppCompatActivity() {
                 else -> {  } // When AuthResult is LOGIN_FAILED. However, it's irrelevant with RegisterActivity, and therefore no action will be taken.
             }
         })
+    }
 
-        val register = findViewById<Button>(R.id.register)
-        register.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                val email = findViewById<EditText>(R.id.email).text.toString().trim()
-                val pw = findViewById<EditText>(R.id.password).text.toString().trim()
-                val name = findViewById<EditText>(R.id.name).text.toString().trim()
-                if (email.isEmpty() || pw.isEmpty() || name.isEmpty()) {
-                    Toast.makeText(this@RegisterActivity, "Field is empty.", Toast.LENGTH_SHORT)
-                        .show()
-                    return
-                } else {
-                    registerViewModel.register(email, pw, name)
+    @Preview
+    @Composable
+    private fun RegisterView() {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center
+        ) {
+            var emailErrorMessage by remember { mutableStateOf("") }
+            var passwordErrorMessage by remember { mutableStateOf("") }
+            var nameErrorMessage by remember { mutableStateOf("") }
+            var emailError by remember { mutableStateOf(false) }
+            var passwordError by remember { mutableStateOf(false) }
+            var nameError by remember { mutableStateOf(false) }
+            val emailField = rememberTextFieldState("")
+            val passwordField = rememberTextFieldState("")
+            val nameField = rememberTextFieldState("")
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .offset(y = (-80).dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                DisplayLogo()
+            }
+            val email = textFieldEmail(emailField, emailErrorMessage, emailError)
+            val password = textFieldPassword(passwordField, passwordErrorMessage, passwordError)
+            val name = textFieldName(nameField, nameErrorMessage, nameError)
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 15.dp)
+            ) {
+                SubmitBtn() {
+                    emailErrorMessage = ""; passwordErrorMessage = ""; nameErrorMessage = ""
+                    emailError = false; passwordError = false; nameError = false
+                    if(!email.isValidEmailFormat()) {
+                        emailErrorMessage = "Email is not valid"
+                        emailError = true
+                    }
+                    if(email.isEmpty()) {
+                        emailErrorMessage = "Email is empty"
+                        emailError = true
+                    }
+                    if(!password.isLongerThanMinimumLength()) {
+                        passwordErrorMessage = "Password should be at least 6 characters long"
+                        passwordError = true
+                    }
+                    if(password.isEmpty()) {
+                        passwordErrorMessage = "Password is empty"
+                        passwordError = true
+                    }
+                    if(name.isEmpty()) {
+                        nameErrorMessage = "Name is empty"
+                        nameError = true
+                    }
+
+                    if(emailError || passwordError || nameError) return@SubmitBtn
+                    else {
+                        registerViewModel.register(email, password, name)
+                    }
                 }
             }
-        })
+        }
+    }
+
+    @Composable
+    fun SubmitBtn(onClick: () -> Unit) {
+        Button(
+            colors = ButtonColors(
+                containerColor = Color(0xFF3F51B5),
+                contentColor = Color.White,
+                disabledContainerColor = Color.Gray,
+                disabledContentColor = Color.White
+            ),
+            shape = RoundedCornerShape(5.dp),
+            modifier = Modifier
+                .buttonModifiers()
+                .fillMaxWidth()
+                .padding(horizontal = 15.dp)
+            ,
+            onClick = { onClick() }
+        ) {
+            Text(
+                text = "Submit",
+                fontSize = 20.sp
+            )
+        }
     }
 }

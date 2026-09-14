@@ -196,44 +196,6 @@ class LoginActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun textFieldEmail(field: TextFieldState, errorMessage: String, hadError: Boolean) : String {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            OutlinedTextField(
-                state = field,
-                placeholder = { Text(text = "Email address") },
-                modifier = Modifier.textFieldModifiers()
-            )
-        }
-        Text(
-            text = errorMessage,
-            color = Color.Red,
-            modifier = Modifier
-                .visible(hadError)
-                .padding(horizontal = 15.dp)
-        )
-        return field.text.toString()
-    }
-
-    @Composable
-    fun textFieldPassword(field: TextFieldState, errorMessage: String, hadError: Boolean) : String{
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            OutlinedTextField(
-                state = field,
-                placeholder = { Text(text = "Password") },
-                modifier = Modifier.textFieldModifiers()
-            )
-        }
-        Text(
-            text = errorMessage,
-            color = Color.Red,
-            modifier = Modifier
-                .visible(hadError)
-                .padding(horizontal = 15.dp)
-        )
-        return field.text.toString()
-    }
-
-    @Composable
     fun LoginBtn(modifier: Modifier, onClick: () -> Unit) {
         Button(
             colors = ButtonColors(
@@ -267,7 +229,8 @@ class LoginActivity : AppCompatActivity() {
             modifier = modifier
                 .buttonModifiers()
                 .padding(start = 7.5.dp, end = 15.dp),
-            onClick = { onClick() }) {
+            onClick = { onClick() }
+        ) {
             Text(
                 text = "Register",
                 fontSize = 20.sp
@@ -290,17 +253,6 @@ class LoginActivity : AppCompatActivity() {
                 contentDescription = "Google Login"
             )
         }
-    }
-
-    @Composable
-    fun DisplayLogo() {
-        Text(
-            text = "Bloodmap",
-            modifier = Modifier,
-            color = Color.DarkGray,
-            fontSize = 32.sp,
-            fontWeight = FontWeight(500)
-            )
     }
 
     fun generateRandomNonce(byteLength: Int = 32) : String {
