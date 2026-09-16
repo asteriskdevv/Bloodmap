@@ -20,6 +20,9 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
         <activity
+            android:name=".activities.MyAccountActivity"
+            android:exported="false" />
+        <activity
             android:name=".activities.UpdateNameActivity"
             android:exported="false" />
         <activity

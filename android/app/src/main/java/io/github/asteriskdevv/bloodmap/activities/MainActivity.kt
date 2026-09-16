@@ -1,5 +1,6 @@
 package io.github.asteriskdevv.bloodmap.activities
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -32,6 +33,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.auth
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.R
 
@@ -44,29 +48,23 @@ class MainActivity : AppCompatActivity() {
             controller.hide(WindowInsetsCompat.Type.statusBars())
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
+
+        val user: FirebaseUser? = Firebase.auth.currentUser
+        if(user == null) {
+            val intent = Intent(this@MainActivity, LoginActivity::class.java)
+            startActivity(intent)
+            finish()
+        } else {
+            if(user.displayName == null || user.displayName!!.isEmpty()) {
+                val intent = Intent(this@MainActivity, UpdateNameActivity::class.java)
+                startActivity(intent)
+                finish()
+            }
+        }
+
         setContent {
             MainView()
         }
-//        val user: FirebaseUser? = Firebase.auth.currentUser
-//        if(user == null) {
-//            val intent = Intent(this@MainActivity, LoginActivity::class.java)
-//            startActivity(intent)
-//            finish()
-//        } else {
-//            if(user.displayName == null || user.displayName!!.isEmpty()) {
-//                val intent = Intent(this@MainActivity, UpdateNameActivity::class.java)
-//                startActivity(intent)
-//                finish()
-//            }
-//        }
-//
-//        val signOutBtn = findViewById<Button>(R.id.signOutBtn)
-//        signOutBtn.setOnClickListener {
-//            Firebase.auth.signOut()
-//            val intent = Intent(this@MainActivity, LoginActivity::class.java)
-//            startActivity(intent)
-//            finish()
-//        }
     }
 
     @Preview
@@ -106,7 +104,10 @@ class MainActivity : AppCompatActivity() {
                         label = { Text("My account") },
                         modifier = Modifier.padding(vertical = 5.dp),
                         selected = false,
-                        onClick = {}
+                        onClick = {
+                            val intent = Intent(this@MainActivity, MyAccountActivity::class.java)
+                            startActivity(intent)
+                        }
                     )
                     NavigationDrawerItem(
                         label = { Text("Home") },
@@ -126,7 +127,12 @@ class MainActivity : AppCompatActivity() {
                         label = { Text("Sign out") },
                         modifier = Modifier.padding(vertical = 5.dp),
                         selected = false,
-                        onClick = {}
+                        onClick = {
+                            Firebase.auth.signOut()
+                            val intent = Intent(this@MainActivity, LoginActivity::class.java)
+                            startActivity(intent)
+                            finish()
+                        }
                     )
                 }
             },

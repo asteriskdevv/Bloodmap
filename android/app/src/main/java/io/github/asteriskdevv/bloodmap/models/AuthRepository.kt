@@ -3,6 +3,7 @@ package io.github.asteriskdevv.bloodmap.models
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
@@ -60,5 +61,20 @@ class AuthRepository @Inject constructor() {
                     authState.value = AuthState(AuthResult.LOGIN_FAILED, task.exception!!.message)
                 }
             }
+    }
+
+    fun getToken(user: FirebaseUser) : String? {
+        var id: String? = null
+        user.getIdToken(false)
+            .addOnCompleteListener { task ->
+                if(task.isSuccessful) {
+                    id = task.getResult().token
+                }
+            }
+        return id
+    }
+
+    fun getMe(idToken: String) {
+
     }
 }
