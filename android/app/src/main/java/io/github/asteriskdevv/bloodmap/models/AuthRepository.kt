@@ -7,8 +7,13 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
+import io.github.asteriskdevv.bloodmap.dtos.Account
 import io.github.asteriskdevv.bloodmap.dtos.AuthState
 import io.github.asteriskdevv.bloodmap.enums.AuthResult
+import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getApiClient
+import retrofit2.Callback
+import retrofit2.Response
+import retrofit2.Call
 import javax.inject.Inject
 
 class AuthRepository @Inject constructor() {
@@ -63,18 +68,58 @@ class AuthRepository @Inject constructor() {
             }
     }
 
-    fun getToken(user: FirebaseUser) : String? {
-        var id: String? = null
+    fun getToken(onResult: (Result<String>) -> Unit) {
+        val user = auth.currentUser
+        if(user == null) {
+            onResult(Result.failure(IllegalStateException("User not authenticated")))
+            return
+        }
+
         user.getIdToken(false)
             .addOnCompleteListener { task ->
+                val idToken = task.result.token
                 if(task.isSuccessful) {
-                    id = task.getResult().token
+                    if(idToken == null) onResult(Result.failure(IllegalStateException("An empty idToken was returned")))
+                    else onResult(Result.success("Bearer $idToken"))
+                } else {
+                    onResult(Result.failure(task.exception ?: IllegalStateException("Failed to retrieve an ID token")))
                 }
             }
-        return id
     }
 
-    fun getMe(idToken: String) {
+    fun getMyAccount(
+        onSuccess: (Account) -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        getToken { result ->
+            if(result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+                return@getToken
+            } else {
+                val idToken = result.getOrNull()
+                if(idToken == null) onFailure("An empty idToken was returned")
+                else {
+                    val call = getApiClient().getMe(idToken)
+                    call.enqueue(object: Callback<Account> {
+                        override fun onFailure(
+                            call: Call<Account>,
+                            throwable: Throwable
+                        ) {
+                            onFailure(throwable.message ?: "Failed to connect to the server")
+                        }
 
+                        override fun onResponse(
+                            call: Call<Account>,
+                            response: Response<Account>
+                        ) {
+                            val account = response.body()
+                            if(account == null) onFailure("An empty response was returned")
+                            else onSuccess(account)
+                        }
+                    })
+                }
+            }
+        }
     }
 }

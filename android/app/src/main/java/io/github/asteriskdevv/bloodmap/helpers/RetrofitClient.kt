@@ -19,7 +19,7 @@ object RetrofitClient {
         return requireNotNull(retrofit)
     }
 
-    fun getService() : AuthService {
+    fun getApiClient() : AuthService {
         if(authService == null) {
             authService = getClient().create(AuthService::class.java)
         }
