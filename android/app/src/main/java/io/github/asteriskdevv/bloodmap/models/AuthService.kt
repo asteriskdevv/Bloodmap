@@ -1,0 +1,14 @@
+package io.github.asteriskdevv.bloodmap.models
+
+import com.google.firebase.auth.FirebaseUser
+import io.github.asteriskdevv.bloodmap.dtos.Account
+import retrofit2.Call
+import retrofit2.http.GET
+import retrofit2.http.Header
+
+interface AuthService {
+    @GET("/me")
+    fun getMe(
+        @Header("Authorization") authorization: String
+    ) : Call<Account>
+}

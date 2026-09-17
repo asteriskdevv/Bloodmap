@@ -38,6 +38,7 @@ android {
     buildFeatures {
         viewBinding = true
         compose = true
+        buildConfig = true
     }
     kotlinOptions {
         jvmTarget = "17"
@@ -77,7 +78,7 @@ dependencies {
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
-    implementation("com.squareup.okhttp3:logging-interceptor:5.5.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:5.4.0")
     ksp("com.google.dagger:hilt-android-compiler:2.60.1")
     val composeBom = platform("androidx.compose:compose-bom:2026.06.00")
     implementation(composeBom)
