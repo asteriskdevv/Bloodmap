@@ -83,38 +83,45 @@ class MyAccountActivity : AppCompatActivity() {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            val drawerState = rememberDrawerState(DrawerValue.Closed)
-            val scope = rememberCoroutineScope()
-            MenuDrawer(drawerValue = drawerState.currentValue,
-                onMyAccountClick = {
-                    scope.launch { drawerState.close() }
-                },
-                onHomeClick = {
-                    val intent = Intent(this@MyAccountActivity, MainActivity::class.java)
-                    startActivity(intent)
-                    finish()
-                },
-                onMapClick = {
-
-                },
-                onSignOutClick = {
-                    Firebase.auth.signOut()
-                    val intent = Intent(this@MyAccountActivity, LoginActivity::class.java)
-                    startActivity(intent)
-                    finish()
-                })
-            MenuButton {
-                scope.launch {
-                    if(drawerState.currentValue == DrawerValue.Closed) drawerState.open()
-                    else drawerState.close()
-                }
+            DisplayMenu {
+                DisplayAccountDetails()
             }
-            DistinguishByRole()
         }
     }
 
     @Composable
-    fun DistinguishByRole() {
+    fun DisplayMenu(content: @Composable () -> Unit) {
+        val drawerState = rememberDrawerState(DrawerValue.Closed)
+        val scope = rememberCoroutineScope()
+        MenuDrawer(drawerState = drawerState,
+            onMyAccountClick = {
+                scope.launch { drawerState.close() }
+            },
+            onHomeClick = {
+                val intent = Intent(this@MyAccountActivity, MainActivity::class.java)
+                startActivity(intent)
+                finish()
+            },
+            onMapClick = {
+
+            },
+            onSignOutClick = {
+                Firebase.auth.signOut()
+                val intent = Intent(this@MyAccountActivity, LoginActivity::class.java)
+                startActivity(intent)
+                finish()
+            },
+            content = { content() })
+        MenuButton {
+            scope.launch {
+                if(drawerState.currentValue == DrawerValue.Closed) drawerState.open()
+                else drawerState.close()
+            }
+        }
+    }
+
+    @Composable
+    fun DisplayAccountDetails() {
         val account: AccountModels? by mainViewModel.signedAccount.observeAsState()
         val name: String
         val role: Role
@@ -127,25 +134,25 @@ class MyAccountActivity : AppCompatActivity() {
                     name = currentAccount.name
                     role = currentAccount.role
                     staffApplication = currentAccount.staffApplication
-                    DisplayAccountDetails(name, role, staffApplication = staffApplication)
+                    DisplayTextFields(name, role, staffApplication = staffApplication)
                 }
                 is Staff -> {
                     name = currentAccount.name
                     role = currentAccount.role
                     assignedMarker = currentAccount.assignedMarker
-                    DisplayAccountDetails(name, role, assignedMarker = assignedMarker)
+                    DisplayTextFields(name, role, assignedMarker = assignedMarker)
                 }
                 is Admin -> {
                     name = currentAccount.name
                     role = currentAccount.role
-                    DisplayAccountDetails(name, role)
+                    DisplayTextFields(name, role)
                 }
             }
         }
     }
 
     @Composable
-    fun DisplayAccountDetails(
+    fun DisplayTextFields(
         name: String,
         role: Role,
         staffApplication: StaffApplication? = null,

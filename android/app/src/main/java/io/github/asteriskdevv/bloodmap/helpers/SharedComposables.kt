@@ -150,11 +150,12 @@ fun MenuButton(onClick: () -> Unit) {
 
 @Composable
 fun MenuDrawer(
-    drawerValue: DrawerValue,
+    drawerState: DrawerState,
     onMyAccountClick: () -> Unit,
     onHomeClick: () -> Unit,
     onMapClick: () -> Unit,
-    onSignOutClick: () -> Unit
+    onSignOutClick: () -> Unit,
+    content: @Composable () -> Unit
 ) {
     DismissibleNavigationDrawer(
         drawerContent = {
@@ -188,8 +189,10 @@ fun MenuDrawer(
                 )
             }
         },
-        drawerState = DrawerState(initialValue = drawerValue)
-    ) { }
+        drawerState = drawerState
+    ) {
+        content()
+    }
 }
 
 class AuthComposableFunctions {
