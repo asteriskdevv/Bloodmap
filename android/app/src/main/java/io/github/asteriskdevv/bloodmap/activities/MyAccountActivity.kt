@@ -18,20 +18,17 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.Observer
-import androidx.lifecycle.liveData
+import androidx.core.view.WindowInsetsControllerCompat
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.asteriskdevv.bloodmap.R
+import io.github.asteriskdevv.bloodmap.dtos.ApiRequestState
 import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.MenuButton
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
-import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Admin
 import io.github.asteriskdevv.bloodmap.models.Staff
 import io.github.asteriskdevv.bloodmap.models.User
@@ -44,6 +41,10 @@ class MyAccountActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
+            controller.hide(WindowInsetsCompat.Type.statusBars())
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
         enableEdgeToEdge()
 
         val user: FirebaseUser? = Firebase.auth.currentUser
@@ -59,21 +60,10 @@ class MyAccountActivity : AppCompatActivity() {
             }
         }
 
+        mainViewModel.getMyAccount()
+
         setContent {
             MyAccountView()
-
-//            val account: AccountModels? by mainViewModel.signedAccount.observeAsState()
-//            var name: String?
-//            var staffApplication: StaffApplication?
-//            var assignedMarker: Long?
-//
-//            if(account != null) {
-//                when(val currentAccount = account) {
-//                    is User -> { name = currentAccount.name; staffApplication = currentAccount.staffApplication }
-//                    is Staff -> { name = currentAccount.name; assignedMarker = currentAccount.assignedMarker }
-//                    is Admin -> name = currentAccount.name
-//                }
-//            }
         }
     }
 
@@ -124,32 +114,40 @@ class MyAccountActivity : AppCompatActivity() {
 
     @Composable
     fun DisplayAccountDetails() {
-        val account: AccountModels? by mainViewModel.signedAccount.observeAsState()
+        val apiRequestState: ApiRequestState? by mainViewModel.apiRequestState.observeAsState()
+        val result = apiRequestState?.result
+        val account = apiRequestState?.signedAccount
+        val error = apiRequestState?.errorMessage
+
         val name: String
         val role: Role
         val staffApplication: StaffApplication?
         val assignedMarker: Long?
 
-        if(account != null) {
-            when(val currentAccount = account) {
-                is User -> {
-                    name = currentAccount.name
-                    role = currentAccount.role
-                    staffApplication = currentAccount.staffApplication
-                    DisplayTextFields(name, role, staffApplication = staffApplication)
-                }
-                is Staff -> {
-                    name = currentAccount.name
-                    role = currentAccount.role
-                    assignedMarker = currentAccount.assignedMarker
-                    DisplayTextFields(name, role, assignedMarker = assignedMarker)
-                }
-                is Admin -> {
-                    name = currentAccount.name
-                    role = currentAccount.role
-                    DisplayTextFields(name, role)
+        if(result == true) {
+            if(account != null) {
+                when(account) {
+                    is User -> {
+                        name = account.name
+                        role = account.role
+                        staffApplication = account.staffApplication
+                        DisplayTextFields(name, role, staffApplication = staffApplication)
+                    }
+                    is Staff -> {
+                        name = account.name
+                        role = account.role
+                        assignedMarker = account.assignedMarker
+                        DisplayTextFields(name, role, assignedMarker = assignedMarker)
+                    }
+                    is Admin -> {
+                        name = account.name
+                        role = account.role
+                        DisplayTextFields(name, role)
+                    }
                 }
             }
+        } else {
+            if(error != null) Text(error)
         }
     }
 

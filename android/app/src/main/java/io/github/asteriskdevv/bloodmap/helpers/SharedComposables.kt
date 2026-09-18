@@ -159,8 +159,7 @@ fun MenuDrawer(
 ) {
     DismissibleNavigationDrawer(
         drawerContent = {
-            DismissibleDrawerSheet() {
-                Box(modifier = Modifier.padding(vertical = 25.dp))
+            DismissibleDrawerSheet {
                 NavigationDrawerItem(
                     label = { Text("My account") },
                     modifier = Modifier.padding(vertical = 5.dp),
