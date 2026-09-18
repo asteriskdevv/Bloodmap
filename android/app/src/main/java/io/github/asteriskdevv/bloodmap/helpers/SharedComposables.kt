@@ -1,14 +1,22 @@
 package io.github.asteriskdevv.bloodmap.helpers
 
+import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.material3.DismissibleDrawerSheet
+import androidx.compose.material3.DismissibleNavigationDrawer
+import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -25,7 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import io.github.asteriskdevv.bloodmap.R
+import io.github.asteriskdevv.bloodmap.activities.LoginActivity
+import io.github.asteriskdevv.bloodmap.activities.MyAccountActivity
 
 @Composable
 fun DisplayLogo() {
@@ -122,6 +134,62 @@ fun VisibilityBtn(visibility: Boolean, onClick: () -> Unit) {
             contentDescription = "password visibility button"
         ) }
     )
+}
+
+@Composable
+fun MenuButton(onClick: () -> Unit) {
+    IconButton(
+        onClick = { onClick() }
+    ) {
+        Image(
+            painter = painterResource(R.drawable.menu_btn),
+            contentDescription = "Menu button"
+        )
+    }
+}
+
+@Composable
+fun MenuDrawer(
+    drawerValue: DrawerValue,
+    onMyAccountClick: () -> Unit,
+    onHomeClick: () -> Unit,
+    onMapClick: () -> Unit,
+    onSignOutClick: () -> Unit
+) {
+    DismissibleNavigationDrawer(
+        drawerContent = {
+            DismissibleDrawerSheet() {
+                Box(modifier = Modifier.padding(vertical = 25.dp))
+                NavigationDrawerItem(
+                    label = { Text("My account") },
+                    modifier = Modifier.padding(vertical = 5.dp),
+                    selected = false,
+                    onClick = { onMyAccountClick() }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Home") },
+                    modifier = Modifier.padding(vertical = 5.dp),
+                    selected = false,
+                    onClick = { onHomeClick() }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
+                NavigationDrawerItem(
+                    label = { Text("Map") },
+                    modifier = Modifier.padding(vertical = 5.dp),
+                    selected = false,
+                    onClick = { onMapClick() }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
+                NavigationDrawerItem(
+                    label = { Text("Sign out") },
+                    modifier = Modifier.padding(vertical = 5.dp),
+                    selected = false,
+                    onClick = { onSignOutClick() }
+                )
+            }
+        },
+        drawerState = DrawerState(initialValue = drawerValue)
+    ) { }
 }
 
 class AuthComposableFunctions {
