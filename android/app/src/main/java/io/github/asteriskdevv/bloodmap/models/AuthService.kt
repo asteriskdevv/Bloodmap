@@ -11,4 +11,9 @@ interface AuthService {
     fun getMe(
         @Header("Authorization") authorization: String
     ) : Call<Account>
+
+    @GET("/me/donations")
+    fun getMeDonations(
+        @Header("Authorization") authorization: String
+    ) : Call<List<Donation>>
 }

@@ -9,15 +9,21 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.google.firebase.Firebase
@@ -75,6 +81,7 @@ class MyAccountActivity : AppCompatActivity() {
         ) {
             DisplayMenu {
                 DisplayAccountDetails()
+                DisplayDonations()
             }
         }
     }
@@ -147,7 +154,7 @@ class MyAccountActivity : AppCompatActivity() {
                 }
             }
         } else {
-            if(error != null) Text(error)
+            if(error != null) Text(text = error)
         }
     }
 
@@ -158,13 +165,67 @@ class MyAccountActivity : AppCompatActivity() {
         staffApplication: StaffApplication? = null,
         assignedMarker: Long? = null
     ) {
-        Row() {
-            Column() {
-                Text(name)
-                Text(role.toString())
-                if(staffApplication != null) Text(staffApplication.toString())
-                if(assignedMarker != null) Text(assignedMarker.toString())
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text("Account information")
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Name",
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = name,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center
+                )
+            }
+            HorizontalDivider(modifier = Modifier.padding(5.dp))
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Role",
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = role.toString(),
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center
+                )
+            }
+            HorizontalDivider(modifier = Modifier.padding(5.dp))
+            if(role == Role.USER) {
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Staff Application",
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = staffApplication?.toString() ?: "NOT APPLIED",
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+            if(role == Role.STAFF) {
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Assigned Marker",
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = assignedMarker.toString(),
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
+    }
+
+    @Composable
+    fun DisplayDonations() {
+
     }
 }

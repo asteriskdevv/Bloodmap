@@ -32,4 +32,15 @@ class MainViewModel @Inject constructor(
             }
         )
     }
+
+    fun getMyDonations() {
+        authRepository.getMyDonations(
+            onFailure = {
+
+            },
+            onSuccess = {
+
+            }
+        )
+    }
 }

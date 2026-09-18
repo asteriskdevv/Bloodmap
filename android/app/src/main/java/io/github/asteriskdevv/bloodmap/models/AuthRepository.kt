@@ -122,4 +122,40 @@ class AuthRepository @Inject constructor() {
             }
         }
     }
+
+    fun getMyDonations(
+        onSuccess: (List<Donation>) -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        getToken { result ->
+            if (result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+                return@getToken
+            } else {
+                val idToken = result.getOrNull()
+                if(idToken == null) onFailure("An empty idToken was returned")
+                else {
+                    val call = getApiClient().getMeDonations(idToken)
+                    call.enqueue(object: Callback<List<Donation>> {
+                        override fun onFailure(
+                            call: Call<List<Donation>>,
+                            throwable: Throwable
+                        ) {
+                            onFailure(throwable.message ?: "Failed to connect to the server")
+                        }
+
+                        override fun onResponse(
+                            call: Call<List<Donation>>,
+                            response: Response<List<Donation>>
+                        ) {
+                            val donations = response.body()
+                            if(donations == null) onFailure("No donations were found")
+                            else onSuccess(donations)
+                        }
+                    })
+                }
+            }
+        }
+    }
 }
