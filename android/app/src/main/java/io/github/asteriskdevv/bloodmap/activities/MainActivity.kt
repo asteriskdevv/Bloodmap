@@ -83,32 +83,42 @@ class MainActivity : AppCompatActivity() {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            val drawerState = rememberDrawerState(DrawerValue.Closed)
-            val scope = rememberCoroutineScope()
-            MenuDrawer(drawerValue = drawerState.currentValue,
-                onMyAccountClick = {
-                    val intent = Intent(this@MainActivity, MyAccountActivity::class.java)
-                    startActivity(intent)
-                    finish()
-                },
-                onHomeClick = {
-                    scope.launch { drawerState.close() }
-                },
-                onMapClick = {
+            DisplayMenu {
 
-                },
-                onSignOutClick = {
-                    Firebase.auth.signOut()
-                    val intent = Intent(this@MainActivity, LoginActivity::class.java)
-                    startActivity(intent)
-                    finish()
-                })
-            MenuButton {
-                scope.launch {
-                    if(drawerState.currentValue == DrawerValue.Closed) drawerState.open()
-                    else drawerState.close()
-                }
             }
         }
+    }
+
+    @Composable
+    fun DisplayMenu(content: @Composable () -> Unit) {
+        val drawerState = rememberDrawerState(DrawerValue.Closed)
+        val scope = rememberCoroutineScope()
+        MenuDrawer(drawerState = drawerState,
+            onMyAccountClick = {
+                val intent = Intent(this@MainActivity, MyAccountActivity::class.java)
+                startActivity(intent)
+                finish()
+            },
+            onHomeClick = {
+                scope.launch { drawerState.close() }
+            },
+            onMapClick = {
+
+            },
+            onSignOutClick = {
+                Firebase.auth.signOut()
+                val intent = Intent(this@MainActivity, LoginActivity::class.java)
+                startActivity(intent)
+                finish()
+            },
+            content = {
+                MenuButton {
+                    scope.launch {
+                        if(drawerState.currentValue == DrawerValue.Closed) drawerState.open()
+                        else drawerState.close()
+                    }
+                }
+                content()
+            })
     }
 }

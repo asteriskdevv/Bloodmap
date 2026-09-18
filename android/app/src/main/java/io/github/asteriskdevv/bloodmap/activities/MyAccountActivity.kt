@@ -111,13 +111,15 @@ class MyAccountActivity : AppCompatActivity() {
                 startActivity(intent)
                 finish()
             },
-            content = { content() })
-        MenuButton {
-            scope.launch {
-                if(drawerState.currentValue == DrawerValue.Closed) drawerState.open()
-                else drawerState.close()
-            }
-        }
+            content = {
+                MenuButton {
+                    scope.launch {
+                        if(drawerState.currentValue == DrawerValue.Closed) drawerState.open()
+                        else drawerState.close()
+                    }
+                }
+                content()
+            })
     }
 
     @Composable
