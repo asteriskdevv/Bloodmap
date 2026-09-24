@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.google.firebase.Firebase
@@ -36,10 +37,13 @@ import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.MenuButton
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
 import io.github.asteriskdevv.bloodmap.models.Admin
+import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.models.Staff
 import io.github.asteriskdevv.bloodmap.models.User
 import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
 import kotlinx.coroutines.launch
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @AndroidEntryPoint
 class MyAccountActivity : AppCompatActivity() {
@@ -125,6 +129,7 @@ class MyAccountActivity : AppCompatActivity() {
         val result = apiRequestState?.result
         val account = apiRequestState?.signedAccount
         val error = apiRequestState?.errorMessage
+        val donation = apiRequestState?.donations?.firstOrNull()
 
         val name: String
         val role: Role
@@ -138,13 +143,13 @@ class MyAccountActivity : AppCompatActivity() {
                         name = account.name
                         role = account.role
                         staffApplication = account.staffApplication
-                        DisplayTextFields(name, role, staffApplication = staffApplication)
+                        DisplayTextFields(name, role, staffApplication = staffApplication, donation = donation)
                     }
                     is Staff -> {
                         name = account.name
                         role = account.role
                         assignedMarker = account.assignedMarker
-                        DisplayTextFields(name, role, assignedMarker = assignedMarker)
+                        DisplayTextFields(name, role, assignedMarker = assignedMarker, donation = donation)
                     }
                     is Admin -> {
                         name = account.name
@@ -163,61 +168,91 @@ class MyAccountActivity : AppCompatActivity() {
         name: String,
         role: Role,
         staffApplication: StaffApplication? = null,
-        assignedMarker: Long? = null
+        assignedMarker: Long? = null,
+        donation: Donation? = null
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text("Account information")
-            Row(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = "Account information",
+                modifier = Modifier.padding(top = 45.dp, start = 15.dp),
+                fontSize = 20.sp
+            )
+            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp)) {
                 Text(
                     text = "Name",
-                    modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
+                    modifier = Modifier.weight(1f).padding(start = 15.dp),
+                    textAlign = TextAlign.Start
                 )
                 Text(
                     text = name,
-                    modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
+                    modifier = Modifier.weight(1f).padding(end = 15.dp),
+                    textAlign = TextAlign.End
                 )
             }
             HorizontalDivider(modifier = Modifier.padding(5.dp))
-            Row(modifier = Modifier.fillMaxWidth()) {
+            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp)) {
                 Text(
                     text = "Role",
-                    modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
+                    modifier = Modifier.weight(1f).padding(start = 15.dp),
+                    textAlign = TextAlign.Start
                 )
                 Text(
                     text = role.toString(),
-                    modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Center
+                    modifier = Modifier.weight(1f).padding(end = 15.dp),
+                    textAlign = TextAlign.End
                 )
             }
             HorizontalDivider(modifier = Modifier.padding(5.dp))
             if(role == Role.USER) {
-                Row(modifier = Modifier.fillMaxWidth()) {
+                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp)) {
                     Text(
                         text = "Staff Application",
-                        modifier = Modifier.weight(1f),
-                        textAlign = TextAlign.Center
+                        modifier = Modifier.weight(1f).padding(start = 15.dp),
+                        textAlign = TextAlign.Start
                     )
                     Text(
                         text = staffApplication?.toString() ?: "NOT APPLIED",
-                        modifier = Modifier.weight(1f),
-                        textAlign = TextAlign.Center
+                        modifier = Modifier.weight(1f).padding(end = 15.dp),
+                        textAlign = TextAlign.End
                     )
                 }
             }
             if(role == Role.STAFF) {
-                Row(modifier = Modifier.fillMaxWidth()) {
+                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp)) {
                     Text(
                         text = "Assigned Marker",
-                        modifier = Modifier.weight(1f),
-                        textAlign = TextAlign.Center
+                        modifier = Modifier.weight(1f).padding(start = 15.dp),
+                        textAlign = TextAlign.Start
                     )
                     Text(
                         text = assignedMarker.toString(),
-                        modifier = Modifier.weight(1f),
-                        textAlign = TextAlign.Center
+                        modifier = Modifier.weight(1f).padding(end = 15.dp),
+                        textAlign = TextAlign.End
+                    )
+                }
+            }
+            if(role != Role.ADMIN) {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
+                Text(
+                    text = "Donations",
+                    modifier = Modifier.padding(top = 10.dp, start = 15.dp),
+                    fontSize = 20.sp
+                )
+                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp)) {
+                    val formatter = DateTimeFormatter
+                        .ofPattern("yyyy-MM-dd HH:mm")
+                        .withZone(ZoneId.systemDefault())
+                    val upcomingSchedule = donation?.scheduledAt?.let(formatter::format) ?: "None"
+
+                    Text(
+                        text = "Upcoming donation",
+                        modifier = Modifier.weight(1f).padding(start = 15.dp),
+                        textAlign = TextAlign.Start
+                    )
+                    Text(
+                        text = upcomingSchedule,
+                        modifier = Modifier.weight(1f).padding(end = 15.dp),
+                        textAlign = TextAlign.End
                     )
                 }
             }

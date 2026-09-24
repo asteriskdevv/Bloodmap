@@ -35,11 +35,17 @@ class MainViewModel @Inject constructor(
 
     fun getMyDonations() {
         authRepository.getMyDonations(
-            onFailure = {
-
+            onFailure = { error ->
+                apiRequestState.value = ApiRequestState(
+                    result = false,
+                    errorMessage = error
+                )
             },
-            onSuccess = {
-
+            onSuccess = { donations ->
+                apiRequestState.value = ApiRequestState(
+                    result = true,
+                    donations = donations
+                )
             }
         )
     }

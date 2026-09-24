@@ -9,8 +9,11 @@ import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
 import io.github.asteriskdevv.bloodmap.dtos.Account
 import io.github.asteriskdevv.bloodmap.dtos.AuthState
+import io.github.asteriskdevv.bloodmap.dtos.ProblemDetailResponse
 import io.github.asteriskdevv.bloodmap.enums.AuthResult
+import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getApiClient
+import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getClient
 import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Call
@@ -77,8 +80,9 @@ class AuthRepository @Inject constructor() {
 
         user.getIdToken(false)
             .addOnCompleteListener { task ->
-                val idToken = task.result.token
+                val idToken: String?
                 if(task.isSuccessful) {
+                    idToken = task.result.token
                     if(idToken == null) onResult(Result.failure(IllegalStateException("An empty idToken was returned")))
                     else onResult(Result.success("Bearer $idToken"))
                 } else {
@@ -108,14 +112,18 @@ class AuthRepository @Inject constructor() {
                         ) {
                             onFailure(throwable.message ?: "Failed to connect to the server")
                         }
-
                         override fun onResponse(
                             call: Call<Account>,
                             response: Response<Account>
                         ) {
-                            val account = response.body()
-                            if(account == null) onFailure("An empty response was returned")
-                            else onSuccess(account)
+                            if(response.isSuccessful) {
+                                val account = response.body()
+                                if(account == null) onFailure("An empty response was returned")
+                                else onSuccess(account)
+                            } else {
+                                val problemDetailResponse = convertToProblemDetailsResponse(response)
+                                onFailure(problemDetailResponse!!.detail)
+                            }
                         }
                     })
                 }
@@ -144,14 +152,18 @@ class AuthRepository @Inject constructor() {
                         ) {
                             onFailure(throwable.message ?: "Failed to connect to the server")
                         }
-
                         override fun onResponse(
                             call: Call<List<Donation>>,
                             response: Response<List<Donation>>
                         ) {
-                            val donations = response.body()
-                            if(donations == null) onFailure("No donations were found")
-                            else onSuccess(donations)
+                            if(response.isSuccessful) {
+                                val donations = response.body()
+                                if(donations == null) onFailure("No donation was found")
+                                else onSuccess(donations)
+                            } else {
+                                val problemDetailResponse = convertToProblemDetailsResponse(response)
+                                onFailure(problemDetailResponse!!.detail)
+                            }
                         }
                     })
                 }
