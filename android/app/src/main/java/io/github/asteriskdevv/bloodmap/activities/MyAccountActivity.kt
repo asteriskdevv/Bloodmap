@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -20,7 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -36,6 +42,7 @@ import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.MenuButton
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
+import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.models.Admin
 import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.models.Staff
@@ -85,7 +92,7 @@ class MyAccountActivity : AppCompatActivity() {
         ) {
             DisplayMenu {
                 DisplayAccountDetails()
-                DisplayDonations()
+//                DisplayDonations()
             }
         }
     }
@@ -174,71 +181,105 @@ class MyAccountActivity : AppCompatActivity() {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "Account information",
-                modifier = Modifier.padding(top = 45.dp, start = 15.dp),
+                modifier = Modifier.padding(top = 50.dp, start = 15.dp, bottom = 10.dp),
                 fontSize = 20.sp
             )
-            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp)) {
+            Row(modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 15.dp)) {
                 Text(
                     text = "Name",
-                    modifier = Modifier.weight(1f).padding(start = 15.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 15.dp),
                     textAlign = TextAlign.Start
                 )
                 Text(
                     text = name,
-                    modifier = Modifier.weight(1f).padding(end = 15.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 15.dp),
                     textAlign = TextAlign.End
                 )
             }
             HorizontalDivider(modifier = Modifier.padding(5.dp))
-            Row(modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp)) {
+            Row(modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 15.dp)) {
                 Text(
                     text = "Role",
-                    modifier = Modifier.weight(1f).padding(start = 15.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 15.dp),
                     textAlign = TextAlign.Start
                 )
                 Text(
                     text = role.toString(),
-                    modifier = Modifier.weight(1f).padding(end = 15.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 15.dp),
                     textAlign = TextAlign.End
                 )
             }
             HorizontalDivider(modifier = Modifier.padding(5.dp))
             if(role == Role.USER) {
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp)) {
+                Row(modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 15.dp)) {
                     Text(
                         text = "Staff Application",
-                        modifier = Modifier.weight(1f).padding(start = 15.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 15.dp),
                         textAlign = TextAlign.Start
                     )
                     Text(
                         text = staffApplication?.toString() ?: "NOT APPLIED",
-                        modifier = Modifier.weight(1f).padding(end = 15.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 15.dp),
                         textAlign = TextAlign.End
                     )
                 }
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.End
+                ) {
+                    ApplicationBtn {
+
+                    }
+                }
             }
             if(role == Role.STAFF) {
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp)) {
+                Row(modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 15.dp)) {
                     Text(
                         text = "Assigned Marker",
-                        modifier = Modifier.weight(1f).padding(start = 15.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 15.dp),
                         textAlign = TextAlign.Start
                     )
                     Text(
                         text = assignedMarker.toString(),
-                        modifier = Modifier.weight(1f).padding(end = 15.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 15.dp),
                         textAlign = TextAlign.End
                     )
                 }
             }
             if(role != Role.ADMIN) {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 15.dp))
                 Text(
                     text = "Donations",
-                    modifier = Modifier.padding(top = 10.dp, start = 15.dp),
+                    modifier = Modifier.padding(top = 10.dp, start = 15.dp, bottom = 10.dp),
                     fontSize = 20.sp
                 )
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp)) {
+                Row(modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 15.dp)) {
                     val formatter = DateTimeFormatter
                         .ofPattern("yyyy-MM-dd HH:mm")
                         .withZone(ZoneId.systemDefault())
@@ -246,21 +287,72 @@ class MyAccountActivity : AppCompatActivity() {
 
                     Text(
                         text = "Upcoming donation",
-                        modifier = Modifier.weight(1f).padding(start = 15.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 15.dp),
                         textAlign = TextAlign.Start
                     )
                     Text(
                         text = upcomingSchedule,
-                        modifier = Modifier.weight(1f).padding(end = 15.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 15.dp),
                         textAlign = TextAlign.End
                     )
+                }
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.End
+                ) {
+                    DonationsBtn {
+//                        mainViewModel.
+                    }
                 }
             }
         }
     }
 
     @Composable
-    fun DisplayDonations() {
+    fun DonationsBtn(onClick: () -> Unit) {
+        Button(
+            colors = ButtonColors(
+                containerColor = Color(0xFF3F51B5),
+                contentColor = Color.White,
+                disabledContainerColor = Color.Gray,
+                disabledContentColor = Color.White
+            ),
+            shape = RoundedCornerShape(5.dp),
+            modifier = Modifier
+                .requiredHeight(35.dp)
+                .padding(end = 15.dp),
+            onClick = { onClick() }
+        ) {
+            Text(
+                text = "Donation history",
+                fontSize = 15.sp
+            )
+        }
+    }
 
+    @Composable
+    fun ApplicationBtn(onClick: () -> Unit) {
+        Button(
+            colors = ButtonColors(
+                containerColor = Color(0xFF3F51B5),
+                contentColor = Color.White,
+                disabledContainerColor = Color.Gray,
+                disabledContentColor = Color.White
+            ),
+            shape = RoundedCornerShape(5.dp),
+            modifier = Modifier
+                .requiredHeight(35.dp)
+                .padding(end = 15.dp),
+            onClick = { onClick() }
+        ) {
+            Text(
+                text = "Apply",
+                fontSize = 15.sp
+            )
+        }
     }
 }

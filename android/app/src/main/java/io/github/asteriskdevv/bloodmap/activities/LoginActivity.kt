@@ -199,7 +199,8 @@ class LoginActivity : AppCompatActivity() {
             modifier = modifier
                 .buttonModifiers()
                 .padding(start = 15.dp, end = 7.5.dp),
-            onClick = { onClick() }) {
+            onClick = { onClick() }
+        ) {
             Text(
                 text = "Login",
                 fontSize = 20.sp
