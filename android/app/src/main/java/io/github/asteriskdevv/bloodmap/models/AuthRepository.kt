@@ -7,6 +7,7 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
+import dagger.hilt.android.scopes.ActivityScoped
 import io.github.asteriskdevv.bloodmap.dtos.Account
 import io.github.asteriskdevv.bloodmap.dtos.AuthState
 import io.github.asteriskdevv.bloodmap.dtos.ProblemDetailResponse
@@ -18,9 +19,13 @@ import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Call
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class AuthRepository @Inject constructor() {
     private var auth = Firebase.auth
+    private var account: Account? = null
+    private var donations: List<Donation>? = null
     private val authState = MutableLiveData<AuthState>()
 
     fun getAuthState() : LiveData<AuthState?> {
@@ -80,16 +85,18 @@ class AuthRepository @Inject constructor() {
 
         user.getIdToken(false)
             .addOnCompleteListener { task ->
-                val idToken: String?
                 if(task.isSuccessful) {
-                    idToken = task.result.token
-                    if(idToken == null) onResult(Result.failure(IllegalStateException("An empty idToken was returned")))
-                    else onResult(Result.success("Bearer $idToken"))
+                    if(task.result.token == null) onResult(Result.failure(IllegalStateException("An empty idToken was returned")))
+                    else {
+                        val idToken = task.result.token
+                        onResult(Result.success("Bearer $idToken"))
+                    }
                 } else {
                     onResult(Result.failure(task.exception ?: IllegalStateException("Failed to retrieve an ID token")))
                 }
             }
     }
+
 
     fun getMyAccount(
         onSuccess: (Account) -> Unit,
@@ -99,12 +106,15 @@ class AuthRepository @Inject constructor() {
             if(result.isFailure) {
                 val exception = result.exceptionOrNull()
                 onFailure(exception?.message ?: "Failed to retrieve an ID Token")
-                return@getToken
             } else {
                 val idToken = result.getOrNull()
-                if(idToken == null) onFailure("An empty idToken was returned")
-                else {
-                    val call = getApiClient().getMe(idToken)
+                if(idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
+                }
+
+                if(account == null) {
+                    val call = getApiClient().getMe(requireNotNull(idToken))
                     call.enqueue(object: Callback<Account> {
                         override fun onFailure(
                             call: Call<Account>,
@@ -117,15 +127,20 @@ class AuthRepository @Inject constructor() {
                             response: Response<Account>
                         ) {
                             if(response.isSuccessful) {
-                                val account = response.body()
-                                if(account == null) onFailure("An empty response was returned")
-                                else onSuccess(account)
+                                val body = response.body()
+                                if(body == null) onFailure("An empty response was returned")
+                                else {
+                                    account = body
+                                    onSuccess(requireNotNull(account))
+                                }
                             } else {
                                 val problemDetailResponse = convertToProblemDetailsResponse(response)
                                 onFailure(problemDetailResponse!!.detail)
                             }
                         }
                     })
+                } else {
+                    onSuccess(requireNotNull(account))
                 }
             }
         }
@@ -136,14 +151,17 @@ class AuthRepository @Inject constructor() {
         onFailure: (String) -> Unit
     ) {
         getToken { result ->
-            if (result.isFailure) {
+            if(result.isFailure) {
                 val exception = result.exceptionOrNull()
                 onFailure(exception?.message ?: "Failed to retrieve an ID Token")
-                return@getToken
             } else {
                 val idToken = result.getOrNull()
-                if(idToken == null) onFailure("An empty idToken was returned")
-                else {
+                if(idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
+                }
+
+                if(donations == null) {
                     val call = getApiClient().getMeDonations(idToken)
                     call.enqueue(object: Callback<List<Donation>> {
                         override fun onFailure(
@@ -157,15 +175,20 @@ class AuthRepository @Inject constructor() {
                             response: Response<List<Donation>>
                         ) {
                             if(response.isSuccessful) {
-                                val donations = response.body()
-                                if(donations == null) onFailure("No donation was found")
-                                else onSuccess(donations)
+                                val body = response.body()
+                                if(body == null) onFailure("No donation was found")
+                                else {
+                                    donations = body
+                                    onSuccess(requireNotNull(donations))
+                                }
                             } else {
                                 val problemDetailResponse = convertToProblemDetailsResponse(response)
                                 onFailure(problemDetailResponse!!.detail)
                             }
                         }
                     })
+                } else {
+                    onSuccess(requireNotNull(donations))
                 }
             }
         }

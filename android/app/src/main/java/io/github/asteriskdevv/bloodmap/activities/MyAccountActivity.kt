@@ -43,6 +43,7 @@ import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.MenuButton
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
+import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Admin
 import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.models.Staff
@@ -87,12 +88,17 @@ class MyAccountActivity : AppCompatActivity() {
     @Preview
     @Composable
     fun MyAccountView() {
+        val apiRequestState: ApiRequestState? by mainViewModel.apiRequestState.observeAsState()
+        val result = apiRequestState?.result
+        val account = apiRequestState?.signedAccount
+        val error = apiRequestState?.errorMessage
+        val donationList = apiRequestState?.donations
+        val upcomingDonation = donationList?.firstOrNull()
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
             DisplayMenu {
-                DisplayAccountDetails()
-//                DisplayDonations()
+                DisplayAccountDetails(result, account, error, upcomingDonation)
             }
         }
     }
@@ -131,13 +137,12 @@ class MyAccountActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun DisplayAccountDetails() {
-        val apiRequestState: ApiRequestState? by mainViewModel.apiRequestState.observeAsState()
-        val result = apiRequestState?.result
-        val account = apiRequestState?.signedAccount
-        val error = apiRequestState?.errorMessage
-        val donation = apiRequestState?.donations?.firstOrNull()
-
+    fun DisplayAccountDetails(
+        result: Boolean?,
+        account: AccountModels?,
+        error: String?,
+        upcomingDonation: Donation?
+        ) {
         val name: String
         val role: Role
         val staffApplication: StaffApplication?
@@ -150,13 +155,13 @@ class MyAccountActivity : AppCompatActivity() {
                         name = account.name
                         role = account.role
                         staffApplication = account.staffApplication
-                        DisplayTextFields(name, role, staffApplication = staffApplication, donation = donation)
+                        DisplayTextFields(name, role, staffApplication = staffApplication, donation = upcomingDonation)
                     }
                     is Staff -> {
                         name = account.name
                         role = account.role
                         assignedMarker = account.assignedMarker
-                        DisplayTextFields(name, role, assignedMarker = assignedMarker, donation = donation)
+                        DisplayTextFields(name, role, assignedMarker = assignedMarker, donation = upcomingDonation)
                     }
                     is Admin -> {
                         name = account.name
