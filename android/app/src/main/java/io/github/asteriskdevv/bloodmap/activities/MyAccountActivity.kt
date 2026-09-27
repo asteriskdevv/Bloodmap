@@ -18,7 +18,6 @@ import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,12 +36,13 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.asteriskdevv.bloodmap.dtos.ApiRequestState
+import io.github.asteriskdevv.bloodmap.dtos.MainActivityState
+import io.github.asteriskdevv.bloodmap.enums.DonationStatus
+import io.github.asteriskdevv.bloodmap.enums.MainViewState
 import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.MenuButton
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
-import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Admin
 import io.github.asteriskdevv.bloodmap.models.Donation
@@ -50,6 +50,7 @@ import io.github.asteriskdevv.bloodmap.models.Staff
 import io.github.asteriskdevv.bloodmap.models.User
 import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -79,6 +80,7 @@ class MyAccountActivity : AppCompatActivity() {
         }
 
         mainViewModel.getMyAccount()
+        mainViewModel.getMyDonations()
 
         setContent {
             MyAccountView()
@@ -88,19 +90,52 @@ class MyAccountActivity : AppCompatActivity() {
     @Preview
     @Composable
     fun MyAccountView() {
-        val apiRequestState: ApiRequestState? by mainViewModel.apiRequestState.observeAsState()
-        val result = apiRequestState?.result
-        val account = apiRequestState?.signedAccount
-        val error = apiRequestState?.errorMessage
-        val donationList = apiRequestState?.donations
-        val upcomingDonation = donationList?.firstOrNull()
+        val mainActivityState: MainActivityState? by mainViewModel.uiState.observeAsState()
+        val state = mainActivityState?.state
+        val accountResult = mainActivityState?.getMyAccountResult
+        val donationResult = mainActivityState?.getMyDonationResult
+        val accountError = mainActivityState?.getMyAccountError ?: "An error occurred during fetching account information"
+        val donationError = mainActivityState?.getMyDonationError ?: "An error occurred during fetching donation information"
+        val account = mainActivityState?.signedAccount
+        val donations = mainActivityState?.donations
+        val upcomingDonation = donations?.firstOrNull { donation ->
+            donation.donationStatus == DonationStatus.PENDING &&
+                    donation.scheduledAt > Instant.now()
+        }
+
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
             DisplayMenu {
-                DisplayAccountDetails(result, account, error, upcomingDonation)
+                when(state) {
+                    MainViewState.IDLE -> {
+                        if(accountResult == false) {
+                            Text(
+                                text = accountError,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
+                            )
+                        }
+                        if(donationResult == false) {
+                            Text(
+                                text = donationError,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
+                            )
+                        }
+
+                        if(accountResult != false && donationResult != false) {
+                            DisplayAccountDetails(accountResult, account, accountError, upcomingDonation)
+                        }
+                    }
+                    MainViewState.LOADING -> DisplayLoading()
+                    null -> {}
+                }
             }
         }
+    }
+
+    @Composable
+    fun DisplayLoading() {
+        Text(text = "Loading..", modifier = Modifier.padding(top = 50.dp))
     }
 
     @Composable

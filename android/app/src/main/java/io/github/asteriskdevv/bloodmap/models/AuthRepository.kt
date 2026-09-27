@@ -114,7 +114,7 @@ class AuthRepository @Inject constructor() {
                 }
 
                 if(account == null) {
-                    val call = getApiClient().getMe(requireNotNull(idToken))
+                    val call = getApiClient().getMe(idToken)
                     call.enqueue(object: Callback<Account> {
                         override fun onFailure(
                             call: Call<Account>,
