@@ -22,7 +22,10 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,6 +44,7 @@ import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.MainViewState
 import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
+import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.MenuButton
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
 import io.github.asteriskdevv.bloodmap.models.AccountModels
@@ -134,11 +138,6 @@ class MyAccountActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun DisplayLoading() {
-        Text(text = "Loading..", modifier = Modifier.padding(top = 50.dp))
-    }
-
-    @Composable
     fun DisplayMenu(content: @Composable () -> Unit) {
         val drawerState = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
@@ -218,6 +217,7 @@ class MyAccountActivity : AppCompatActivity() {
         assignedMarker: Long? = null,
         donation: Donation? = null
     ) {
+
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "Account information",
@@ -345,7 +345,8 @@ class MyAccountActivity : AppCompatActivity() {
                     horizontalAlignment = Alignment.End
                 ) {
                     DonationsBtn {
-//                        mainViewModel.
+                        val intent = Intent(this@MyAccountActivity, DonationHistoryActivity::class.java)
+                        startActivity(intent)
                     }
                 }
             }

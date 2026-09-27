@@ -194,5 +194,10 @@ fun MenuDrawer(
     }
 }
 
+@Composable
+fun DisplayLoading() {
+    Text(text = "Loading..", modifier = Modifier.padding(top = 50.dp))
+}
+
 class AuthComposableFunctions {
 }
