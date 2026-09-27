@@ -286,7 +286,7 @@ class MyAccountActivity : AppCompatActivity() {
                     horizontalAlignment = Alignment.End
                 ) {
                     ApplicationBtn {
-
+                        mainViewModel.applyStaff()
                     }
                 }
             }

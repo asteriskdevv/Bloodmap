@@ -10,6 +10,7 @@ data class MainActivityState(
     val getMyDonationResult: Boolean? = null,
     val getMyAccountError: String? = null,
     val getMyDonationError: String? = null,
+    val postApplicationError: String? = null,
     val signedAccount: AccountModels? = null,
     val donations: List<Donation>? = null
 )

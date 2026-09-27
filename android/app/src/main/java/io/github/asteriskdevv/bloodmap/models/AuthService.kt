@@ -5,6 +5,7 @@ import io.github.asteriskdevv.bloodmap.dtos.Account
 import retrofit2.Call
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.POST
 
 interface AuthService {
     @GET("/me")
@@ -16,4 +17,9 @@ interface AuthService {
     fun getMeDonations(
         @Header("Authorization") authorization: String
     ) : Call<List<Donation>>
+
+    @POST("/me/staff-application")
+    fun postMeStaffApplication(
+        @Header("Authorization") authorization: String
+    ) : Call<Unit>
 }

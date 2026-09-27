@@ -14,11 +14,15 @@ class MainViewModel @Inject constructor(
 ) : ViewModel() {
     private var mainActivityState = MainActivityState()
     val uiState = MutableLiveData<MainActivityState>()
-    fun getMyAccount() {
+
+    fun transitionToLoading() {
         mainActivityState = mainActivityState.copy(
             state = MainViewState.LOADING
         )
         uiState.value = mainActivityState
+    }
+    fun getMyAccount() {
+        transitionToLoading()
 
         authRepository.getMyAccount(
             onFailure = { error ->
@@ -43,10 +47,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun getMyDonations() {
-        mainActivityState = mainActivityState.copy(
-            state = MainViewState.LOADING
-        )
-        uiState.value = mainActivityState
+        transitionToLoading()
 
         authRepository.getMyDonations(
             onFailure = { error ->
@@ -70,5 +71,23 @@ class MainViewModel @Inject constructor(
         )
     }
 
-//    fun
+    fun applyStaff() {
+        transitionToLoading()
+
+        authRepository.postStaffApplication(
+            onFailure = { error ->
+                mainActivityState = mainActivityState.copy(
+                    state = MainViewState.IDLE,
+                    postApplicationError = error
+                )
+            },
+            onSuccess = {
+                getMyAccount()
+                mainActivityState = mainActivityState.copy(
+                    state = MainViewState.IDLE,
+                    postApplicationError = null
+                )
+            }
+        )
+    }
 }
