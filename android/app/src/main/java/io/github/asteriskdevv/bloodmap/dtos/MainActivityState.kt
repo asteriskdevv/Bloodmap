@@ -1,17 +1,22 @@
 package io.github.asteriskdevv.bloodmap.dtos
 
-import io.github.asteriskdevv.bloodmap.enums.MainViewState
+import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Donation
+import io.github.asteriskdevv.bloodmap.models.User
 
 data class MainActivityState(
-    val state: MainViewState = MainViewState.IDLE,
+    val state: ViewState = ViewState.IDLE,
     val getMyAccountResult: Boolean? = null,
-    val getMyDonationResult: Boolean? = null,
-    val postApplicationResult: Boolean? = null,
     val getMyAccountError: String? = null,
+    val getMyDonationResult: Boolean? = null,
     val getMyDonationError: String? = null,
+    val postApplicationResult: Boolean? = null,
     val postApplicationError: String? = null,
+    val getApplicationsResult: Boolean? = null,
+    val getApplicationsError: String? = null,
+
     val signedAccount: AccountModels? = null,
-    val donations: List<Donation>? = null
+    val donations: List<Donation>? = null,
+    val applications : List<User>? = null
 )

@@ -1,6 +1,6 @@
 package io.github.asteriskdevv.bloodmap.enums
 
-enum class MainViewState {
+enum class ViewState {
     IDLE,
     LOADING,
 }

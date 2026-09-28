@@ -4,7 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.dtos.MainActivityState
-import io.github.asteriskdevv.bloodmap.enums.MainViewState
+import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AuthRepository
 import javax.inject.Inject
 
@@ -17,7 +17,7 @@ class MainViewModel @Inject constructor(
 
     fun transitionToLoading() {
         mainActivityState = mainActivityState.copy(
-            state = MainViewState.LOADING
+            state = ViewState.LOADING
         )
         uiState.value = mainActivityState
     }
@@ -27,7 +27,7 @@ class MainViewModel @Inject constructor(
         authRepository.getMyAccount(
             onFailure = { error ->
                 mainActivityState = mainActivityState.copy(
-                    state = MainViewState.IDLE,
+                    state = ViewState.IDLE,
                     getMyAccountResult = false,
                     getMyAccountError = error,
                     signedAccount = null
@@ -36,7 +36,7 @@ class MainViewModel @Inject constructor(
             },
             onSuccess = { account ->
                 mainActivityState = mainActivityState.copy(
-                    state = MainViewState.IDLE,
+                    state = ViewState.IDLE,
                     getMyAccountResult = true,
                     getMyAccountError = null,
                     signedAccount = account.toModels(),
@@ -52,7 +52,7 @@ class MainViewModel @Inject constructor(
         authRepository.getMyDonations(
             onFailure = { error ->
                 mainActivityState = mainActivityState.copy(
-                    state = MainViewState.IDLE,
+                    state = ViewState.IDLE,
                     getMyDonationResult = false,
                     getMyDonationError = error,
                     donations = null
@@ -61,7 +61,7 @@ class MainViewModel @Inject constructor(
             },
             onSuccess = { donations ->
                 mainActivityState = mainActivityState.copy(
-                    state = MainViewState.IDLE,
+                    state = ViewState.IDLE,
                     getMyDonationResult = true,
                     getMyDonationError = null,
                     donations = donations
@@ -77,7 +77,7 @@ class MainViewModel @Inject constructor(
         authRepository.postStaffApplication(
             onFailure = { error ->
                 mainActivityState = mainActivityState.copy(
-                    state = MainViewState.IDLE,
+                    state = ViewState.IDLE,
                     postApplicationResult = false,
                     postApplicationError = error
                 )
@@ -85,9 +85,31 @@ class MainViewModel @Inject constructor(
             onSuccess = {
                 getMyAccount()
                 mainActivityState = mainActivityState.copy(
-                    state = MainViewState.IDLE,
+                    state = ViewState.IDLE,
                     postApplicationResult = true,
                     postApplicationError = null
+                )
+            }
+        )
+    }
+
+    fun getStaffApplications() {
+        transitionToLoading()
+
+        authRepository.getStaffApplications(
+            onFailure = { error ->
+                mainActivityState = mainActivityState.copy(
+                    state = ViewState.IDLE,
+                    getApplicationsResult = false,
+                    getApplicationsError = error
+                )
+            },
+            onSuccess = { users ->
+                mainActivityState = mainActivityState.copy(
+                    state = ViewState.IDLE,
+                    getApplicationsResult = true,
+                    getApplicationsError = null,
+                    applications = users
                 )
             }
         )

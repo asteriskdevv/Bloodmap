@@ -7,7 +7,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,14 +21,10 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,7 +36,7 @@ import com.google.firebase.auth.auth
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.dtos.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
-import io.github.asteriskdevv.bloodmap.enums.MainViewState
+import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
@@ -115,7 +110,7 @@ class MyAccountActivity : AppCompatActivity() {
         ) {
             DisplayMenu {
                 when(state) {
-                    MainViewState.IDLE -> {
+                    ViewState.IDLE -> {
                         if(accountResult == false) {
                             Text(
                                 text = accountError,
@@ -133,7 +128,7 @@ class MyAccountActivity : AppCompatActivity() {
                             DisplayAccountDetails(account, upcomingDonation, applicationResult, applicationError)
                         }
                     }
-                    MainViewState.LOADING -> DisplayLoading()
+                    ViewState.LOADING -> DisplayLoading()
                     null -> {}
                 }
             }
@@ -191,7 +186,14 @@ class MyAccountActivity : AppCompatActivity() {
                     name = account.name
                     role = account.role
                     staffApplication = account.staffApplication
-                    DisplayTextFields(name, role, staffApplication = staffApplication, donation = upcomingDonation)
+                    DisplayTextFields(
+                        name = name,
+                        role = role,
+                        staffApplication = staffApplication,
+                        donation = upcomingDonation,
+                        applicationResult = applicationResult,
+                        applicationError = applicationError
+                    )
                 }
                 is Staff -> {
                     name = account.name
@@ -273,7 +275,45 @@ class MyAccountActivity : AppCompatActivity() {
                         startActivity(intent)
                     }
                 }
+            } else {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 15.dp))
+                Text(
+                    text = "Pending applications",
+                    modifier = Modifier.padding(top = 10.dp, start = 15.dp, bottom = 10.dp),
+                    fontSize = 20.sp
+                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.End
+                ) {
+                    ApplicationProcessBtn {
+                        val intent = Intent(this@MyAccountActivity, PendingApplicationsActivity::class.java)
+                        startActivity(intent)
+                    }
+                }
             }
+        }
+    }
+
+    @Composable
+    fun ApplicationProcessBtn(onClick: () -> Unit) {
+        Button(
+            colors = ButtonColors(
+                containerColor = Color(0xFF3F51B5),
+                contentColor = Color.White,
+                disabledContainerColor = Color.Gray,
+                disabledContentColor = Color.White
+            ),
+            shape = RoundedCornerShape(5.dp),
+            modifier = Modifier
+                .requiredHeight(35.dp)
+                .padding(end = 15.dp),
+            onClick = { onClick() }
+        ) {
+            Text(
+                text = "Applications",
+                fontSize = 15.sp
+            )
         }
     }
 

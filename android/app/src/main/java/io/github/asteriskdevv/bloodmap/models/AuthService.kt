@@ -22,4 +22,9 @@ interface AuthService {
     fun postMeStaffApplication(
         @Header("Authorization") authorization: String
     ) : Call<Unit>
+
+    @GET("/users")
+    fun getStaffApplications(
+        @Header("Authorization") authorization: String
+    ) : Call<List<User>>
 }

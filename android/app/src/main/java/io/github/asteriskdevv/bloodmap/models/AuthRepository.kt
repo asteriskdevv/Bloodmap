@@ -26,6 +26,7 @@ class AuthRepository @Inject constructor() {
     private var auth = Firebase.auth
     private var account: Account? = null
     private var donations: List<Donation>? = null
+    private var applications: List<User>? = null
     private val authState = MutableLiveData<AuthState>()
 
     fun getAuthState() : LiveData<AuthState?> {
@@ -212,14 +213,14 @@ class AuthRepository @Inject constructor() {
                 val call = getApiClient().postMeStaffApplication(idToken)
                 call.enqueue(object: Callback<Unit> {
                     override fun onFailure(
-                        call: Call<Unit?>,
+                        call: Call<Unit>,
                         throwable: Throwable
                     ) {
                         onFailure(throwable.message ?: "Failed to connect to the server")
                     }
                     override fun onResponse(
-                        call: Call<Unit?>,
-                        response: Response<Unit?>
+                        call: Call<Unit>,
+                        response: Response<Unit>
                     ) {
                         if(response.isSuccessful) {
                             account = null
@@ -231,6 +232,52 @@ class AuthRepository @Inject constructor() {
                         }
                     }
                 })
+            }
+        }
+    }
+
+    fun getStaffApplications(
+        onSuccess: (List<User>) -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        getToken { result ->
+            if(result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+            } else {
+                val idToken = result.getOrNull()
+                if(idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
+                }
+
+                if(applications == null) {
+                    val call = getApiClient().getStaffApplications(idToken)
+                    call.enqueue(object: Callback<List<User>> {
+                        override fun onFailure(
+                            call: Call<List<User>>,
+                            throwable: Throwable
+                        ) {
+                            onFailure(throwable.message ?: "Failed to connect to the server")
+                        }
+                        override fun onResponse(
+                            call: Call<List<User>>,
+                            response: Response<List<User>>
+                        ) {
+                            if(response.isSuccessful) {
+                                val body = response.body()
+                                if(body == null) onFailure("No application was found")
+                                else {
+                                    applications = body
+                                    onSuccess(requireNotNull(applications))
+                                }
+                            } else {
+                                val problemDetailResponse = convertToProblemDetailsResponse(response)
+                                onFailure(problemDetailResponse!!.detail)
+                            }
+                        }
+                    })
+                }
             }
         }
     }

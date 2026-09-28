@@ -6,7 +6,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,16 +17,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.asteriskdevv.bloodmap.R
 import io.github.asteriskdevv.bloodmap.dtos.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
-import io.github.asteriskdevv.bloodmap.enums.MainViewState
+import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.models.Donation
@@ -63,8 +59,8 @@ class DonationHistoryActivity : AppCompatActivity() {
         val donations = mainActivityState?.donations
 
         when(state) {
-            MainViewState.LOADING -> DisplayLoading()
-            MainViewState.IDLE -> {
+            ViewState.LOADING -> DisplayLoading()
+            ViewState.IDLE -> {
                 if(donationResult == true) DisplayDonationHistory(donations)
                 else {
                     Text(
