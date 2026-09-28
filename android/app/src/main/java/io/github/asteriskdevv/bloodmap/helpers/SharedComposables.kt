@@ -5,6 +5,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.text.BasicSecureTextField
@@ -31,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.Firebase
@@ -197,6 +200,30 @@ fun MenuDrawer(
 @Composable
 fun DisplayLoading() {
     Text(text = "Loading..", modifier = Modifier.padding(top = 50.dp))
+}
+
+@Composable
+fun DisplayRows(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 15.dp),
+            textAlign = TextAlign.Start
+        )
+        Text(
+            text = value,
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 15.dp),
+            textAlign = TextAlign.End
+        )
+    }
 }
 
 class AuthComposableFunctions {

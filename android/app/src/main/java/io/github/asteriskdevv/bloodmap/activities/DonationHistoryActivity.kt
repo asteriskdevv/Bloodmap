@@ -29,6 +29,7 @@ import io.github.asteriskdevv.bloodmap.dtos.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.MainViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
+import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
 import java.time.ZoneId
@@ -109,29 +110,6 @@ class DonationHistoryActivity : AppCompatActivity() {
                     }
                 }
             }
-        }
-    }
-
-    @Composable
-    fun DisplayRows(
-        label: String,
-        value: String
-    ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = label,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 15.dp),
-                textAlign = TextAlign.Start
-            )
-            Text(
-                text = value,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 15.dp),
-                textAlign = TextAlign.End
-            )
         }
     }
 }

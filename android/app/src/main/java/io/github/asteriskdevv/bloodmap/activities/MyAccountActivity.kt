@@ -45,6 +45,7 @@ import io.github.asteriskdevv.bloodmap.enums.MainViewState
 import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
+import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.MenuButton
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
 import io.github.asteriskdevv.bloodmap.models.AccountModels
@@ -98,8 +99,10 @@ class MyAccountActivity : AppCompatActivity() {
         val state = mainActivityState?.state
         val accountResult = mainActivityState?.getMyAccountResult
         val donationResult = mainActivityState?.getMyDonationResult
+        val applicationResult = mainActivityState?.postApplicationResult
         val accountError = mainActivityState?.getMyAccountError ?: "An error occurred during fetching account information"
         val donationError = mainActivityState?.getMyDonationError ?: "An error occurred during fetching donation information"
+        val applicationError = mainActivityState?.postApplicationError ?: "An error occurred during applying for staff"
         val account = mainActivityState?.signedAccount
         val donations = mainActivityState?.donations
         val upcomingDonation = donations?.firstOrNull { donation ->
@@ -127,7 +130,7 @@ class MyAccountActivity : AppCompatActivity() {
                         }
 
                         if(accountResult != false && donationResult != false) {
-                            DisplayAccountDetails(accountResult, account, accountError, upcomingDonation)
+                            DisplayAccountDetails(account, upcomingDonation, applicationResult, applicationError)
                         }
                     }
                     MainViewState.LOADING -> DisplayLoading()
@@ -172,40 +175,36 @@ class MyAccountActivity : AppCompatActivity() {
 
     @Composable
     fun DisplayAccountDetails(
-        result: Boolean?,
         account: AccountModels?,
-        error: String?,
-        upcomingDonation: Donation?
+        upcomingDonation: Donation?,
+        applicationResult: Boolean?,
+        applicationError: String?
         ) {
         val name: String
         val role: Role
         val staffApplication: StaffApplication?
         val assignedMarker: Long?
 
-        if(result == true) {
-            if(account != null) {
-                when(account) {
-                    is User -> {
-                        name = account.name
-                        role = account.role
-                        staffApplication = account.staffApplication
-                        DisplayTextFields(name, role, staffApplication = staffApplication, donation = upcomingDonation)
-                    }
-                    is Staff -> {
-                        name = account.name
-                        role = account.role
-                        assignedMarker = account.assignedMarker
-                        DisplayTextFields(name, role, assignedMarker = assignedMarker, donation = upcomingDonation)
-                    }
-                    is Admin -> {
-                        name = account.name
-                        role = account.role
-                        DisplayTextFields(name, role)
-                    }
+        if(account != null) {
+            when(account) {
+                is User -> {
+                    name = account.name
+                    role = account.role
+                    staffApplication = account.staffApplication
+                    DisplayTextFields(name, role, staffApplication = staffApplication, donation = upcomingDonation)
+                }
+                is Staff -> {
+                    name = account.name
+                    role = account.role
+                    assignedMarker = account.assignedMarker
+                    DisplayTextFields(name, role, assignedMarker = assignedMarker, donation = upcomingDonation)
+                }
+                is Admin -> {
+                    name = account.name
+                    role = account.role
+                    DisplayTextFields(name, role)
                 }
             }
-        } else {
-            if(error != null) Text(text = error)
         }
     }
 
@@ -215,7 +214,9 @@ class MyAccountActivity : AppCompatActivity() {
         role: Role,
         staffApplication: StaffApplication? = null,
         assignedMarker: Long? = null,
-        donation: Donation? = null
+        donation: Donation? = null,
+        applicationResult: Boolean? = null,
+        applicationError: String? = null
     ) {
 
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -224,91 +225,32 @@ class MyAccountActivity : AppCompatActivity() {
                 modifier = Modifier.padding(top = 50.dp, start = 15.dp, bottom = 10.dp),
                 fontSize = 20.sp
             )
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 15.dp)) {
-                Text(
-                    text = "Name",
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 15.dp),
-                    textAlign = TextAlign.Start
-                )
-                Text(
-                    text = name,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 15.dp),
-                    textAlign = TextAlign.End
-                )
-            }
+            DisplayRows("Name", name, Modifier.padding(vertical = 15.dp))
             HorizontalDivider(modifier = Modifier.padding(5.dp))
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 15.dp)) {
-                Text(
-                    text = "Role",
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 15.dp),
-                    textAlign = TextAlign.Start
-                )
-                Text(
-                    text = role.toString(),
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 15.dp),
-                    textAlign = TextAlign.End
-                )
-            }
+            DisplayRows("Role", role.toString(), Modifier.padding(vertical = 15.dp))
             HorizontalDivider(modifier = Modifier.padding(5.dp))
             if(role == Role.USER) {
-                Row(modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 15.dp)) {
-                    Text(
-                        text = "Staff Application",
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(start = 15.dp),
-                        textAlign = TextAlign.Start
-                    )
-                    Text(
-                        text = staffApplication?.toString() ?: "NOT APPLIED",
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 15.dp),
-                        textAlign = TextAlign.End
-                    )
-                }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.End
-                ) {
-                    ApplicationBtn {
-                        mainViewModel.applyStaff()
+                DisplayRows("Staff Application", staffApplication?.toString() ?: "NOT APPLIED",
+                    Modifier.padding(vertical = 15.dp))
+                if(staffApplication == null) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        ApplicationBtn {
+                            mainViewModel.applyStaff()
+                        }
+                        if(applicationResult != null) {
+                            Text(
+                                text = if(applicationResult) "Application successfully submitted"
+                                else requireNotNull(applicationError)
+                            )
+                        }
                     }
                 }
             }
             if(role == Role.STAFF) {
-                Row(modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 15.dp)) {
-                    Text(
-                        text = "Assigned Marker",
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(start = 15.dp),
-                        textAlign = TextAlign.Start
-                    )
-                    Text(
-                        text = assignedMarker.toString(),
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 15.dp),
-                        textAlign = TextAlign.End
-                    )
-                }
+                DisplayRows("Assigned Marker", assignedMarker.toString(), Modifier.padding(vertical = 15.dp))
             }
             if(role != Role.ADMIN) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 15.dp))
@@ -317,29 +259,11 @@ class MyAccountActivity : AppCompatActivity() {
                     modifier = Modifier.padding(top = 10.dp, start = 15.dp, bottom = 10.dp),
                     fontSize = 20.sp
                 )
-                Row(modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 15.dp)) {
-                    val formatter = DateTimeFormatter
-                        .ofPattern("yyyy-MM-dd HH:mm")
-                        .withZone(ZoneId.systemDefault())
-                    val upcomingSchedule = donation?.scheduledAt?.let(formatter::format) ?: "None"
-
-                    Text(
-                        text = "Upcoming donation",
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(start = 15.dp),
-                        textAlign = TextAlign.Start
-                    )
-                    Text(
-                        text = upcomingSchedule,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 15.dp),
-                        textAlign = TextAlign.End
-                    )
-                }
+                val formatter = DateTimeFormatter
+                    .ofPattern("yyyy-MM-dd HH:mm")
+                    .withZone(ZoneId.systemDefault())
+                val upcomingSchedule = donation?.scheduledAt?.let(formatter::format) ?: "None"
+                DisplayRows("Upcoming donation", upcomingSchedule, Modifier.padding(vertical = 15.dp))
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.End

@@ -78,6 +78,7 @@ class MainViewModel @Inject constructor(
             onFailure = { error ->
                 mainActivityState = mainActivityState.copy(
                     state = MainViewState.IDLE,
+                    postApplicationResult = false,
                     postApplicationError = error
                 )
             },
@@ -85,6 +86,7 @@ class MainViewModel @Inject constructor(
                 getMyAccount()
                 mainActivityState = mainActivityState.copy(
                     state = MainViewState.IDLE,
+                    postApplicationResult = true,
                     postApplicationError = null
                 )
             }

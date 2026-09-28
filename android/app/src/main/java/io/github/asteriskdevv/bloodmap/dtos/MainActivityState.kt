@@ -8,6 +8,7 @@ data class MainActivityState(
     val state: MainViewState = MainViewState.IDLE,
     val getMyAccountResult: Boolean? = null,
     val getMyDonationResult: Boolean? = null,
+    val postApplicationResult: Boolean? = null,
     val getMyAccountError: String? = null,
     val getMyDonationError: String? = null,
     val postApplicationError: String? = null,
