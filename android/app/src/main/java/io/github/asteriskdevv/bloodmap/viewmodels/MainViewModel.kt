@@ -23,6 +23,10 @@ class MainViewModel @Inject constructor(
         )
         uiState.value = mainActivityState
     }
+
+    fun clearCache() {
+        authRepository.clearCache()
+    }
     fun getMyAccount() {
         transitionToLoading()
 

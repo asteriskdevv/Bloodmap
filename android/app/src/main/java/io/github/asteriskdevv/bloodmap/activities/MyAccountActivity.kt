@@ -153,6 +153,7 @@ class MyAccountActivity : AppCompatActivity() {
             },
             onSignOutClick = {
                 Firebase.auth.signOut()
+                mainViewModel.clearCache()
                 val intent = Intent(this@MyAccountActivity, LoginActivity::class.java)
                 startActivity(intent)
                 finish()

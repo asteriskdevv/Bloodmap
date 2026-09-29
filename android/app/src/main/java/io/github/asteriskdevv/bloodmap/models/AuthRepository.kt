@@ -34,6 +34,12 @@ class AuthRepository @Inject constructor() {
     fun getAuthState() : LiveData<AuthState?> {
         return authState
     }
+
+    fun clearCache() {
+        account = null
+        donations = null
+        applications = null
+    }
     fun loginFirebase(email: String, password: String) {
         auth.signInWithEmailAndPassword(email, password).addOnCompleteListener { task ->
             if(task.isSuccessful) {
