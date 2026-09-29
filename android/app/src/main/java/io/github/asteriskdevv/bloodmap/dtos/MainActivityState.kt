@@ -15,6 +15,8 @@ data class MainActivityState(
     val postApplicationError: String? = null,
     val getApplicationsResult: Boolean? = null,
     val getApplicationsError: String? = null,
+    val patchApplicationResult: Boolean? = null,
+    val patchApplicationError: String? = null,
 
     val signedAccount: AccountModels? = null,
     val donations: List<Donation>? = null,

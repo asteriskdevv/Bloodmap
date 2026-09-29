@@ -11,7 +11,9 @@ import dagger.hilt.android.scopes.ActivityScoped
 import io.github.asteriskdevv.bloodmap.dtos.Account
 import io.github.asteriskdevv.bloodmap.dtos.AuthState
 import io.github.asteriskdevv.bloodmap.dtos.ProblemDetailResponse
+import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.enums.AuthResult
+import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getApiClient
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getClient
@@ -281,4 +283,59 @@ class AuthRepository @Inject constructor() {
             }
         }
     }
+
+    fun patchStaffApplication(
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit,
+        user: User,
+        applicationDecision: StaffApplication
+    ) {
+        getToken { result ->
+            if(result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+            } else {
+                val idToken = result.getOrNull()
+                if(idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
+                }
+
+                val call = getApiClient().patchStaffApplication(idToken, user.id, UserUpdateRequest(applicationDecision))
+                call.enqueue(object: Callback<Unit> {
+                    override fun onFailure(
+                        call: Call<Unit>,
+                        throwable: Throwable
+                    ) {
+                        onFailure(throwable.message ?: "Failed to update the application")
+                    }
+                    override fun onResponse(
+                        call: Call<Unit>,
+                        response: Response<Unit>
+                    ) {
+                        if(response.isSuccessful) {
+                            onSuccess()
+                        } else {
+                            val problemDetailResponse = convertToProblemDetailsResponse(response)
+                            onFailure(problemDetailResponse!!.detail)
+                        }
+                    }
+                })
+            }
+        }
+    }
 }
+
+// --- idToken template --- //
+//getToken { result ->
+//    if(result.isFailure) {
+//        val exception = result.exceptionOrNull()
+//        onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+//    } else {
+//        val idToken = result.getOrNull()
+//        if(idToken == null) {
+//            onFailure("Failed to retrieve an ID Token")
+//            return@getToken
+//        }
+//    }
+//}

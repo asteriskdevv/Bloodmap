@@ -4,8 +4,10 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.dtos.MainActivityState
+import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AuthRepository
+import io.github.asteriskdevv.bloodmap.models.User
 import javax.inject.Inject
 
 @HiltViewModel
@@ -81,6 +83,7 @@ class MainViewModel @Inject constructor(
                     postApplicationResult = false,
                     postApplicationError = error
                 )
+                uiState.value = mainActivityState
             },
             onSuccess = {
                 getMyAccount()
@@ -89,6 +92,7 @@ class MainViewModel @Inject constructor(
                     postApplicationResult = true,
                     postApplicationError = null
                 )
+                uiState.value = mainActivityState
             }
         )
     }
@@ -103,6 +107,7 @@ class MainViewModel @Inject constructor(
                     getApplicationsResult = false,
                     getApplicationsError = error
                 )
+                uiState.value = mainActivityState
             },
             onSuccess = { users ->
                 mainActivityState = mainActivityState.copy(
@@ -111,7 +116,45 @@ class MainViewModel @Inject constructor(
                     getApplicationsError = null,
                     applications = users
                 )
+                uiState.value = mainActivityState
             }
         )
+    }
+
+    fun patchStaffApplication(
+        applicationDecision: StaffApplication,
+        user: User
+    ) {
+        transitionToLoading()
+
+        if(applicationDecision != StaffApplication.PENDING) {
+            authRepository.patchStaffApplication(
+                onFailure = { error ->
+                    mainActivityState = mainActivityState.copy(
+                        state = ViewState.IDLE,
+                        patchApplicationResult = false,
+                        patchApplicationError = error
+                    )
+                    uiState.value = mainActivityState
+                },
+                onSuccess = {
+                    mainActivityState = mainActivityState.copy(
+                        state = ViewState.IDLE,
+                        patchApplicationResult = true,
+                        patchApplicationError = null,
+                    )
+                    uiState.value = mainActivityState
+                },
+                user = user,
+                applicationDecision = applicationDecision
+            )
+        } else {
+            mainActivityState = mainActivityState.copy(
+                state = ViewState.IDLE,
+                patchApplicationResult = false,
+                patchApplicationError = "PENDING is not a valid decision"
+            )
+            uiState.value = mainActivityState
+        }
     }
 }
