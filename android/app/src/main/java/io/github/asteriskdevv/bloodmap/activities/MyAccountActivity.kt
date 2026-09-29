@@ -230,7 +230,6 @@ class MyAccountActivity : AppCompatActivity() {
             DisplayRows("Name", name, Modifier.padding(vertical = 15.dp))
             HorizontalDivider(modifier = Modifier.padding(5.dp))
             DisplayRows("Role", role.toString(), Modifier.padding(vertical = 15.dp))
-            HorizontalDivider(modifier = Modifier.padding(5.dp))
             if(role == Role.USER) {
                 DisplayRows("Staff Application", staffApplication?.toString() ?: "NOT APPLIED",
                     Modifier.padding(vertical = 15.dp))
@@ -252,6 +251,7 @@ class MyAccountActivity : AppCompatActivity() {
                 }
             }
             if(role == Role.STAFF) {
+                HorizontalDivider(modifier = Modifier.padding(5.dp))
                 DisplayRows("Assigned Marker", assignedMarker.toString(), Modifier.padding(vertical = 15.dp))
             }
             if(role != Role.ADMIN) {

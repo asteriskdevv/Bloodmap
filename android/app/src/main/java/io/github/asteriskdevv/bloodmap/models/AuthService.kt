@@ -3,6 +3,7 @@ package io.github.asteriskdevv.bloodmap.models
 import com.google.firebase.auth.FirebaseUser
 import io.github.asteriskdevv.bloodmap.dtos.Account
 import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
+import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -10,6 +11,7 @@ import retrofit2.http.Header
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface AuthService {
     @GET("/me")
@@ -29,7 +31,7 @@ interface AuthService {
 
     @GET("/users")
     fun getStaffApplications(
-        @Header("Authorization") authorization: String
+        @Header("Authorization") authorization: String, @Query("staffApplication") staffApplication: StaffApplication
     ) : Call<List<User>>
 
     @PATCH("/users/{id}")

@@ -137,11 +137,12 @@ class MainViewModel @Inject constructor(
                     )
                     uiState.value = mainActivityState
                 },
-                onSuccess = {
+                onSuccess = { applications ->
                     mainActivityState = mainActivityState.copy(
                         state = ViewState.IDLE,
                         patchApplicationResult = true,
                         patchApplicationError = null,
+                        applications = applications
                     )
                     uiState.value = mainActivityState
                 },

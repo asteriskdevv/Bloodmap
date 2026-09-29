@@ -5,6 +5,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,12 +18,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
@@ -81,19 +86,30 @@ class PendingApplicationsActivity : AppCompatActivity() {
         }
     }
 
+
+
     @Composable
     fun DisplayApplicationList(
         applications: List<User>?,
         patchApplicationResult: Boolean?,
         patchApplicationError: String?) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 15.dp)
         ) {
+            item {
+                Text(
+                    text = "Pending applications",
+                    modifier = Modifier.padding(top = 15.dp)
+                )
+            }
             if(applications != null && applications.isEmpty()) {
                 item {
                     Text(
                         text = "No application was found",
-                        modifier = Modifier.padding(15.dp)
+                        modifier = Modifier.padding(15.dp),
+                        fontSize = 25.sp
                     )
                 }
             } else if(applications != null) {
@@ -102,35 +118,30 @@ class PendingApplicationsActivity : AppCompatActivity() {
                     key = { user -> user.id }
                 ) { user ->
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        DisplayRows("User", user.name)
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Box(modifier = Modifier.weight(0.6f)) {
-                                if(patchApplicationResult != null) {
-                                    Text(
-                                        text = if(patchApplicationResult == true) user.staffApplication.toString()
-                                        else requireNotNull(patchApplicationError)
-                                    )
-                                }
-                            }
+                        Text(
+                            text = user.name,
+                            fontSize = 20.sp,
+                            textAlign = TextAlign.Start
+                        )
+                        Row() {
                             if(user.staffApplication == StaffApplication.PENDING) {
-                                Box(modifier = Modifier.weight(0.4f)) {
-                                    RejectBtn {
-                                        mainViewModel.patchStaffApplication(StaffApplication.REJECTED, user)
-                                    }
-                                    ApproveBtn {
-                                        mainViewModel.patchStaffApplication(StaffApplication.APPROVED, user)
-                                    }
+                                RejectBtn(Modifier.weight(1f)) {
+                                    mainViewModel.patchStaffApplication(StaffApplication.REJECTED, user)
+                                }
+                                ApproveBtn(Modifier.weight(1f)) {
+                                    mainViewModel.patchStaffApplication(StaffApplication.APPROVED, user)
                                 }
                             }
                         }
                     }
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
                 }
             }
         }
     }
 
     @Composable
-    fun ApproveBtn(onClick: () -> Unit) {
+    fun ApproveBtn(modifier: Modifier,onClick: () -> Unit) {
         Button(
             colors = ButtonColors(
                 containerColor = Color(0xFF6FEF5E),
@@ -139,20 +150,19 @@ class PendingApplicationsActivity : AppCompatActivity() {
                 disabledContentColor = Color.White
             ),
             shape = RoundedCornerShape(5.dp),
-            modifier = Modifier
+            modifier = modifier
                 .requiredHeight(35.dp)
-                .padding(end = 15.dp),
+                .padding(start = 7.5.dp),
             onClick = { onClick() }
         ) {
             Text(
                 text = "Approve",
-                fontSize = 15.sp
             )
         }
     }
 
     @Composable
-    fun RejectBtn(onClick: () -> Unit) {
+    fun RejectBtn(modifier: Modifier, onClick: () -> Unit) {
         Button(
             colors = ButtonColors(
                 containerColor = Color(0xFFEA5757),
@@ -161,14 +171,13 @@ class PendingApplicationsActivity : AppCompatActivity() {
                 disabledContentColor = Color.White
             ),
             shape = RoundedCornerShape(5.dp),
-            modifier = Modifier
+            modifier = modifier
                 .requiredHeight(35.dp)
-                .padding(end = 15.dp),
+                .padding(end = 7.5.dp),
             onClick = { onClick() }
         ) {
             Text(
                 text = "Reject",
-                fontSize = 15.sp
             )
         }
     }

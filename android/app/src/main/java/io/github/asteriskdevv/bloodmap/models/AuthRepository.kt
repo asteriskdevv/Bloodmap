@@ -254,7 +254,7 @@ class AuthRepository @Inject constructor() {
                 }
 
                 if(applications == null) {
-                    val call = getApiClient().getStaffApplications(idToken)
+                    val call = getApiClient().getStaffApplications(idToken, StaffApplication.PENDING)
                     call.enqueue(object: Callback<List<User>> {
                         override fun onFailure(
                             call: Call<List<User>>,
@@ -279,13 +279,15 @@ class AuthRepository @Inject constructor() {
                             }
                         }
                     })
+                } else {
+                    onSuccess(requireNotNull(applications))
                 }
             }
         }
     }
 
     fun patchStaffApplication(
-        onSuccess: () -> Unit,
+        onSuccess: (List<User>) -> Unit,
         onFailure: (String) -> Unit,
         user: User,
         applicationDecision: StaffApplication
@@ -314,7 +316,8 @@ class AuthRepository @Inject constructor() {
                         response: Response<Unit>
                     ) {
                         if(response.isSuccessful) {
-                            onSuccess()
+                            applications = applications!!.filterNot { it.id == user.id }
+                            onSuccess(requireNotNull(applications))
                         } else {
                             val problemDetailResponse = convertToProblemDetailsResponse(response)
                             onFailure(problemDetailResponse!!.detail)
