@@ -4,6 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.dtos.AuthActivityState
+import io.github.asteriskdevv.bloodmap.enums.RegistrationResult
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.isLongerThanMinimumLength
 import io.github.asteriskdevv.bloodmap.helpers.isValidEmailFormat
@@ -23,10 +24,12 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun resetLoginResult() {
+    fun resetAuthResults() {
         authActivityState = authActivityState.copy(
             loginResult = null,
-            loginError = null
+            loginError = null,
+            registerResult = null,
+            registerError = null
         )
         uiState.value = authActivityState
     }
@@ -38,11 +41,22 @@ class AuthViewModel @Inject constructor(
         uiState.value = authActivityState
     }
 
-    fun validateFields(email: String, password: String) : Boolean {
+    fun validateFields(
+        email: String,
+        password: String,
+        confirmPassword: String? = null,
+        name: String? = null
+    ) : Boolean {
         val isEmailValid = email.isValidEmailFormat()
         val isEmailEmpty = email.isEmpty()
         val isPasswordValid = password.isLongerThanMinimumLength()
         val isPasswordEmpty = password.isEmpty()
+        val doesConfirmPasswordMatch: Boolean? =
+            if(confirmPassword == null) null
+            else password == confirmPassword
+        val isNameEmpty: Boolean? =
+            if(name == null) null
+            else name.isEmpty()
 
         authActivityState = authActivityState.copy(
             emailError =
@@ -53,10 +67,17 @@ class AuthViewModel @Inject constructor(
                 if(!isPasswordValid) "Password should be at least 6 characters long"
                 else if(isPasswordEmpty) "Password is empty"
                 else null,
+            confirmPasswordError =
+                if(doesConfirmPasswordMatch != false) null
+                else "Confirm password does not match with the password",
+            nameError =
+                if(isNameEmpty != true) null
+                else "Name is empty"
         )
         uiState.value = authActivityState
 
-        return isEmailValid && !isEmailEmpty && isPasswordValid && !isPasswordEmpty
+        if(confirmPassword == null && name == null) return isEmailValid && !isEmailEmpty && isPasswordValid && !isPasswordEmpty
+        else return isEmailValid && !isEmailEmpty && isPasswordValid && !isPasswordEmpty && doesConfirmPasswordMatch!! && !isNameEmpty!!
 
 //        authActivityState = authActivityState.copy(
 //            state = ViewState.IDLE,
@@ -126,11 +147,44 @@ class AuthViewModel @Inject constructor(
             email = email,
             password = password,
             name = name,
-            onFailure = {
-
+            onRegistrationFailure = { error ->
+                authActivityState = authActivityState.copy(
+                    state = ViewState.IDLE,
+                    registerResult = RegistrationResult.REGISTRATION_FAILED,
+                    registerError = error ?: "An error occurred signing up with Email, Password and Name",
+                    updateError = null,
+                    forceRefreshError = null
+                )
+                uiState.value = authActivityState
+            },
+            onUpdateFailure = { error ->
+                authActivityState = authActivityState.copy(
+                    state = ViewState.IDLE,
+                    registerResult = RegistrationResult.UPDATE_FAILED,
+                    registerError = null,
+                    updateError = error ?: "An error occurred updating name",
+                    forceRefreshError = null
+                )
+                uiState.value = authActivityState
+            },
+            onForceRefreshFailure = { error ->
+                authActivityState = authActivityState.copy(
+                    state = ViewState.IDLE,
+                    registerResult = RegistrationResult.FORCE_REFRESH_FAILED,
+                    registerError = null,
+                    updateError = null,
+                    forceRefreshError = error ?: "An error occurred during force-refreshing the idToken"
+                )
+                uiState.value = authActivityState
             },
             onSuccess = {
-
+                authActivityState = authActivityState.copy(
+                    state = ViewState.IDLE,
+                    registerResult = RegistrationResult.SUCCEED,
+                    registerError = null,
+                    updateError = null
+                )
+                uiState.value = authActivityState
             }
         )
     }

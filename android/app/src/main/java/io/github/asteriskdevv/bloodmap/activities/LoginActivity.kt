@@ -88,7 +88,7 @@ class LoginActivity : AppCompatActivity() {
             } else {
                 if(loginError != null) {
                     Toast.makeText(this@LoginActivity, loginError, Toast.LENGTH_LONG).show()
-                    authViewModel.resetLoginResult()
+                    authViewModel.resetAuthResults()
                 }
             }
         })
@@ -114,8 +114,6 @@ class LoginActivity : AppCompatActivity() {
     private fun LoginView() {
         val authActivityState: AuthActivityState? by authViewModel.uiState.observeAsState()
         val state = authActivityState?.state
-        val loginResult = authActivityState?.loginResult
-        val loginError = authActivityState?.loginError
 //        val authResult = authActivityState?.authResult
 //        val authError = authActivityState?.authError
 //        val emailValidationResult = authActivityState?.emailValidationResult

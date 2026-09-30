@@ -57,14 +57,16 @@ class AuthRepository @Inject constructor() {
         email: String,
         password: String,
         name: String,
-        onFailure: (String?) -> Unit,
+        onRegistrationFailure: (String?) -> Unit,
+        onUpdateFailure: (String?) -> Unit,
+        onForceRefreshFailure: (String?) -> Unit,
         onSuccess: () -> Unit
     ) {
         auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener { task ->
             if(task.isSuccessful) {
-                updateNameFirebase(name, onFailure, onSuccess)
+                updateNameFirebase(name, onUpdateFailure, onForceRefreshFailure, onSuccess)
             } else {
-                onFailure(task.exception!!.message!!)
+                onRegistrationFailure(task.exception!!.message)
 //                authActivityState.value =
 //                    AuthActivityState(AuthResult.REGISTRATION_FAILED, task.exception!!.message)
             }
@@ -74,13 +76,20 @@ class AuthRepository @Inject constructor() {
     fun updateNameFirebase(
         name: String,
         onFailure: (String?) -> Unit,
+        onForceRefreshFailure: (String?) -> Unit,
         onSuccess: () -> Unit
         ) {
         auth.currentUser!!.updateProfile(
             UserProfileChangeRequest.Builder()
             .setDisplayName(name).build()).addOnCompleteListener { task ->
             if(task.isSuccessful) {
-                onSuccess()
+                getToken(
+                    forceRefresh = true,
+                    onResult = { result ->
+                        if(result.isSuccess) onSuccess()
+                        else onForceRefreshFailure("An error occurred during force-refreshing the idToken")
+                    })
+//                onSuccess()
 //                authActivityState.value = AuthActivityState(AuthResult.AUTHORIZED, null)
             } else {
                 onFailure(task.exception!!.message)
@@ -107,14 +116,14 @@ class AuthRepository @Inject constructor() {
             }
     }
 
-    fun getToken(onResult: (Result<String>) -> Unit) {
+    fun getToken(forceRefresh: Boolean = false, onResult: (Result<String>) -> Unit) {
         val user = auth.currentUser
         if(user == null) {
             onResult(Result.failure(IllegalStateException("User not authenticated")))
             return
         }
 
-        user.getIdToken(false)
+        user.getIdToken(forceRefresh)
             .addOnCompleteListener { task ->
                 if(task.isSuccessful) {
                     if(task.result.token == null) onResult(Result.failure(IllegalStateException("An empty idToken was returned")))

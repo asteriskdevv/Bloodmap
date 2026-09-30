@@ -109,7 +109,7 @@ fun textFieldPassword(field: TextFieldState, placeholder: String, errorMessage: 
 }
 
 @Composable
-fun textFieldName(field: TextFieldState, errorMessage: String, hadError: Boolean) : String {
+fun textFieldName(field: TextFieldState, errorMessage: String?) : String {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         OutlinedTextField(
             state = field,
@@ -118,10 +118,10 @@ fun textFieldName(field: TextFieldState, errorMessage: String, hadError: Boolean
         )
     }
     Text(
-        text = errorMessage,
+        text = errorMessage ?: "Name is invalid",
         color = Color.Red,
         modifier = Modifier
-            .visible(hadError)
+            .visible(errorMessage != null)
             .padding(horizontal = 15.dp)
     )
     return field.text.toString()
