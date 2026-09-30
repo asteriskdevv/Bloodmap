@@ -24,7 +24,7 @@ class UpdateNameActivity : AppCompatActivity() {
         setContentView(R.layout.activity_update_name)
         val updateNameViewModel: UpdateNameViewModel by viewModels()
 
-        updateNameViewModel.authState.observe(this@UpdateNameActivity, Observer{ authState ->
+        updateNameViewModel.authActivityState.observe(this@UpdateNameActivity, Observer{ authState ->
             val result = authState!!.authResult
             val message = authState.message
             when(result) {

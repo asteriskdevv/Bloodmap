@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -24,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,60 +48,134 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Co
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.viewmodels.LoginViewModel
 import io.github.asteriskdevv.bloodmap.R
+import io.github.asteriskdevv.bloodmap.dtos.AuthActivityState
 import io.github.asteriskdevv.bloodmap.enums.AuthResult
+import io.github.asteriskdevv.bloodmap.enums.ViewState
+import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.helpers.isLongerThanMinimumLength
 import io.github.asteriskdevv.bloodmap.helpers.isValidEmailFormat
 import io.github.asteriskdevv.bloodmap.helpers.textFieldEmail
 import io.github.asteriskdevv.bloodmap.helpers.textFieldPassword
+import io.github.asteriskdevv.bloodmap.viewmodels.AuthViewModel
 import kotlinx.coroutines.launch
 import java.security.SecureRandom
 
 @AndroidEntryPoint
 class LoginActivity : AppCompatActivity() {
-    private val loginViewModel: LoginViewModel by viewModels()
+    private val authViewModel: AuthViewModel by viewModels()
+//    private val loginViewModel: LoginViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         this.enableEdgeToEdge()
 
+        authViewModel.initializeUiState()
+
         setContent {
             LoginView()
         }
 
-        loginViewModel.authState.observe(this@LoginActivity, Observer { authState ->
-            val result = authState!!.authResult
-            val message = authState.message
-            when(result) {
-                AuthResult.AUTHORIZED -> {
-                    val intent = Intent(this@LoginActivity, MainActivity::class.java)
-                    startActivity(intent)
-                    finish()
+        authViewModel.uiState.observe(this@LoginActivity, Observer { authActivityState ->
+            val loginResult = authActivityState?.loginResult
+            val loginError = authActivityState?.loginError
+
+            if(loginResult == true) {
+                val intent = Intent(this@LoginActivity, MainActivity::class.java)
+                startActivity(intent)
+                finish()
+            } else {
+                if(loginError != null) {
+                    Toast.makeText(this@LoginActivity, loginError, Toast.LENGTH_LONG).show()
+                    authViewModel.resetLoginResult()
                 }
-                AuthResult.LOGIN_FAILED -> {
-                    Toast.makeText(this@LoginActivity, message, Toast.LENGTH_LONG).show()
-                }
-                else -> { } // When AuthResult is UPDATE_FAILED, or REGISTRATION FAILED. Since these are irrelevant with LoginActivity,
-                // no action will be taken.
             }
         })
+//        loginViewModel.authActivityState.observe(this@LoginActivity, Observer { authState ->
+//            val result = authState!!.authResult
+//            val message = authState.message
+//            when(result) {
+//                AuthResult.AUTHORIZED -> {
+//                    val intent = Intent(this@LoginActivity, MainActivity::class.java)
+//                    startActivity(intent)
+//                    finish()
+//                }
+//                AuthResult.LOGIN_FAILED -> {
+//                    Toast.makeText(this@LoginActivity, message, Toast.LENGTH_LONG).show()
+//                }
+//                else -> { } // When AuthResult is UPDATE_FAILED, or REGISTRATION FAILED. Since these are irrelevant with LoginActivity,
+//                // no action will be taken.
+//            }
+//        })
     }
 
-    @Preview
     @Composable
     private fun LoginView() {
+        val authActivityState: AuthActivityState? by authViewModel.uiState.observeAsState()
+        val state = authActivityState?.state
+        val loginResult = authActivityState?.loginResult
+        val loginError = authActivityState?.loginError
+//        val authResult = authActivityState?.authResult
+//        val authError = authActivityState?.authError
+//        val emailValidationResult = authActivityState?.emailValidationResult
+        val emailError = authActivityState?.emailError
+//        val passwordValidationResult = authActivityState?.passwordValidationResult
+        val passwordError = authActivityState?.passwordError
+
+        val emailField = rememberTextFieldState("")
+        val passwordField = rememberTextFieldState("")
+
+        when(state) {
+            ViewState.LOADING -> DisplayLoading()
+            ViewState.IDLE -> {
+                DisplayFields(
+                    emailField = emailField,
+                    passwordField = passwordField,
+                    emailError = emailError,
+                    passwordError = passwordError
+                )
+//                when(authResult) {
+//                    AuthResult.AUTHORIZED -> {
+//                        val intent = Intent(this@LoginActivity, MainActivity::class.java)
+//                        startActivity(intent)
+//                        finish()
+//                    }
+//                    AuthResult.LOGIN_FAILED -> Toast.makeText(this@LoginActivity, authError, Toast.LENGTH_LONG).show()
+//                    else -> {}
+//                }
+//                if(loginResult == true) {
+//                    val intent = Intent(this@LoginActivity, MainActivity::class.java)
+//                    startActivity(intent)
+//                    finish()
+//                } else {
+//                    if(loginError == null) {
+//                        DisplayFields(
+//                            emailField = emailField,
+//                            passwordField = passwordField,
+//                            emailError = emailError,
+//                            passwordError = passwordError
+//                        )
+//                    } else {
+//                        Toast.makeText(this@LoginActivity, loginError, Toast.LENGTH_LONG).show()
+//                    }
+//                }
+            }
+            null -> {}
+        }
+    }
+
+    @Composable
+    fun DisplayFields(
+        emailField: TextFieldState,
+        passwordField: TextFieldState,
+        emailError: String?,
+        passwordError: String?
+    ) {
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center
         ) {
-            var emailErrorMessage by remember { mutableStateOf("") }
-            var passwordErrorMessage by remember { mutableStateOf("") }
-            var emailError by remember { mutableStateOf(false) }
-            var passwordError by remember { mutableStateOf(false) }
-            val emailField = rememberTextFieldState("")
-            val passwordField = rememberTextFieldState("")
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -108,43 +184,25 @@ class LoginActivity : AppCompatActivity() {
             ) {
                 DisplayLogo()
             }
-            val email = textFieldEmail(emailField, emailErrorMessage, emailError)
-            val password = textFieldPassword(passwordField, "Password", passwordErrorMessage, passwordError)
+            val email = textFieldEmail(emailField, emailError)
+            val password = textFieldPassword(passwordField, "Password", passwordError)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 15.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
-                val modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                LoginBtn(modifier) {
-                    emailErrorMessage = ""; passwordErrorMessage = ""
-                    emailError = false; passwordError = false
-                    if(!email.isValidEmailFormat()) {
-                        emailErrorMessage = "Email is not valid"
-                        emailError = true
+                LoginBtn(Modifier.weight(1f)) {
+                    if(authViewModel.validateFields(email, password)) {
+                        authViewModel.loginFirebase(email, password)
                     }
-                    if(email.isEmpty()) {
-                        emailErrorMessage = "Email is empty"
-                        emailError = true
-                    }
-                    if(!password.isLongerThanMinimumLength()) {
-                        passwordErrorMessage = "Password should be at least 6 characters long"
-                        passwordError = true
-                    }
-                    if(password.isEmpty()) {
-                        passwordErrorMessage = "Password is empty"
-                        passwordError = true
-                    }
-
-                    if(emailError || passwordError) return@LoginBtn
-                    else {
-                        loginViewModel.login(email, password)
-                    }
+//                    if(emailValidationResult != null && passwordValidationResult != null) {
+//                        if(emailValidationResult && passwordValidationResult) {
+//                            authViewModel.loginFirebase(email, password)
+//                        }
+//                    }
                 }
-                RegisterBtn(modifier) {
+                RegisterBtn(Modifier.weight(1f)) {
                     val intent = Intent(this@LoginActivity, RegisterActivity::class.java)
                     startActivity(intent)
                 }
@@ -170,12 +228,12 @@ class LoginActivity : AppCompatActivity() {
                                 context = baseContext,
                                 request = request
                             )
-                            
+
                             val credential = result.credential
 
                             if(credential is CustomCredential && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                                 val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
-                                loginViewModel.loginGoogle(googleIdTokenCredential.idToken)
+                                authViewModel.loginGoogle(googleIdTokenCredential.idToken)
                             }
                         } catch(e: GetCredentialException) {
                             Toast.makeText(this@LoginActivity, "Login failed: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
@@ -197,6 +255,7 @@ class LoginActivity : AppCompatActivity() {
             ),
             shape = RoundedCornerShape(5.dp),
             modifier = modifier
+                .fillMaxWidth()
                 .buttonModifiers()
                 .padding(start = 15.dp, end = 7.5.dp),
             onClick = { onClick() }
@@ -219,6 +278,7 @@ class LoginActivity : AppCompatActivity() {
             ),
             shape = RoundedCornerShape(5.dp),
             modifier = modifier
+                .fillMaxWidth()
                 .buttonModifiers()
                 .padding(start = 7.5.dp, end = 15.dp),
             onClick = { onClick() }

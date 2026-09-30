@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Observer
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.asteriskdevv.bloodmap.R
 import io.github.asteriskdevv.bloodmap.viewmodels.RegisterViewModel
 import io.github.asteriskdevv.bloodmap.enums.AuthResult
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
@@ -56,7 +55,7 @@ class RegisterActivity : AppCompatActivity() {
             RegisterView()
         }
 
-        registerViewModel.authState.observe(this, Observer { authState ->
+        registerViewModel.authActivityState.observe(this, Observer { authState ->
             val result = authState!!.authResult
             val message = authState.message
             when(result) {

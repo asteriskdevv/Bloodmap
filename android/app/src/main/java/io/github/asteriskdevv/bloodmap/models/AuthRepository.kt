@@ -3,20 +3,16 @@ package io.github.asteriskdevv.bloodmap.models
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
-import dagger.hilt.android.scopes.ActivityScoped
 import io.github.asteriskdevv.bloodmap.dtos.Account
-import io.github.asteriskdevv.bloodmap.dtos.AuthState
-import io.github.asteriskdevv.bloodmap.dtos.ProblemDetailResponse
+import io.github.asteriskdevv.bloodmap.dtos.AuthActivityState
 import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.enums.AuthResult
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getApiClient
-import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getClient
 import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Call
@@ -29,58 +25,84 @@ class AuthRepository @Inject constructor() {
     private var account: Account? = null
     private var donations: List<Donation>? = null
     private var applications: List<User>? = null
-    private val authState = MutableLiveData<AuthState>()
+//    private val authActivityState = MutableLiveData<AuthActivityState>()
 
-    fun getAuthState() : LiveData<AuthState?> {
-        return authState
-    }
+//    fun getAuthState() : LiveData<AuthActivityState?> {
+//        return authActivityState
+//    }
 
     fun clearCache() {
         account = null
         donations = null
         applications = null
     }
-    fun loginFirebase(email: String, password: String) {
+    fun loginFirebase(
+        email: String,
+        password: String,
+        onFailure: (String?) -> Unit,
+        onSuccess: () -> Unit,
+        ) {
         auth.signInWithEmailAndPassword(email, password).addOnCompleteListener { task ->
             if(task.isSuccessful) {
-                authState.value = AuthState(AuthResult.AUTHORIZED, null)
+                onSuccess()
+//                authActivityState.value = AuthActivityState(AuthResult.AUTHORIZED, null)
             } else {
-                authState.value = AuthState(AuthResult.LOGIN_FAILED, task.exception!!.message)
+                onFailure(task.exception!!.message)
+//                authActivityState.value = AuthActivityState(AuthResult.LOGIN_FAILED, task.exception!!.message)
             }
         }
     }
 
-    fun registerFirebase(email: String, password: String, name: String) {
+    fun registerFirebase(
+        email: String,
+        password: String,
+        name: String,
+        onFailure: (String?) -> Unit,
+        onSuccess: () -> Unit
+    ) {
         auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener { task ->
             if(task.isSuccessful) {
-                updateNameFirebase(name)
+                updateNameFirebase(name, onFailure, onSuccess)
             } else {
-                authState.value =
-                    AuthState(AuthResult.REGISTRATION_FAILED, task.exception!!.message)
+                onFailure(task.exception!!.message!!)
+//                authActivityState.value =
+//                    AuthActivityState(AuthResult.REGISTRATION_FAILED, task.exception!!.message)
             }
         }
     }
 
-    fun updateNameFirebase(name: String) {
+    fun updateNameFirebase(
+        name: String,
+        onFailure: (String?) -> Unit,
+        onSuccess: () -> Unit
+        ) {
         auth.currentUser!!.updateProfile(
             UserProfileChangeRequest.Builder()
             .setDisplayName(name).build()).addOnCompleteListener { task ->
             if(task.isSuccessful) {
-                authState.value = AuthState(AuthResult.AUTHORIZED, null)
+                onSuccess()
+//                authActivityState.value = AuthActivityState(AuthResult.AUTHORIZED, null)
             } else {
-                authState.value = AuthState(AuthResult.UPDATE_FAILED, task.exception!!.message)
+                onFailure(task.exception!!.message)
+//                authActivityState.value = AuthActivityState(AuthResult.UPDATE_FAILED, task.exception!!.message)
             }
         }
     }
 
-    fun loginFirebaseViaGoogle(idToken: String) {
+    fun loginFirebaseViaGoogle(
+        idToken: String,
+        onFailure: (String?) -> Unit,
+        onSuccess: () -> Unit
+    ) {
         val credential = GoogleAuthProvider.getCredential(idToken, null)
         auth.signInWithCredential(credential)
             .addOnCompleteListener { task ->
                 if(task.isSuccessful) {
-                    authState.value = AuthState(AuthResult.AUTHORIZED, null)
+                    onSuccess()
+//                    authActivityState.value = AuthActivityState(AuthResult.AUTHORIZED, null)
                 } else {
-                    authState.value = AuthState(AuthResult.LOGIN_FAILED, task.exception!!.message)
+                    onFailure(task.exception!!.message)
+//                    authActivityState.value = AuthActivityState(AuthResult.LOGIN_FAILED, task.exception!!.message)
                 }
             }
     }

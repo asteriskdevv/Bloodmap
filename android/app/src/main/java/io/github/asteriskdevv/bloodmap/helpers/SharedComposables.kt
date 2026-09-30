@@ -54,7 +54,7 @@ fun DisplayLogo() {
 }
 
 @Composable
-fun textFieldEmail(field: TextFieldState, errorMessage: String, hadError: Boolean) : String {
+fun textFieldEmail(field: TextFieldState, errorMessage: String?) : String {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         OutlinedTextField(
             state = field,
@@ -63,17 +63,17 @@ fun textFieldEmail(field: TextFieldState, errorMessage: String, hadError: Boolea
         )
     }
     Text(
-        text = errorMessage,
+        text = errorMessage ?: "Email is invalid",
         color = Color.Red,
         modifier = Modifier
-            .visible(hadError)
+            .visible(errorMessage != null)
             .padding(horizontal = 15.dp)
     )
     return field.text.toString()
 }
 
 @Composable
-fun textFieldPassword(field: TextFieldState, placeholder: String, errorMessage: String, hadError: Boolean) : String {
+fun textFieldPassword(field: TextFieldState, placeholder: String, errorMessage: String?) : String {
     var showPassword by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -99,10 +99,10 @@ fun textFieldPassword(field: TextFieldState, placeholder: String, errorMessage: 
         )
     }
     Text(
-        text = errorMessage,
+        text = errorMessage ?: "Password is invalid",
         color = Color.Red,
         modifier = Modifier
-            .visible(hadError)
+            .visible(errorMessage != null)
             .padding(horizontal = 15.dp)
     )
     return field.text.toString()
