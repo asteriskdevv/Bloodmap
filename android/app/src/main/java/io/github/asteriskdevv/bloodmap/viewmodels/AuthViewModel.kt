@@ -29,7 +29,10 @@ class AuthViewModel @Inject constructor(
             loginResult = null,
             loginError = null,
             registerResult = null,
-            registerError = null
+            registerError = null,
+            updateResult = null,
+            updateError = null,
+            forceRefreshError = null
         )
         uiState.value = authActivityState
     }
@@ -42,42 +45,52 @@ class AuthViewModel @Inject constructor(
     }
 
     fun validateFields(
-        email: String,
-        password: String,
+        email: String? = null,
+        password: String? = null,
         confirmPassword: String? = null,
         name: String? = null
     ) : Boolean {
-        val isEmailValid = email.isValidEmailFormat()
-        val isEmailEmpty = email.isEmpty()
-        val isPasswordValid = password.isLongerThanMinimumLength()
-        val isPasswordEmpty = password.isEmpty()
-        val doesConfirmPasswordMatch: Boolean? =
+        val emailError =
+            if(email == null) null
+            else if(!email.isValidEmailFormat()) "Email is invalid"
+            else if(email.isEmpty()) "Email is empty"
+            else null
+        val passwordError =
+            if(password == null) null
+            else if(!password.isLongerThanMinimumLength()) "Password should be at least 6 characters long"
+            else if(password.isEmpty()) "Password is empty"
+            else null
+        val confirmPasswordError =
             if(confirmPassword == null) null
-            else password == confirmPassword
-        val isNameEmpty: Boolean? =
+            else if(password == null) "password is not provided"
+            else if(confirmPassword != password) "Confirm password should match with the password"
+            else null
+        val nameError =
             if(name == null) null
-            else name.isEmpty()
+            else if(name.isBlank()) "Name is empty"
+            else null
 
+
+//        val isEmailValid = email?.isValidEmailFormat()
+//        val isEmailEmpty = email?.isEmpty()
+//        val isPasswordValid = password?.isLongerThanMinimumLength()
+//        val isPasswordEmpty = password?.isEmpty()
+//        val doesConfirmPasswordMatch: Boolean? =
+//            if(confirmPassword == null) null
+//            else password == confirmPassword
+//        val isNameBlank: Boolean? = name?.isBlank()
+//
         authActivityState = authActivityState.copy(
-            emailError =
-                if(!isEmailValid) "Email is invalid"
-                else if(isEmailEmpty) "Email is empty"
-                else null,
-            passwordError =
-                if(!isPasswordValid) "Password should be at least 6 characters long"
-                else if(isPasswordEmpty) "Password is empty"
-                else null,
-            confirmPasswordError =
-                if(doesConfirmPasswordMatch != false) null
-                else "Confirm password does not match with the password",
-            nameError =
-                if(isNameEmpty != true) null
-                else "Name is empty"
+            emailError = emailError,
+            passwordError = passwordError,
+            confirmPasswordError = confirmPasswordError,
+            nameError = nameError
         )
         uiState.value = authActivityState
-
-        if(confirmPassword == null && name == null) return isEmailValid && !isEmailEmpty && isPasswordValid && !isPasswordEmpty
-        else return isEmailValid && !isEmailEmpty && isPasswordValid && !isPasswordEmpty && doesConfirmPasswordMatch!! && !isNameEmpty!!
+//
+//        return isEmailValid == null && isEmailEmpty == null && isPasswordValid == null && isPasswordEmpty == null
+//                && doesConfirmPasswordMatch == null && isNameBlank == null
+        return emailError == null && passwordError == null && confirmPasswordError == null && nameError == null
 
 //        authActivityState = authActivityState.copy(
 //            state = ViewState.IDLE,
@@ -186,6 +199,41 @@ class AuthViewModel @Inject constructor(
                 )
                 uiState.value = authActivityState
             }
+        )
+    }
+
+    fun updateName(name: String) {
+        transitionToLoading()
+
+        authRepository.updateNameFirebase(
+            name = name,
+            onFailure = { error ->
+                authActivityState = authActivityState.copy(
+                    state = ViewState.IDLE,
+                    updateResult = false,
+                    updateError = error ?: "An error occurred updating name",
+                    forceRefreshError = null
+                )
+                uiState.value = authActivityState
+            },
+            onForceRefreshFailure = { error ->
+                authActivityState = authActivityState.copy(
+                    state = ViewState.IDLE,
+                    updateResult = false,
+                    updateError = null,
+                    forceRefreshError = error ?: "An error occurred during force-refreshing the idToken"
+                )
+                uiState.value = authActivityState
+            },
+            onSuccess = {
+                authActivityState = authActivityState.copy(
+                    state = ViewState.IDLE,
+                    updateResult = true,
+                    updateError = null,
+                    forceRefreshError = null
+                )
+                uiState.value = authActivityState
+            },
         )
     }
 }

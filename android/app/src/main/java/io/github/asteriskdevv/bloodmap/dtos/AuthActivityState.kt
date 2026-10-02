@@ -12,6 +12,7 @@ data class AuthActivityState(
     val loginError: String? = null,
     val registerResult: RegistrationResult? = null,
     val registerError: String? = null,
+    val updateResult: Boolean? = null,
     val updateError: String? = null,
     val forceRefreshError: String? = null,
 //    val emailValidationResult: Boolean? = null,
