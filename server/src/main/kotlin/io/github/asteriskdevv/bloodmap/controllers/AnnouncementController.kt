@@ -41,5 +41,4 @@ class AnnouncementController(
     fun deleteAnnouncement(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: Long) {
         announcementService.deleteAnnouncement(jwt, id)
     }
-
 }

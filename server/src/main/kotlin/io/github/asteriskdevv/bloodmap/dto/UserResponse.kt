@@ -9,11 +9,11 @@ data class UserResponse(
     val name: String,
     val role: Role,
     val staffApplication: StaffApplication?,
-    val assignedMarker: Long?
+    val assignedMarkerName: String?
 ) {
     companion object {
         fun convertFrom(user: User): UserResponse {
-            return UserResponse(requireNotNull(user.id), user.name, user.role, user.staffApplication, user.assignedMarker?.id)
+            return UserResponse(requireNotNull(user.id), user.name, user.role, user.staffApplication, user.assignedMarker?.name)
         }
     }
 }
