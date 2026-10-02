@@ -9,7 +9,6 @@ import com.google.firebase.auth.auth
 import io.github.asteriskdevv.bloodmap.dtos.Account
 import io.github.asteriskdevv.bloodmap.dtos.AuthActivityState
 import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
-import io.github.asteriskdevv.bloodmap.enums.AuthResult
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getApiClient

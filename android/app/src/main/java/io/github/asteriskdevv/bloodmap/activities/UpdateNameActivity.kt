@@ -33,8 +33,6 @@ import androidx.lifecycle.Observer
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.R
 import io.github.asteriskdevv.bloodmap.dtos.AuthActivityState
-import io.github.asteriskdevv.bloodmap.viewmodels.UpdateNameViewModel
-import io.github.asteriskdevv.bloodmap.enums.AuthResult
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
