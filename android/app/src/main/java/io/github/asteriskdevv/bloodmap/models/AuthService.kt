@@ -1,6 +1,6 @@
 package io.github.asteriskdevv.bloodmap.models
 
-import io.github.asteriskdevv.bloodmap.dtos.Account
+import io.github.asteriskdevv.bloodmap.dtos.AccountResponse
 import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import retrofit2.Call
@@ -16,7 +16,7 @@ interface AuthService {
     @GET("/me")
     fun getMe(
         @Header("Authorization") authorization: String
-    ) : Call<Account>
+    ) : Call<AccountResponse>
 
     @GET("/me/donations")
     fun getMeDonations(

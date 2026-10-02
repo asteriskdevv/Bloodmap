@@ -7,17 +7,17 @@ import io.github.asteriskdevv.bloodmap.models.Admin
 import io.github.asteriskdevv.bloodmap.models.Staff
 import io.github.asteriskdevv.bloodmap.models.User
 
-data class Account(
+data class AccountResponse(
     val id: Long,
     val name: String,
     val role: Role,
     val staffApplication: StaffApplication?,
-    val assignedMarker: Long?
+    val assignedMarkerName: String?
 ) {
     fun toModels() : AccountModels {
         when(role) {
             Role.USER -> return User(id, name, role, staffApplication)
-            Role.STAFF -> return Staff(id, name, role, assignedMarker)
+            Role.STAFF -> return Staff(id, name, role, assignedMarkerName)
             Role.ADMIN -> return Admin(id, name, role)
         }
     }

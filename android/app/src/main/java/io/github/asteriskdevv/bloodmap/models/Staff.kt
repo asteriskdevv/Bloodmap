@@ -6,5 +6,5 @@ data class Staff(
     override val id: Long,
     override val name: String,
     override val role: Role,
-    val assignedMarker: Long?
+    val assignedMarkerName: String?
 ) : AccountModels

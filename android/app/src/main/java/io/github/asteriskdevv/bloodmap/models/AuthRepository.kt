@@ -4,7 +4,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
-import io.github.asteriskdevv.bloodmap.dtos.Account
+import io.github.asteriskdevv.bloodmap.dtos.AccountResponse
 import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
@@ -18,12 +18,12 @@ import javax.inject.Singleton
 @Singleton
 class AuthRepository @Inject constructor() {
     private var auth = Firebase.auth
-    private var account: Account? = null
+    private var accountResponse: AccountResponse? = null
     private var donations: List<Donation>? = null
     private var applications: List<User>? = null
 
     fun clearCache() {
-        account = null
+        accountResponse = null
         donations = null
         applications = null
     }
@@ -121,7 +121,7 @@ class AuthRepository @Inject constructor() {
 
 
     fun getMyAccount(
-        onSuccess: (Account) -> Unit,
+        onSuccess: (AccountResponse) -> Unit,
         onFailure: (String) -> Unit
     ) {
         getToken { result ->
@@ -135,25 +135,25 @@ class AuthRepository @Inject constructor() {
                     return@getToken
                 }
 
-                if(account == null) {
+                if(accountResponse == null) {
                     val call = getApiClient().getMe(idToken)
-                    call.enqueue(object: Callback<Account> {
+                    call.enqueue(object: Callback<AccountResponse> {
                         override fun onFailure(
-                            call: Call<Account>,
+                            call: Call<AccountResponse>,
                             throwable: Throwable
                         ) {
                             onFailure(throwable.message ?: "Failed to connect to the server")
                         }
                         override fun onResponse(
-                            call: Call<Account>,
-                            response: Response<Account>
+                            call: Call<AccountResponse>,
+                            response: Response<AccountResponse>
                         ) {
                             if(response.isSuccessful) {
                                 val body = response.body()
                                 if(body == null) onFailure("An empty response was returned")
                                 else {
-                                    account = body
-                                    onSuccess(requireNotNull(account))
+                                    accountResponse = body
+                                    onSuccess(requireNotNull(accountResponse))
                                 }
                             } else {
                                 val problemDetailResponse = convertToProblemDetailsResponse(response)
@@ -162,7 +162,7 @@ class AuthRepository @Inject constructor() {
                         }
                     })
                 } else {
-                    onSuccess(requireNotNull(account))
+                    onSuccess(requireNotNull(accountResponse))
                 }
             }
         }
@@ -244,7 +244,7 @@ class AuthRepository @Inject constructor() {
                         response: Response<Unit>
                     ) {
                         if(response.isSuccessful) {
-                            account = null
+                            accountResponse = null
                             onSuccess()
                         }
                         else {

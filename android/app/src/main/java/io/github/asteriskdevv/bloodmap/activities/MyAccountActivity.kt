@@ -183,7 +183,7 @@ class MyAccountActivity : AppCompatActivity() {
         val name: String
         val role: Role
         val staffApplication: StaffApplication?
-        val assignedMarker: Long?
+        val assignedMarker: String?
 
         if(account != null) {
             when(account) {
@@ -203,7 +203,7 @@ class MyAccountActivity : AppCompatActivity() {
                 is Staff -> {
                     name = account.name
                     role = account.role
-                    assignedMarker = account.assignedMarker
+                    assignedMarker = account.assignedMarkerName
                     DisplayTextFields(name, role, assignedMarker = assignedMarker, donation = upcomingDonation)
                 }
                 is Admin -> {
@@ -220,7 +220,7 @@ class MyAccountActivity : AppCompatActivity() {
         name: String,
         role: Role,
         staffApplication: StaffApplication? = null,
-        assignedMarker: Long? = null,
+        assignedMarker: String? = null,
         donation: Donation? = null,
         applicationResult: Boolean? = null,
         applicationError: String? = null
@@ -257,7 +257,7 @@ class MyAccountActivity : AppCompatActivity() {
             }
             if(role == Role.STAFF) {
                 HorizontalDivider(modifier = Modifier.padding(5.dp))
-                DisplayRows("Assigned Marker", assignedMarker.toString(), Modifier.padding(vertical = 15.dp))
+                DisplayRows("Assigned Marker", assignedMarker ?: "NOT ASSIGNED", Modifier.padding(vertical = 15.dp))
             }
             if(role != Role.ADMIN) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 15.dp))
