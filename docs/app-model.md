@@ -6,7 +6,6 @@
 | Field | Type | Nullable | Description |
 | --- | --- | --- | --- |
 | id | Long | X | Internal ID to distinguish the user from the database |
-| firebaseUid | String | X | Identifier issued by firebase |
 | name | String | X | full name. |
 | staffApplication | Enum | O | If value exists, status is PENDING, REJECTED or APPROVED. Otherwise, user did not apply to be a staff |
 
@@ -14,15 +13,13 @@
 | Field | Type | Nullable | Description |
 | --- | --- | --- | --- |
 | id | Long | X | Internal ID to distinguish the user from the database |
-| firebaseUid | String | X | Identifier issued by firebase |
 | name | String | X | Full name |
-| assignedMarker | Marker | O | If value exists, staff is assigned to a marker(donation spot). Otherwise unassigned |
+| assignedMarkerName | String | O | If value exists, staff is assigned to a marker(donation spot). Otherwise unassigned |
 
 ### Admin
 | Field | Type | Nullable | Description |
 | --- | --- | --- | --- |
 | id | Long | X | Internal ID to distinguish the user from the database |
-| firebaseUid | String | X | Identifier issued by firebase |
 | name | String | X | Full name |
 
 

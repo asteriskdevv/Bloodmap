@@ -91,3 +91,38 @@ With these parameters, the endpoint queries the database and returns the donatio
 ### Revised design
 - `GET /markers/{id}/donations` now requires parameters date, and zone id.
 - Now returns list of donations that are scheduled during the day.
+
+## Change the property of `UserResposne` Dto - 03 Oct 2026
+Commit #`d7eef66`..`2f9d533`
+
+### Initial design
+- Initial design was to display the markerID on my account section.
+
+### Reasoning
+Initial Idea was to display the marker ID on my account section so that the staffs can identify which marker they are assgiend to.
+
+However, since My Account section does not show the map, the ID itself was indistinguishable from other markers unless the staffs move to map activity and search the marker with the ID. 
+
+This problem was addressed by changing the UserResponse to include marker's name instead of marker's ID, allowing the staffs to identify which marker they are assigned by identifiable names. This approach worked as the marker.name was a UNIQUE Column of the marker entity.
+
+### Revised design
+- `UserResponse` now have Marker's name instead of Marker's ID.
+
+
+## remove FirebaseUid from app-model
+
+### Initial design
+- Initial design was to store the firebaseUid in the client models.
+
+### Reasoning
+Initially, the clinet models were designed to hold firebaseUid so that the app could include it in API requests to identify the user.
+
+However, after adopting Firebase ID Token authentication, the app instead sends the ID Token in the authorization header.
+The server then validates the token and extracts the firebaseUid to identify the user.
+Therefore, the client models no longer need to store firebaseUid for API requests.
+
+This approach also aligns backend authentication with the signed-in user management through the Firebase SDK. as Token renewing and caching is handled through the FirebaseSDK, and thus the application do not have to implement any logic regarding the token management.
+
+### Revised design
+- `firebaseUid` prooperty was never included from the implementation.
+- Retrieve `idToken` from firebase using the Firebase SDK that user is authenticated to.
