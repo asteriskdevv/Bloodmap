@@ -26,12 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Observer
 import androidx.compose.ui.graphics.Color
@@ -52,8 +48,6 @@ import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
-import io.github.asteriskdevv.bloodmap.helpers.isLongerThanMinimumLength
-import io.github.asteriskdevv.bloodmap.helpers.isValidEmailFormat
 import io.github.asteriskdevv.bloodmap.helpers.textFieldEmail
 import io.github.asteriskdevv.bloodmap.helpers.textFieldPassword
 import io.github.asteriskdevv.bloodmap.viewmodels.AuthViewModel

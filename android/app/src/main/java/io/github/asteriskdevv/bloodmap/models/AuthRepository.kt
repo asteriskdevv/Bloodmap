@@ -1,13 +1,10 @@
 package io.github.asteriskdevv.bloodmap.models
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import com.google.firebase.Firebase
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
 import io.github.asteriskdevv.bloodmap.dtos.Account
-import io.github.asteriskdevv.bloodmap.dtos.AuthActivityState
 import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
@@ -24,11 +21,6 @@ class AuthRepository @Inject constructor() {
     private var account: Account? = null
     private var donations: List<Donation>? = null
     private var applications: List<User>? = null
-//    private val authActivityState = MutableLiveData<AuthActivityState>()
-
-//    fun getAuthState() : LiveData<AuthActivityState?> {
-//        return authActivityState
-//    }
 
     fun clearCache() {
         account = null
@@ -44,10 +36,8 @@ class AuthRepository @Inject constructor() {
         auth.signInWithEmailAndPassword(email, password).addOnCompleteListener { task ->
             if(task.isSuccessful) {
                 onSuccess()
-//                authActivityState.value = AuthActivityState(AuthResult.AUTHORIZED, null)
             } else {
                 onFailure(task.exception!!.message)
-//                authActivityState.value = AuthActivityState(AuthResult.LOGIN_FAILED, task.exception!!.message)
             }
         }
     }
@@ -66,8 +56,6 @@ class AuthRepository @Inject constructor() {
                 updateNameFirebase(name, onUpdateFailure, onForceRefreshFailure, onSuccess)
             } else {
                 onRegistrationFailure(task.exception!!.message)
-//                authActivityState.value =
-//                    AuthActivityState(AuthResult.REGISTRATION_FAILED, task.exception!!.message)
             }
         }
     }
@@ -88,11 +76,8 @@ class AuthRepository @Inject constructor() {
                         if(result.isSuccess) onSuccess()
                         else onForceRefreshFailure("An error occurred during force-refreshing the idToken")
                     })
-//                onSuccess()
-//                authActivityState.value = AuthActivityState(AuthResult.AUTHORIZED, null)
             } else {
                 onFailure(task.exception!!.message)
-//                authActivityState.value = AuthActivityState(AuthResult.UPDATE_FAILED, task.exception!!.message)
             }
         }
     }
@@ -107,10 +92,8 @@ class AuthRepository @Inject constructor() {
             .addOnCompleteListener { task ->
                 if(task.isSuccessful) {
                     onSuccess()
-//                    authActivityState.value = AuthActivityState(AuthResult.AUTHORIZED, null)
                 } else {
                     onFailure(task.exception!!.message)
-//                    authActivityState.value = AuthActivityState(AuthResult.LOGIN_FAILED, task.exception!!.message)
                 }
             }
     }

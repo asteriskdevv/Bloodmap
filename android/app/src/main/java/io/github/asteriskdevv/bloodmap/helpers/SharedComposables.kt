@@ -1,9 +1,7 @@
 package io.github.asteriskdevv.bloodmap.helpers
 
-import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +13,6 @@ import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.DismissibleDrawerSheet
 import androidx.compose.material3.DismissibleNavigationDrawer
 import androidx.compose.material3.DrawerState
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationDrawerItem
@@ -36,11 +33,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
 import io.github.asteriskdevv.bloodmap.R
-import io.github.asteriskdevv.bloodmap.activities.LoginActivity
-import io.github.asteriskdevv.bloodmap.activities.MyAccountActivity
 import io.github.asteriskdevv.bloodmap.enums.Role
 
 @Composable

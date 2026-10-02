@@ -1,6 +1,5 @@
 package io.github.asteriskdevv.bloodmap.models
 
-import com.google.firebase.auth.FirebaseUser
 import io.github.asteriskdevv.bloodmap.dtos.Account
 import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
