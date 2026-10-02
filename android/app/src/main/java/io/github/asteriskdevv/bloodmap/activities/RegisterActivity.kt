@@ -51,7 +51,6 @@ import io.github.asteriskdevv.bloodmap.viewmodels.AuthViewModel
 
 @AndroidEntryPoint
 class RegisterActivity : AppCompatActivity() {
-//    private val registerViewModel: RegisterViewModel by viewModels()
     private val authViewModel: AuthViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,41 +101,7 @@ class RegisterActivity : AppCompatActivity() {
                 }
                 null -> {}
             }
-//            if(registerResult == true) {
-//                val intent = Intent(this@RegisterActivity, MainActivity::class.java)
-//                startActivity(intent)
-//                finish()
-//            } else {
-//                if(registerError != null) {
-//                    Toast.makeText(this@RegisterActivity, registerError, Toast.LENGTH_LONG).show()
-//                    authViewModel.resetAuthResults()
-//                }
-//            }
         })
-
-//        registerViewModel.authActivityState.observe(this, Observer { authState ->
-//            val result = authState!!.authResult
-//            val message = authState.message
-//            when(result) {
-//                AuthResult.AUTHORIZED -> {
-//                    val intent = Intent(this@RegisterActivity, MainActivity::class.java)
-//                    intent.flags = FLAG_ACTIVITY_CLEAR_TASK or FLAG_ACTIVITY_NEW_TASK
-//                    startActivity(intent)
-//                    finish()
-//                }
-//                AuthResult.UPDATE_FAILED -> {
-//                    Toast.makeText(this@RegisterActivity, message, Toast.LENGTH_LONG).show()
-//                    val intent = Intent(this@RegisterActivity, UpdateNameActivity::class.java)
-//                    intent.flags = FLAG_ACTIVITY_CLEAR_TASK or FLAG_ACTIVITY_NEW_TASK
-//                    startActivity(intent)
-//                    finish()
-//                }
-//                AuthResult.REGISTRATION_FAILED -> {
-//                    Toast.makeText(this@RegisterActivity, message, Toast.LENGTH_LONG).show()
-//                }
-//                else -> {  } // When AuthResult is LOGIN_FAILED. However, it's irrelevant with RegisterActivity, and therefore no action will be taken.
-//            }
-//        })
     }
 
 
@@ -187,14 +152,6 @@ class RegisterActivity : AppCompatActivity() {
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center
         ) {
-//            var emailErrorMessage by remember { mutableStateOf("") }
-//            var passwordErrorMessage by remember { mutableStateOf("") }
-//            var confirmPasswordErrorMessage by remember { mutableStateOf("") }
-//            var nameErrorMessage by remember { mutableStateOf("") }
-//            var emailError by remember { mutableStateOf(false) }
-//            var passwordError by remember { mutableStateOf(false) }
-//            var confirmPasswordError by remember { mutableStateOf(false) }
-//            var nameError by remember { mutableStateOf(false) }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -222,37 +179,6 @@ class RegisterActivity : AppCompatActivity() {
                     )) {
                         authViewModel.registerFirebase(email, password, name)
                     }
-//                    emailErrorMessage = ""; passwordErrorMessage = ""; nameErrorMessage = ""; confirmPasswordErrorMessage = ""
-//                    emailError = false; passwordError = false; nameError = false; confirmPasswordError = false
-//                    if(!email.isValidEmailFormat()) {
-//                        emailErrorMessage = "Email is not valid"
-//                        emailError = true
-//                    }
-//                    if(email.isEmpty()) {
-//                        emailErrorMessage = "Email is empty"
-//                        emailError = true
-//                    }
-//                    if(!password.isLongerThanMinimumLength()) {
-//                        passwordErrorMessage = "Password should be at least 6 characters long"
-//                        passwordError = true
-//                    }
-//                    if(password.isEmpty()) {
-//                        passwordErrorMessage = "Password is empty"
-//                        passwordError = true
-//                    }
-//                    if(password != confirmPassword) {
-//                        confirmPasswordErrorMessage = "Password does not match"
-//                        confirmPasswordError = true
-//                    }
-//                    if(name.isEmpty()) {
-//                        nameErrorMessage = "Name is empty"
-//                        nameError = true
-//                    }
-//
-//                    if(emailError || passwordError || confirmPasswordError || nameError) return@SubmitBtn
-//                    else {
-//                        registerViewModel.register(email, password, name)
-//                    }
                 }
             }
         }

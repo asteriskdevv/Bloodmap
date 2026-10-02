@@ -63,7 +63,6 @@ import java.security.SecureRandom
 @AndroidEntryPoint
 class LoginActivity : AppCompatActivity() {
     private val authViewModel: AuthViewModel by viewModels()
-//    private val loginViewModel: LoginViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,33 +89,13 @@ class LoginActivity : AppCompatActivity() {
                 }
             }
         })
-//        loginViewModel.authActivityState.observe(this@LoginActivity, Observer { authState ->
-//            val result = authState!!.authResult
-//            val message = authState.message
-//            when(result) {
-//                AuthResult.AUTHORIZED -> {
-//                    val intent = Intent(this@LoginActivity, MainActivity::class.java)
-//                    startActivity(intent)
-//                    finish()
-//                }
-//                AuthResult.LOGIN_FAILED -> {
-//                    Toast.makeText(this@LoginActivity, message, Toast.LENGTH_LONG).show()
-//                }
-//                else -> { } // When AuthResult is UPDATE_FAILED, or REGISTRATION FAILED. Since these are irrelevant with LoginActivity,
-//                // no action will be taken.
-//            }
-//        })
     }
 
     @Composable
     private fun LoginView() {
         val authActivityState: AuthActivityState? by authViewModel.uiState.observeAsState()
         val state = authActivityState?.state
-//        val authResult = authActivityState?.authResult
-//        val authError = authActivityState?.authError
-//        val emailValidationResult = authActivityState?.emailValidationResult
         val emailError = authActivityState?.emailError
-//        val passwordValidationResult = authActivityState?.passwordValidationResult
         val passwordError = authActivityState?.passwordError
 
         val emailField = rememberTextFieldState("")
@@ -131,31 +110,6 @@ class LoginActivity : AppCompatActivity() {
                     emailError = emailError,
                     passwordError = passwordError
                 )
-//                when(authResult) {
-//                    AuthResult.AUTHORIZED -> {
-//                        val intent = Intent(this@LoginActivity, MainActivity::class.java)
-//                        startActivity(intent)
-//                        finish()
-//                    }
-//                    AuthResult.LOGIN_FAILED -> Toast.makeText(this@LoginActivity, authError, Toast.LENGTH_LONG).show()
-//                    else -> {}
-//                }
-//                if(loginResult == true) {
-//                    val intent = Intent(this@LoginActivity, MainActivity::class.java)
-//                    startActivity(intent)
-//                    finish()
-//                } else {
-//                    if(loginError == null) {
-//                        DisplayFields(
-//                            emailField = emailField,
-//                            passwordField = passwordField,
-//                            emailError = emailError,
-//                            passwordError = passwordError
-//                        )
-//                    } else {
-//                        Toast.makeText(this@LoginActivity, loginError, Toast.LENGTH_LONG).show()
-//                    }
-//                }
             }
             null -> {}
         }
@@ -192,11 +146,6 @@ class LoginActivity : AppCompatActivity() {
                     if(authViewModel.validateFields(email, password)) {
                         authViewModel.loginFirebase(email, password)
                     }
-//                    if(emailValidationResult != null && passwordValidationResult != null) {
-//                        if(emailValidationResult && passwordValidationResult) {
-//                            authViewModel.loginFirebase(email, password)
-//                        }
-//                    }
                 }
                 RegisterBtn(Modifier.weight(1f)) {
                     val intent = Intent(this@LoginActivity, RegisterActivity::class.java)

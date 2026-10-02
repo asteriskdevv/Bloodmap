@@ -3,8 +3,8 @@ package io.github.asteriskdevv.bloodmap.models
 import io.github.asteriskdevv.bloodmap.enums.Role
 
 data class Staff(
-    val id: Long,
-    val name: String,
-    val role: Role,
+    override val id: Long,
+    override val name: String,
+    override val role: Role,
     val assignedMarker: Long?
 ) : AccountModels

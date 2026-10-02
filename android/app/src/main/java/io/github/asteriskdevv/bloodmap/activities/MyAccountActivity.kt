@@ -108,7 +108,7 @@ class MyAccountActivity : AppCompatActivity() {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            DisplayMenu {
+            DisplayMenu(account = account) {
                 when(state) {
                     ViewState.IDLE -> {
                         if(accountResult == false) {
@@ -136,10 +136,12 @@ class MyAccountActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun DisplayMenu(content: @Composable () -> Unit) {
+    fun DisplayMenu(account: AccountModels?, content: @Composable () -> Unit) {
         val drawerState = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
-        MenuDrawer(drawerState = drawerState,
+        MenuDrawer(
+            drawerState = drawerState,
+            role = account?.role ?: Role.USER,
             onMyAccountClick = {
                 scope.launch { drawerState.close() }
             },
@@ -147,6 +149,10 @@ class MyAccountActivity : AppCompatActivity() {
                 val intent = Intent(this@MyAccountActivity, MainActivity::class.java)
                 startActivity(intent)
                 finish()
+            },
+            onApplicationsClick = {
+                val intent = Intent(this@MyAccountActivity, PendingApplicationsActivity::class.java)
+                startActivity(intent)
             },
             onMapClick = {
 
@@ -234,7 +240,7 @@ class MyAccountActivity : AppCompatActivity() {
             if(role == Role.USER) {
                 DisplayRows("Staff Application", staffApplication?.toString() ?: "NOT APPLIED",
                     Modifier.padding(vertical = 15.dp))
-                if(staffApplication == null) {
+                if(staffApplication == null || staffApplication == StaffApplication.REJECTED) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.End
@@ -276,45 +282,7 @@ class MyAccountActivity : AppCompatActivity() {
                         startActivity(intent)
                     }
                 }
-            } else {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 15.dp))
-                Text(
-                    text = "Pending applications",
-                    modifier = Modifier.padding(top = 10.dp, start = 15.dp, bottom = 10.dp),
-                    fontSize = 20.sp
-                )
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.End
-                ) {
-                    ApplicationProcessBtn {
-                        val intent = Intent(this@MyAccountActivity, PendingApplicationsActivity::class.java)
-                        startActivity(intent)
-                    }
-                }
             }
-        }
-    }
-
-    @Composable
-    fun ApplicationProcessBtn(onClick: () -> Unit) {
-        Button(
-            colors = ButtonColors(
-                containerColor = Color(0xFF3F51B5),
-                contentColor = Color.White,
-                disabledContainerColor = Color.Gray,
-                disabledContentColor = Color.White
-            ),
-            shape = RoundedCornerShape(5.dp),
-            modifier = Modifier
-                .requiredHeight(35.dp)
-                .padding(end = 15.dp),
-            onClick = { onClick() }
-        ) {
-            Text(
-                text = "Applications",
-                fontSize = 15.sp
-            )
         }
     }
 

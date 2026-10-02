@@ -1,6 +1,7 @@
 package io.github.asteriskdevv.bloodmap.activities
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Observer
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.dtos.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
@@ -59,6 +61,18 @@ class PendingApplicationsActivity : AppCompatActivity() {
         setContent {
             PendingApplicationView()
         }
+
+        mainViewModel.uiState.observe(this@PendingApplicationsActivity, Observer { mainActivityState ->
+            val patchApplicationResult = mainActivityState?.patchApplicationResult
+            val patchApplicationError = mainActivityState?.patchApplicationError
+
+            if(patchApplicationResult == false) {
+                if(patchApplicationError != null) {
+                    Toast.makeText(this@PendingApplicationsActivity, patchApplicationError, Toast.LENGTH_LONG).show()
+                    mainViewModel.resetResults()
+                }
+            }
+        })
     }
 
     @Composable
@@ -67,14 +81,12 @@ class PendingApplicationsActivity : AppCompatActivity() {
         val state = mainActivityState?.state
         val getApplicationResult = mainActivityState?.getApplicationsResult
         val getApplicationError = mainActivityState?.getApplicationsError ?: "An error occurred during fetching the application list"
-        val patchApplicationResult = mainActivityState?.patchApplicationResult
-        val patchApplicationError = mainActivityState?.patchApplicationError
         val applications = mainActivityState?.applications
 
         when(state) {
             ViewState.LOADING -> DisplayLoading()
             ViewState.IDLE -> {
-                if(getApplicationResult == true) DisplayApplicationList(applications, patchApplicationResult, patchApplicationError)
+                if(getApplicationResult == true) DisplayApplicationList(applications)
                 else {
                     Text(
                         text = getApplicationError,
@@ -91,8 +103,7 @@ class PendingApplicationsActivity : AppCompatActivity() {
     @Composable
     fun DisplayApplicationList(
         applications: List<User>?,
-        patchApplicationResult: Boolean?,
-        patchApplicationError: String?) {
+        ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()

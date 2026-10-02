@@ -96,7 +96,7 @@ class DonationHistoryActivity : AppCompatActivity() {
                         DisplayRows("Donor name", donation.donorName)
                         DisplayRows("Donation status", donation.donationStatus.toString())
                         if(donation.donatedAt != null && donation.donationStatus == DonationStatus.DONE) {
-                            val formattedDonatedAt = formatter.format(donation.scheduledAt)
+                            val formattedDonatedAt = formatter.format(donation.donatedAt)
                             DisplayRows("Donated at", formattedDonatedAt)
                         } else {
                             val formattedSchedule = formatter.format(donation.scheduledAt)

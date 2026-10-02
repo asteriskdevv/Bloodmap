@@ -26,6 +26,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,8 +43,11 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.R
+import io.github.asteriskdevv.bloodmap.dtos.MainActivityState
+import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.helpers.MenuButton
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
+import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
 import kotlinx.coroutines.launch
 
@@ -81,20 +85,25 @@ class MainActivity : AppCompatActivity() {
     @Preview
     @Composable
     fun MainView() {
+        val mainActivityState: MainActivityState? by mainViewModel.uiState.observeAsState()
+        val account = mainActivityState?.signedAccount
+
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            DisplayMenu {
+            DisplayMenu(account) {
 
             }
         }
     }
 
     @Composable
-    fun DisplayMenu(content: @Composable () -> Unit) {
+    fun DisplayMenu(account: AccountModels?, content: @Composable () -> Unit) {
         val drawerState = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
-        MenuDrawer(drawerState = drawerState,
+        MenuDrawer(
+            drawerState = drawerState,
+            role = account?.role ?: Role.USER,
             onMyAccountClick = {
                 val intent = Intent(this@MainActivity, MyAccountActivity::class.java)
                 startActivity(intent)
@@ -103,11 +112,16 @@ class MainActivity : AppCompatActivity() {
             onHomeClick = {
                 scope.launch { drawerState.close() }
             },
+            onApplicationsClick = {
+                val intent = Intent(this@MainActivity, PendingApplicationsActivity::class.java)
+                startActivity(intent)
+            },
             onMapClick = {
 
             },
             onSignOutClick = {
                 Firebase.auth.signOut()
+                mainViewModel.clearCache()
                 val intent = Intent(this@MainActivity, LoginActivity::class.java)
                 startActivity(intent)
                 finish()

@@ -52,13 +52,13 @@ class AuthViewModel @Inject constructor(
     ) : Boolean {
         val emailError =
             if(email == null) null
-            else if(!email.isValidEmailFormat()) "Email is invalid"
             else if(email.isEmpty()) "Email is empty"
+            else if(!email.isValidEmailFormat()) "Email is invalid"
             else null
         val passwordError =
             if(password == null) null
-            else if(!password.isLongerThanMinimumLength()) "Password should be at least 6 characters long"
             else if(password.isEmpty()) "Password is empty"
+            else if(!password.isLongerThanMinimumLength()) "Password should be at least 6 characters long"
             else null
         val confirmPasswordError =
             if(confirmPassword == null) null
@@ -70,16 +70,6 @@ class AuthViewModel @Inject constructor(
             else if(name.isBlank()) "Name is empty"
             else null
 
-
-//        val isEmailValid = email?.isValidEmailFormat()
-//        val isEmailEmpty = email?.isEmpty()
-//        val isPasswordValid = password?.isLongerThanMinimumLength()
-//        val isPasswordEmpty = password?.isEmpty()
-//        val doesConfirmPasswordMatch: Boolean? =
-//            if(confirmPassword == null) null
-//            else password == confirmPassword
-//        val isNameBlank: Boolean? = name?.isBlank()
-//
         authActivityState = authActivityState.copy(
             emailError = emailError,
             passwordError = passwordError,
@@ -87,24 +77,7 @@ class AuthViewModel @Inject constructor(
             nameError = nameError
         )
         uiState.value = authActivityState
-//
-//        return isEmailValid == null && isEmailEmpty == null && isPasswordValid == null && isPasswordEmpty == null
-//                && doesConfirmPasswordMatch == null && isNameBlank == null
         return emailError == null && passwordError == null && confirmPasswordError == null && nameError == null
-
-//        authActivityState = authActivityState.copy(
-//            state = ViewState.IDLE,
-//            emailValidationResult = isEmailValid && !isEmailEmpty,
-//            emailError =
-//                if(!isEmailValid) "Email is invalid"
-//                else if(isEmailEmpty) "Email is empty"
-//                else null,
-//            passwordValidationResult = isPasswordValid && !isPasswordEmpty,
-//            passwordError =
-//                if(!isPasswordValid) "Password should be at least 6 characters long"
-//                else if(isPasswordEmpty) "Password is empty"
-//                else null
-//        )
     }
 
     fun loginFirebase(email: String, password: String) {

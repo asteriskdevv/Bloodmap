@@ -41,6 +41,7 @@ import com.google.firebase.auth.auth
 import io.github.asteriskdevv.bloodmap.R
 import io.github.asteriskdevv.bloodmap.activities.LoginActivity
 import io.github.asteriskdevv.bloodmap.activities.MyAccountActivity
+import io.github.asteriskdevv.bloodmap.enums.Role
 
 @Composable
 fun DisplayLogo() {
@@ -154,8 +155,10 @@ fun MenuButton(onClick: () -> Unit) {
 @Composable
 fun MenuDrawer(
     drawerState: DrawerState,
+    role: Role,
     onMyAccountClick: () -> Unit,
     onHomeClick: () -> Unit,
+    onApplicationsClick: () -> Unit,
     onMapClick: () -> Unit,
     onSignOutClick: () -> Unit,
     content: @Composable () -> Unit
@@ -175,6 +178,14 @@ fun MenuDrawer(
                     selected = false,
                     onClick = { onHomeClick() }
                 )
+                if(role == Role.ADMIN) {
+                    NavigationDrawerItem(
+                        label = { Text("Pending applications") },
+                        modifier = Modifier.padding(vertical = 5.dp),
+                        selected = false,
+                        onClick = { onApplicationsClick() }
+                    )
+                }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
                 NavigationDrawerItem(
                     label = { Text("Map") },
