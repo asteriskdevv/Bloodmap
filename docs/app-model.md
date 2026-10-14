@@ -33,7 +33,7 @@
 | latLng | LatLng | X | Longitude and latitude for maps |
 | staffs | List<Staff> | O | If value exists, list of staffs assigned to a marker. Otherwise, no staffs assigned |
 | donations | List<Donation> | O | If value exists, list of blood donations registered at a marker. Otherwise, no records |
-| shortages | List<BloodType> | O | If value exists, a shortage tag is assigned to a marker. Otherwise, no shortage tags |  
+| shortages | Set<BloodType> | O | If value exists, a shortage tag is assigned to a marker. Otherwise, no shortage tags |  
 
 
 ## Donations
