@@ -9,6 +9,7 @@ import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getApiClient
+import io.github.asteriskdevv.bloodmap.helpers.TokenProvider
 import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Call
@@ -16,7 +17,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AuthRepository @Inject constructor() {
+class AuthRepository @Inject constructor(
+    private val tokenProvider: TokenProvider
+) {
     private var auth = Firebase.auth
     private var accountResponse: AccountResponse? = null
     private var donations: List<Donation>? = null
@@ -71,7 +74,7 @@ class AuthRepository @Inject constructor() {
             UserProfileChangeRequest.Builder()
             .setDisplayName(name).build()).addOnCompleteListener { task ->
             if(task.isSuccessful) {
-                getToken(
+                tokenProvider.getToken(
                     forceRefresh = true,
                     onResult = { result ->
                         if(result.isSuccess) onSuccess()
@@ -99,33 +102,33 @@ class AuthRepository @Inject constructor() {
             }
     }
 
-    fun getToken(forceRefresh: Boolean = false, onResult: (Result<String>) -> Unit) {
-        val user = auth.currentUser
-        if(user == null) {
-            onResult(Result.failure(IllegalStateException("User not authenticated")))
-            return
-        }
-
-        user.getIdToken(forceRefresh)
-            .addOnCompleteListener { task ->
-                if(task.isSuccessful) {
-                    if(task.result.token == null) onResult(Result.failure(IllegalStateException("An empty idToken was returned")))
-                    else {
-                        val idToken = task.result.token
-                        onResult(Result.success("Bearer $idToken"))
-                    }
-                } else {
-                    onResult(Result.failure(task.exception ?: IllegalStateException("Failed to retrieve an ID token")))
-                }
-            }
-    }
+//    fun getToken(forceRefresh: Boolean = false, onResult: (Result<String>) -> Unit) {
+//        val user = auth.currentUser
+//        if(user == null) {
+//            onResult(Result.failure(IllegalStateException("User not authenticated")))
+//            return
+//        }
+//
+//        user.getIdToken(forceRefresh)
+//            .addOnCompleteListener { task ->
+//                if(task.isSuccessful) {
+//                    if(task.result.token == null) onResult(Result.failure(IllegalStateException("An empty idToken was returned")))
+//                    else {
+//                        val idToken = task.result.token
+//                        onResult(Result.success("Bearer $idToken"))
+//                    }
+//                } else {
+//                    onResult(Result.failure(task.exception ?: IllegalStateException("Failed to retrieve an ID token")))
+//                }
+//            }
+//    }
 
 
     fun getMyAccount(
         onSuccess: (AccountResponse) -> Unit,
         onFailure: (String) -> Unit
     ) {
-        getToken { result ->
+        tokenProvider.getToken { result ->
             if(result.isFailure) {
                 val exception = result.exceptionOrNull()
                 onFailure(exception?.message ?: "Failed to retrieve an ID Token")
@@ -173,7 +176,7 @@ class AuthRepository @Inject constructor() {
         onSuccess: (List<Donation>) -> Unit,
         onFailure: (String) -> Unit
     ) {
-        getToken { result ->
+        tokenProvider.getToken { result ->
             if(result.isFailure) {
                 val exception = result.exceptionOrNull()
                 onFailure(exception?.message ?: "Failed to retrieve an ID Token")
@@ -221,7 +224,7 @@ class AuthRepository @Inject constructor() {
         onSuccess: () -> Unit,
         onFailure: (String) -> Unit
     ) {
-        getToken { result ->
+        tokenProvider.getToken { result ->
             if(result.isFailure) {
                 val exception = result.exceptionOrNull()
                 onFailure(exception?.message ?: "Failed to retrieve an ID Token")
@@ -262,7 +265,7 @@ class AuthRepository @Inject constructor() {
         onSuccess: (List<User>) -> Unit,
         onFailure: (String) -> Unit
     ) {
-        getToken { result ->
+        tokenProvider.getToken { result ->
             if(result.isFailure) {
                 val exception = result.exceptionOrNull()
                 onFailure(exception?.message ?: "Failed to retrieve an ID Token")
@@ -312,7 +315,7 @@ class AuthRepository @Inject constructor() {
         user: User,
         applicationDecision: StaffApplication
     ) {
-        getToken { result ->
+        tokenProvider.getToken { result ->
             if(result.isFailure) {
                 val exception = result.exceptionOrNull()
                 onFailure(exception?.message ?: "Failed to retrieve an ID Token")
