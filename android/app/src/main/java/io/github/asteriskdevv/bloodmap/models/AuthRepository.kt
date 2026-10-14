@@ -27,6 +27,7 @@ class AuthRepository @Inject constructor() {
         donations = null
         applications = null
     }
+
     fun loginFirebase(
         email: String,
         password: String,
