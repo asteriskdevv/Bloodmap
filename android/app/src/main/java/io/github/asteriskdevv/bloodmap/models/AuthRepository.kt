@@ -8,7 +8,7 @@ import io.github.asteriskdevv.bloodmap.dtos.AccountResponse
 import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
-import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getApiClient
+import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getAuthClient
 import io.github.asteriskdevv.bloodmap.helpers.TokenProvider
 import retrofit2.Callback
 import retrofit2.Response
@@ -102,28 +102,6 @@ class AuthRepository @Inject constructor(
             }
     }
 
-//    fun getToken(forceRefresh: Boolean = false, onResult: (Result<String>) -> Unit) {
-//        val user = auth.currentUser
-//        if(user == null) {
-//            onResult(Result.failure(IllegalStateException("User not authenticated")))
-//            return
-//        }
-//
-//        user.getIdToken(forceRefresh)
-//            .addOnCompleteListener { task ->
-//                if(task.isSuccessful) {
-//                    if(task.result.token == null) onResult(Result.failure(IllegalStateException("An empty idToken was returned")))
-//                    else {
-//                        val idToken = task.result.token
-//                        onResult(Result.success("Bearer $idToken"))
-//                    }
-//                } else {
-//                    onResult(Result.failure(task.exception ?: IllegalStateException("Failed to retrieve an ID token")))
-//                }
-//            }
-//    }
-
-
     fun getMyAccount(
         onSuccess: (AccountResponse) -> Unit,
         onFailure: (String) -> Unit
@@ -140,7 +118,7 @@ class AuthRepository @Inject constructor(
                 }
 
                 if(accountResponse == null) {
-                    val call = getApiClient().getMe(idToken)
+                    val call = getAuthClient().getMe(idToken)
                     call.enqueue(object: Callback<AccountResponse> {
                         override fun onFailure(
                             call: Call<AccountResponse>,
@@ -188,7 +166,7 @@ class AuthRepository @Inject constructor(
                 }
 
                 if(donations == null) {
-                    val call = getApiClient().getMeDonations(idToken)
+                    val call = getAuthClient().getMeDonations(idToken)
                     call.enqueue(object: Callback<List<Donation>> {
                         override fun onFailure(
                             call: Call<List<Donation>>,
@@ -235,7 +213,7 @@ class AuthRepository @Inject constructor(
                     return@getToken
                 }
 
-                val call = getApiClient().postMeStaffApplication(idToken)
+                val call = getAuthClient().postMeStaffApplication(idToken)
                 call.enqueue(object: Callback<Unit> {
                     override fun onFailure(
                         call: Call<Unit>,
@@ -277,7 +255,7 @@ class AuthRepository @Inject constructor(
                 }
 
                 if(applications == null) {
-                    val call = getApiClient().getStaffApplications(idToken, StaffApplication.PENDING)
+                    val call = getAuthClient().getStaffApplications(idToken, StaffApplication.PENDING)
                     call.enqueue(object: Callback<List<User>> {
                         override fun onFailure(
                             call: Call<List<User>>,
@@ -326,7 +304,7 @@ class AuthRepository @Inject constructor(
                     return@getToken
                 }
 
-                val call = getApiClient().patchStaffApplication(idToken, user.id, UserUpdateRequest(applicationDecision))
+                val call = getAuthClient().patchStaffApplication(idToken, user.id, UserUpdateRequest(applicationDecision))
                 call.enqueue(object: Callback<Unit> {
                     override fun onFailure(
                         call: Call<Unit>,

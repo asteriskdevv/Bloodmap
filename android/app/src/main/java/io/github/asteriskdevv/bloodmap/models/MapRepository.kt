@@ -2,15 +2,59 @@ package io.github.asteriskdevv.bloodmap.models
 
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
+import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getMapClient
+import io.github.asteriskdevv.bloodmap.helpers.TokenProvider
+import retrofit2.Call
 import javax.inject.Inject
+import retrofit2.Callback
+import retrofit2.Response
 
-class MapRepository @Inject constructor() {
+class MapRepository @Inject constructor(
+    private val tokenProvider: TokenProvider
+) {
     private var auth = Firebase.auth
 
     fun getAllMarkers(
         onFailure: (String) -> Unit,
         onSuccess: (List<Marker>) -> Unit
     ) {
+        tokenProvider.getToken { result ->
+            if(result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+            } else {
+                val idToken = result.getOrNull()
+                if(idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
+                }
 
+                val call = getMapClient().getAllMarkers(idToken)
+                call.enqueue(object: Callback<List<Marker>> {
+                    override fun onFailure(
+                        call: Call<List<Marker>>,
+                        throwable: Throwable
+                    ) {
+                        onFailure(throwable.message ?: "Failed to connect to the server")
+                    }
+                    override fun onResponse(
+                        call: Call<List<Marker>>,
+                        response: Response<List<Marker>>
+                    ) {
+                        if(response.isSuccessful) {
+                            val body = response.body()
+                            if(body == null) onFailure("An empty response was returned")
+                            else {
+                                onSuccess(body)
+                            }
+                        } else {
+                            val problemDetailResponse = convertToProblemDetailsResponse(response)
+                            onFailure(problemDetailResponse!!.detail)
+                        }
+                    }
+                })
+            }
+        }
     }
 }

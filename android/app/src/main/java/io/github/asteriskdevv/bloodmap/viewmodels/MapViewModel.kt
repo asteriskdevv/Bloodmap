@@ -22,6 +22,13 @@ class MapViewModel @Inject constructor(
         uiState.value = mapActivityState
     }
     fun getAllMarkers() {
-        mapRepository
+        mapRepository.getAllMarkers(
+            onFailure = {
+
+            },
+            onSuccess = {
+
+            }
+        )
     }
 }

@@ -1,8 +1,10 @@
-package io.github.asteriskdevv.bloodmap.models
+package io.github.asteriskdevv.bloodmap.services
 
 import io.github.asteriskdevv.bloodmap.dtos.AccountResponse
 import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
+import io.github.asteriskdevv.bloodmap.models.Donation
+import io.github.asteriskdevv.bloodmap.models.User
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.GET
