@@ -53,7 +53,7 @@ class MainViewModel @Inject constructor(
                     state = ViewState.IDLE,
                     getMyAccountResult = true,
                     getMyAccountError = null,
-                    signedAccount = account.toModels(),
+                    signedAccount = account.toModels()
                 )
                 uiState.value = mainActivityState
             }

@@ -93,7 +93,7 @@ class MyAccountActivity : AppCompatActivity() {
         val accountResult = mainActivityState?.getMyAccountResult
         val donationResult = mainActivityState?.getMyDonationResult
         val applicationResult = mainActivityState?.postApplicationResult
-        val accountError = mainActivityState?.getMyAccountError ?: "An error occurred during fetching account information"
+        val accountError = mainActivityState?.getMyAccountError ?: "An error occurred fetching account information"
         val donationError = mainActivityState?.getMyDonationError ?: "An error occurred during fetching donation information"
         val applicationError = mainActivityState?.postApplicationError ?: "An error occurred during applying for staff"
         val account = mainActivityState?.signedAccount
