@@ -87,5 +87,6 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.activity:activity-compose")
     implementation("androidx.compose.runtime:runtime-livedata")
+    implementation("com.google.maps.android:maps-compose:4.4.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
