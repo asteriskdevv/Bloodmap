@@ -1,5 +1,8 @@
 package io.github.asteriskdevv.bloodmap.viewmodels
 
+import androidx.compose.material3.DatePickerState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TimePickerState
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -7,6 +10,9 @@ import io.github.asteriskdevv.bloodmap.dtos.MapActivityState
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AuthRepository
 import io.github.asteriskdevv.bloodmap.models.MapRepository
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 import javax.inject.Inject
 
 @HiltViewModel
@@ -24,7 +30,13 @@ class MapViewModel @Inject constructor(
     fun resetResults() {
         mapActivityState = mapActivityState.copy(
             getMyAccountResult = null,
-            getAllMarkersResult = null
+            getMyAccountError = null,
+            getAllMarkersResult = null,
+            getAllMarkersError = null,
+            postDonationResult = null,
+            postDonationError = null,
+            scheduleVerificationResult = null,
+            scheduledVerificationError = null
         )
         uiState.value = mapActivityState
     }
@@ -34,6 +46,30 @@ class MapViewModel @Inject constructor(
             state = ViewState.LOADING
         )
         uiState.value = mapActivityState
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    fun verifySchedule(date: DatePickerState, time: TimePickerState) : Instant? {
+        val dateMillis = date.selectedDateMillis
+        if(dateMillis == null) {
+            mapActivityState = mapActivityState.copy(
+                scheduleVerificationResult = false,
+                scheduledVerificationError = "Date is not provided."
+            )
+            uiState.value = mapActivityState
+            return null
+        } else {
+            val instantDate = Instant.ofEpochMilli(dateMillis)
+            val localDate = instantDate.atZone(ZoneOffset.UTC).toLocalDate()
+            val scheduledAt = localDate.atTime(time.hour, time.minute).atZone(ZoneId.systemDefault()).toInstant()
+
+            mapActivityState = mapActivityState.copy(
+                scheduleVerificationResult = true,
+                scheduledVerificationError = null
+            )
+            uiState.value = mapActivityState
+            return scheduledAt
+        }
     }
 
     fun getMyAccount() {
@@ -78,6 +114,31 @@ class MapViewModel @Inject constructor(
                     getAllMarkersResult = true,
                     getAllMarkersError = null,
                     markers = markers
+                )
+                uiState.value = mapActivityState
+            }
+        )
+    }
+
+    fun applyDonation(id: Long, scheduledAt: Instant) {
+        transitionToLoading()
+
+        mapRepository.applyDonation(
+            id = id,
+            scheduledAt = scheduledAt,
+            onFailure = { error ->
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    postDonationResult = false,
+                    postDonationError = error
+                )
+                uiState.value = mapActivityState
+            },
+            onSuccess = {
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    postDonationResult = true,
+                    postDonationError = null
                 )
                 uiState.value = mapActivityState
             }

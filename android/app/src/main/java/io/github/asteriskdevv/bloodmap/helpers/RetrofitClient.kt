@@ -1,5 +1,6 @@
 package io.github.asteriskdevv.bloodmap.helpers
 
+import com.google.gson.GsonBuilder
 import io.github.asteriskdevv.bloodmap.BuildConfig
 import io.github.asteriskdevv.bloodmap.dtos.ProblemDetailResponse
 import io.github.asteriskdevv.bloodmap.services.AuthService
@@ -7,6 +8,7 @@ import io.github.asteriskdevv.bloodmap.services.MapService
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.time.Instant
 
 object RetrofitClient {
     var retrofit: Retrofit? = null
@@ -15,9 +17,13 @@ object RetrofitClient {
 
     fun getClient() : Retrofit {
         if(retrofit == null) {
+            val gson = GsonBuilder()
+                .registerTypeAdapter(Instant::class.java, InstantTypeAdapter())
+                .create()
+
             retrofit = Retrofit.Builder()
                 .baseUrl(BuildConfig.BASE_URL)
-                .addConverterFactory(GsonConverterFactory.create())
+                .addConverterFactory(GsonConverterFactory.create(gson))
                 .build()
         }
         return requireNotNull(retrofit)

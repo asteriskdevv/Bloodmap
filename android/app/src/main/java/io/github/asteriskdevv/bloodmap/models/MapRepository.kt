@@ -2,6 +2,7 @@ package io.github.asteriskdevv.bloodmap.models
 
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import io.github.asteriskdevv.bloodmap.dtos.DonationCreateRequest
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getMapClient
 import io.github.asteriskdevv.bloodmap.helpers.TokenProvider
@@ -9,6 +10,7 @@ import retrofit2.Call
 import javax.inject.Inject
 import retrofit2.Callback
 import retrofit2.Response
+import java.time.Instant
 
 class MapRepository @Inject constructor(
     private val tokenProvider: TokenProvider
@@ -48,6 +50,47 @@ class MapRepository @Inject constructor(
                             else {
                                 onSuccess(body)
                             }
+                        } else {
+                            val problemDetailResponse = convertToProblemDetailsResponse(response)
+                            onFailure(problemDetailResponse!!.detail)
+                        }
+                    }
+                })
+            }
+        }
+    }
+
+    fun applyDonation(
+        id: Long,
+        scheduledAt: Instant,
+        onFailure: (String) -> Unit,
+        onSuccess: () -> Unit
+    ) {
+        tokenProvider.getToken { result ->
+            if(result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+            } else {
+                val idToken = result.getOrNull()
+                if(idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
+                }
+
+                val call = getMapClient().postDonation(idToken, DonationCreateRequest(id, scheduledAt))
+                call.enqueue(object: Callback<Unit> {
+                    override fun onFailure(
+                        call: Call<Unit>,
+                        throwable: Throwable
+                    ) {
+                        onFailure(throwable.message ?: "Failed to connect to the server")
+                    }
+                    override fun onResponse(
+                        call: Call<Unit>,
+                        response: Response<Unit>
+                    ) {
+                        if(response.isSuccessful) {
+                            onSuccess()
                         } else {
                             val problemDetailResponse = convertToProblemDetailsResponse(response)
                             onFailure(problemDetailResponse!!.detail)
