@@ -113,22 +113,17 @@ class RegisterActivity : AppCompatActivity() {
         val confirmPasswordField = rememberTextFieldState("")
         val nameField = rememberTextFieldState("")
 
-        when(state) {
-            ViewState.LOADING -> DisplayLoading()
-            ViewState.IDLE -> {
-                DisplayFields(
-                    emailField = emailField,
-                    passwordField = passwordField,
-                    confirmPasswordField = confirmPasswordField,
-                    nameField = nameField,
-                    emailError = emailError,
-                    passwordError = passwordError,
-                    confirmPasswordError = confirmPasswordError,
-                    nameError = nameError
-                )
-            }
-            null -> {}
-        }
+        DisplayFields(
+            emailField = emailField,
+            passwordField = passwordField,
+            confirmPasswordField = confirmPasswordField,
+            nameField = nameField,
+            emailError = emailError,
+            passwordError = passwordError,
+            confirmPasswordError = confirmPasswordError,
+            nameError = nameError
+        )
+        if(state == ViewState.LOADING) DisplayLoading()
     }
 
     @Composable

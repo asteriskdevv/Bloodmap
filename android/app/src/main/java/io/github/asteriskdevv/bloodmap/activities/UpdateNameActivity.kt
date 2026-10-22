@@ -75,16 +75,10 @@ class UpdateNameActivity : AppCompatActivity() {
         val authActivityState: AuthActivityState? by authViewModel.uiState.observeAsState()
         val state = authActivityState?.state
         val nameError = authActivityState?.nameError
-
         val nameField = rememberTextFieldState("")
 
-        when(state) {
-            ViewState.LOADING -> DisplayLoading()
-            ViewState.IDLE -> {
-                DisplayField(nameField, nameError)
-            }
-            null -> {}
-        }
+        DisplayField(nameField, nameError)
+        if(state == ViewState.LOADING) DisplayLoading()
     }
 
     @Composable

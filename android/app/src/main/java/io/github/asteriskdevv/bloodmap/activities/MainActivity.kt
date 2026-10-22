@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.DrawerValue
@@ -24,6 +25,8 @@ import com.google.firebase.auth.auth
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.dtos.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.Role
+import io.github.asteriskdevv.bloodmap.enums.ViewState
+import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.MenuButton
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
 import io.github.asteriskdevv.bloodmap.models.AccountModels
@@ -66,13 +69,19 @@ class MainActivity : AppCompatActivity() {
     @Composable
     fun MainView() {
         val mainActivityState: MainActivityState? by mainViewModel.uiState.observeAsState()
+        val state = mainActivityState?.state
         val account = mainActivityState?.signedAccount
 
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            DisplayMenu(account) {
+            DisplayMenu(account = account) {
+                Box() {
+                    Column() {
 
+                        if(state == ViewState.LOADING) DisplayLoading()
+                    }
+                }
             }
         }
     }

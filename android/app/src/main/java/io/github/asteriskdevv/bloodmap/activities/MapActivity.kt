@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -122,12 +123,9 @@ class MapActivity : AppCompatActivity() {
             modifier = Modifier.fillMaxWidth()
         ) {
             DisplayMenu(account = account) {
-                when(state) {
-                    ViewState.IDLE -> {
-                        DisplayMap(markers, account)
-                    }
-                    ViewState.LOADING -> DisplayLoading()
-                    null -> {}
+                Box() {
+                    DisplayMap(markers, account)
+                    if(state == ViewState.LOADING) DisplayLoading()
                 }
             }
         }

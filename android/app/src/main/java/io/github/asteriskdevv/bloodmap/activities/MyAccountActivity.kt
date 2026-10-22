@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -107,8 +108,8 @@ class MyAccountActivity : AppCompatActivity() {
             modifier = Modifier.fillMaxSize()
         ) {
             DisplayMenu(account = account) {
-                when(state) {
-                    ViewState.IDLE -> {
+                Box() {
+                    Column() {
                         if(accountResult == false) {
                             Text(
                                 text = accountError,
@@ -125,9 +126,30 @@ class MyAccountActivity : AppCompatActivity() {
                         if(accountResult != false && donationResult != false) {
                             DisplayAccountDetails(account, upcomingDonation, applicationResult, applicationError)
                         }
+
+                        if(state == ViewState.LOADING) DisplayLoading()
                     }
-                    ViewState.LOADING -> DisplayLoading()
-                    null -> {}
+//                when(state) {
+//                    ViewState.IDLE -> {
+//                        if(accountResult == false) {
+//                            Text(
+//                                text = accountError,
+//                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
+//                            )
+//                        }
+//                        if(donationResult == false) {
+//                            Text(
+//                                text = donationError,
+//                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
+//                            )
+//                        }
+//
+//                        if(accountResult != false && donationResult != false) {
+//                            DisplayAccountDetails(account, upcomingDonation, applicationResult, applicationError)
+//                        }
+//                    }
+//                    ViewState.LOADING -> DisplayLoading()
+//                    null -> {}
                 }
             }
         }

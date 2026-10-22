@@ -78,19 +78,14 @@ class PendingApplicationsActivity : AppCompatActivity() {
         val getApplicationError = mainActivityState?.getApplicationsError ?: "An error occurred during fetching the application list"
         val applications = mainActivityState?.applications
 
-        when(state) {
-            ViewState.LOADING -> DisplayLoading()
-            ViewState.IDLE -> {
-                if(getApplicationResult == true) DisplayApplicationList(applications)
-                else {
-                    Text(
-                        text = getApplicationError,
-                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
-                    )
-                }
-            }
-            null -> {}
+        if(getApplicationResult == true) DisplayApplicationList(applications)
+        else {
+            Text(
+                text = getApplicationError,
+                modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
+            )
         }
+        if(state == ViewState.LOADING) DisplayLoading()
     }
 
 

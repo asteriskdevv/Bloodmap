@@ -58,19 +58,15 @@ class DonationHistoryActivity : AppCompatActivity() {
         val donationError = mainActivityState?.getMyDonationError ?: "An error occurred during fetching the donation information"
         val donations = mainActivityState?.donations
 
-        when(state) {
-            ViewState.LOADING -> DisplayLoading()
-            ViewState.IDLE -> {
-                if(donationResult == true) DisplayDonationHistory(donations)
-                else {
-                    Text(
-                        text = donationError,
-                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
-                    )
-                }
-            }
-            null -> {}
+
+        if(donationResult == true) DisplayDonationHistory(donations)
+        else {
+            Text(
+                text = donationError,
+                modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
+            )
         }
+        if(state == ViewState.LOADING) DisplayLoading()
     }
 
     @Composable

@@ -95,18 +95,13 @@ class LoginActivity : AppCompatActivity() {
         val emailField = rememberTextFieldState("")
         val passwordField = rememberTextFieldState("")
 
-        when(state) {
-            ViewState.LOADING -> DisplayLoading()
-            ViewState.IDLE -> {
-                DisplayFields(
-                    emailField = emailField,
-                    passwordField = passwordField,
-                    emailError = emailError,
-                    passwordError = passwordError
-                )
-            }
-            null -> {}
-        }
+        DisplayFields(
+            emailField = emailField,
+            passwordField = passwordField,
+            emailError = emailError,
+            passwordError = passwordError
+        )
+        if(state == ViewState.LOADING) DisplayLoading()
     }
 
     @Composable
