@@ -126,30 +126,8 @@ class MyAccountActivity : AppCompatActivity() {
                         if(accountResult != false && donationResult != false) {
                             DisplayAccountDetails(account, upcomingDonation, applicationResult, applicationError)
                         }
-
-                        if(state == ViewState.LOADING) DisplayLoading()
                     }
-//                when(state) {
-//                    ViewState.IDLE -> {
-//                        if(accountResult == false) {
-//                            Text(
-//                                text = accountError,
-//                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
-//                            )
-//                        }
-//                        if(donationResult == false) {
-//                            Text(
-//                                text = donationError,
-//                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
-//                            )
-//                        }
-//
-//                        if(accountResult != false && donationResult != false) {
-//                            DisplayAccountDetails(account, upcomingDonation, applicationResult, applicationError)
-//                        }
-//                    }
-//                    ViewState.LOADING -> DisplayLoading()
-//                    null -> {}
+                    if(state == ViewState.LOADING) DisplayLoading()
                 }
             }
         }

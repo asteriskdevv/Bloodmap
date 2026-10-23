@@ -27,6 +27,7 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
@@ -182,30 +183,45 @@ class MapActivity : AppCompatActivity() {
             }
         }
         if(isApplicationBtnPressed) {
+            val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
+            val state = mapActivityState?.state
+            val postDonationResult = mapActivityState?.postDonationResult
+
+            LaunchedEffect(postDonationResult) {
+                if(postDonationResult == true) {
+                    isApplicationBtnPressed = false
+                    mapViewModel.resetResults()
+                }
+            }
+
             @OptIn(ExperimentalMaterial3Api::class)
             Dialog(
-                onDismissRequest = { isApplicationBtnPressed = false }
+                onDismissRequest = {
+                    if(state != ViewState.LOADING) isApplicationBtnPressed = false
+                }
             ) {
-                val dateState = rememberDatePickerState()
-                val timeState = rememberTimePickerState(initialHour = 9)
+                Box() {
+                    val dateState = rememberDatePickerState()
+                    val timeState = rememberTimePickerState(initialHour = 9)
 
+                    Column() {
+                        Row() {
+                            DatePicker(
+                                state = dateState
+                            )
+                            TimePicker(
+                                state = timeState
+                            )
+                        }
 
-                Column() {
-                    Row() {
-                        DatePicker(
-                            state = dateState
-                        )
-                        TimePicker(
-                            state = timeState
-                        )
-                    }
-
-                    ScheduleSubmitBtn {
-                        val scheduledAt = mapViewModel.verifySchedule(dateState, timeState)
-                        if(scheduledAt != null && displayMarker != null) {
-                            mapViewModel.applyDonation(displayMarker.id, scheduledAt)
+                        ScheduleSubmitBtn {
+                            val scheduledAt = mapViewModel.verifySchedule(dateState, timeState)
+                            if(scheduledAt != null && displayMarker != null) {
+                                mapViewModel.applyDonation(displayMarker.id, scheduledAt)
+                            }
                         }
                     }
+                    if(state == ViewState.LOADING) DisplayLoading()
                 }
             }
         }
