@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.asteriskdevv.bloodmap.R
 import io.github.asteriskdevv.bloodmap.enums.Role
+import kotlinx.coroutines.launch
 
 @Composable
 fun DisplayLogo() {
@@ -139,21 +140,11 @@ fun VisibilityBtn(visibility: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-fun MenuButton(onClick: () -> Unit) {
-    IconButton(
-        onClick = { onClick() }
-    ) {
-        Image(
-            painter = painterResource(R.drawable.menu_btn),
-            contentDescription = "Menu button"
-        )
-    }
-}
-
-@Composable
 fun MenuDrawer(
     drawerState: DrawerState,
     role: Role,
+    onMenuBtnClick: () -> Unit,
+    onViewMenuBtnClick: () -> Unit,
     onMyAccountClick: () -> Unit,
     onHomeClick: () -> Unit,
     onApplicationsClick: () -> Unit,
@@ -164,6 +155,10 @@ fun MenuDrawer(
     DismissibleNavigationDrawer(
         drawerContent = {
             DismissibleDrawerSheet {
+                MenuButton(
+                    drawerState = drawerState,
+                    onClick = { onMenuBtnClick() }
+                )
                 NavigationDrawerItem(
                     label = { Text("My account") },
                     modifier = Modifier.padding(vertical = 5.dp),
@@ -202,7 +197,42 @@ fun MenuDrawer(
         },
         drawerState = drawerState
     ) {
-        content()
+        Box(modifier = Modifier.fillMaxSize()) {
+            content()
+            ViewMenuButton(
+                drawerState = drawerState,
+                onClick = { onViewMenuBtnClick() }
+            )
+        }
+
+    }
+}
+
+@Composable
+fun MenuButton(drawerState: DrawerState, onClick: () -> Unit) {
+    val state: Boolean = drawerState.isOpen
+    IconButton(
+        onClick = { onClick() },
+        modifier = Modifier.visible(state)
+    ) {
+        Image(
+            painter = painterResource(R.drawable.menu_btn),
+            contentDescription = "Menu button"
+        )
+    }
+}
+
+@Composable
+fun ViewMenuButton(drawerState: DrawerState, onClick: () -> Unit) {
+    val state: Boolean = !drawerState.isOpen
+    IconButton(
+        onClick = { onClick() },
+        modifier = Modifier.visible(state)
+    ) {
+        Image(
+            painter = painterResource(R.drawable.menu_btn),
+            contentDescription = "Menu button"
+        )
     }
 }
 
@@ -210,10 +240,11 @@ fun MenuDrawer(
 fun DisplayLoading() {
     Box(
         modifier = Modifier
-            .fillMaxSize().background(Color.Black.copy(alpha = 0.5f))
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.5f))
             .pointerInput(Unit) {
                 awaitPointerEventScope {
-                    while(true) {
+                    while (true) {
                         val event = awaitPointerEvent()
                         event.changes.forEach { change -> change.consume() }
                     }

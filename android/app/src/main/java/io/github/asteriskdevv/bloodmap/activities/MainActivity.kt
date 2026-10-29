@@ -115,13 +115,17 @@ class MainActivity : AppCompatActivity() {
                 startActivity(intent)
                 finish()
             },
-            content = {
-                MenuButton {
-                    scope.launch {
-                        if(drawerState.currentValue == DrawerValue.Closed) drawerState.open()
-                        else drawerState.close()
-                    }
+            onMenuBtnClick = {
+                scope.launch {
+                    drawerState.close()
                 }
+            },
+            onViewMenuBtnClick = {
+                scope.launch {
+                    drawerState.open()
+                }
+            },
+            content = {
                 content()
             })
     }

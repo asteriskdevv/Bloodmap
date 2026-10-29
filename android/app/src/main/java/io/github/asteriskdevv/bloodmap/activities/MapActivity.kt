@@ -56,6 +56,7 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.MenuButton
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
+import io.github.asteriskdevv.bloodmap.helpers.ViewMenuButton
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Marker
@@ -277,13 +278,17 @@ class MapActivity : AppCompatActivity() {
                 startActivity(intent)
                 finish()
             },
-            content = {
-                MenuButton {
-                    scope.launch {
-                        if(drawerState.currentValue == DrawerValue.Closed) drawerState.open()
-                        else drawerState.close()
-                    }
+            onMenuBtnClick = {
+                scope.launch {
+                    drawerState.close()
                 }
+            },
+            onViewMenuBtnClick = {
+                scope.launch {
+                    drawerState.open()
+                }
+            },
+            content = {
                 content()
             })
     }
