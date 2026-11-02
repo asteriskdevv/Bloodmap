@@ -20,11 +20,13 @@ import androidx.compose.material3.DatePickerFormatter
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -133,6 +135,7 @@ class MapActivity : AppCompatActivity() {
         }
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun DisplayMap(
         markers: List<Marker>?,
@@ -140,49 +143,55 @@ class MapActivity : AppCompatActivity() {
     ) {
         var selectedMarker by remember { mutableStateOf<Marker?>(null) }
         var isApplicationBtnPressed by remember { mutableStateOf(false) }
+        val sheetState = rememberModalBottomSheetState()
 
         val displayMarker = selectedMarker
+        GoogleMap(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            if(markers != null && markers.count() > 0) {
+                for(serverMarker in markers) {
+                    val markerState = rememberUpdatedMarkerState()
+                    markerState.position = LatLng(serverMarker.lat, serverMarker.lng)
+                    MapMarker(
+                        state = markerState,
+                        title = serverMarker.name,
+                        onClick = {
+                            selectedMarker = serverMarker
+                            false
+                        }
+                    )
+                }
+            }
+        }
 
-        @OptIn(ExperimentalMaterial3Api::class)
-        BottomSheetScaffold(
-            sheetShape = RoundedCornerShape(5.dp),
-            sheetContent = {
-                if(displayMarker != null) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
-                        Row() {
-                            DialogDismissBtn {
+        if(displayMarker != null) {
+            val scope = rememberCoroutineScope()
+            ModalBottomSheet(
+                onDismissRequest = {
+                    selectedMarker = null
+                },
+                sheetState = sheetState
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
+                    Row() {
+                        DialogDismissBtn {
+                            scope.launch {
+                                sheetState.hide()
                                 selectedMarker = null
                             }
-                            if(account != null && account.role == Role.USER) {
-                                ApplyDonationBtn {
-                                    isApplicationBtnPressed = true
-                                }
+                        }
+                        if(account != null && account.role == Role.USER) {
+                            ApplyDonationBtn {
+                                isApplicationBtnPressed = true
                             }
                         }
                     }
                 }
             }
-        ) {
-            GoogleMap(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if(markers != null && markers.count() > 0) {
-                    for(serverMarker in markers) {
-                        val markerState = rememberUpdatedMarkerState()
-                        markerState.position = LatLng(serverMarker.lat, serverMarker.lng)
-                        MapMarker(
-                            state = markerState,
-                            title = serverMarker.name,
-                            onClick = {
-                                selectedMarker = serverMarker
-                                false
-                            }
-                        )
-                    }
-                }
-            }
         }
+
         if(isApplicationBtnPressed) {
             val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
             val state = mapActivityState?.state
