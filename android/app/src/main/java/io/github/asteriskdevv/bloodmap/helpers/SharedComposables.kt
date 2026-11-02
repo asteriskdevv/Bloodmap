@@ -17,6 +17,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DismissibleDrawerSheet
 import androidx.compose.material3.DismissibleNavigationDrawer
 import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationDrawerItem
@@ -211,7 +212,7 @@ fun MenuDrawer(
 
 @Composable
 fun MenuButton(drawerState: DrawerState, onClick: () -> Unit) {
-    val state: Boolean = drawerState.isOpen
+    val state: Boolean = if(drawerState.targetValue == DrawerValue.Open) true else false
     IconButton(
         onClick = { onClick() },
         modifier = Modifier.visible(state)
@@ -225,7 +226,7 @@ fun MenuButton(drawerState: DrawerState, onClick: () -> Unit) {
 
 @Composable
 fun ViewMenuButton(drawerState: DrawerState, onClick: () -> Unit) {
-    val state: Boolean = !drawerState.isOpen
+    val state: Boolean = if(drawerState.targetValue != DrawerValue.Open) true else false
     IconButton(
         onClick = { onClick() },
         modifier = Modifier.visible(state)
