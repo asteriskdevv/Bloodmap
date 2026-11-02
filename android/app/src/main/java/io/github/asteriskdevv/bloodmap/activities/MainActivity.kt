@@ -106,7 +106,8 @@ class MainActivity : AppCompatActivity() {
                 startActivity(intent)
             },
             onMapClick = {
-
+                val intent = Intent(this@MainActivity, MapActivity::class.java)
+                startActivity(intent)
             },
             onSignOutClick = {
                 Firebase.auth.signOut()

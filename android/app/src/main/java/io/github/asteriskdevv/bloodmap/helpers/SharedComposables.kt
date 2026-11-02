@@ -195,7 +195,8 @@ fun MenuDrawer(
                 )
             }
         },
-        drawerState = drawerState
+        drawerState = drawerState,
+        gesturesEnabled = false
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             content()

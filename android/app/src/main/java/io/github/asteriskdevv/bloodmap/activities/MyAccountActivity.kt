@@ -153,7 +153,8 @@ class MyAccountActivity : AppCompatActivity() {
                 startActivity(intent)
             },
             onMapClick = {
-
+                val intent = Intent(this@MyAccountActivity, MapActivity::class.java)
+                startActivity(intent)
             },
             onSignOutClick = {
                 Firebase.auth.signOut()
