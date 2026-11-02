@@ -25,10 +25,14 @@ class AuthRepository @Inject constructor(
     private var donations: List<Donation>? = null
     private var applications: List<User>? = null
 
-    fun clearCache() {
+    fun clearAllCaches() {
         accountResponse = null
         donations = null
         applications = null
+    }
+
+    fun clearDonationsCache() {
+        donations = null
     }
 
     fun loginFirebase(

@@ -25,7 +25,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun clearCache() {
-        authRepository.clearCache()
+        authRepository.clearAllCaches()
     }
 
     fun resetResults() {

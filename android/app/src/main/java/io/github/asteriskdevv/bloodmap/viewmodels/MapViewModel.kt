@@ -24,7 +24,7 @@ class MapViewModel @Inject constructor(
     var uiState = MutableLiveData<MapActivityState>()
 
     fun clearCache() {
-        authRepository.clearCache()
+        authRepository.clearAllCaches()
     }
 
     fun resetResults() {
@@ -141,6 +141,7 @@ class MapViewModel @Inject constructor(
                     postDonationError = null
                 )
                 uiState.value = mapActivityState
+                authRepository.clearDonationsCache()
             }
         )
     }
