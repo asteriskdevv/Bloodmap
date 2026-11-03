@@ -11,18 +11,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerFormatter
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDrawerState
@@ -37,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.view.WindowInsetsCompat
@@ -47,7 +42,6 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.maps.android.compose.GoogleMap
-import com.google.maps.android.compose.rememberMarkerState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.dtos.MapActivityState
@@ -56,16 +50,12 @@ import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
-import io.github.asteriskdevv.bloodmap.helpers.MenuButton
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
-import io.github.asteriskdevv.bloodmap.helpers.ViewMenuButton
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Marker
 import io.github.asteriskdevv.bloodmap.viewmodels.MapViewModel
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.ZoneOffset
 import com.google.maps.android.compose.Marker as MapMarker
 
 @AndroidEntryPoint
@@ -142,7 +132,8 @@ class MapActivity : AppCompatActivity() {
         account: AccountModels?
     ) {
         var selectedMarker by remember { mutableStateOf<Marker?>(null) }
-        var isApplicationBtnPressed by remember { mutableStateOf(false) }
+        var isDonationApplicationBtnPressed by remember { mutableStateOf(false) }
+        var isModifyMarkerBtnPressed by remember { mutableStateOf(false) }
         val sheetState = rememberModalBottomSheetState()
 
         val displayMarker = selectedMarker
@@ -167,40 +158,36 @@ class MapActivity : AppCompatActivity() {
 
         if(displayMarker != null) {
             val scope = rememberCoroutineScope()
-            ModalBottomSheet(
+            MarkerMenu(
+                sheetState = sheetState,
+                displayMarker = displayMarker,
+                account = account,
                 onDismissRequest = {
                     selectedMarker = null
                 },
-                sheetState = sheetState
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
-                    Row(modifier = Modifier.padding(horizontal = 15.dp).fillMaxWidth()) {
-                        val modifier = Modifier.weight(1f)
-                        DialogDismissBtn(modifier) {
-                            scope.launch {
-                                sheetState.hide()
-                                selectedMarker = null
-                            }
-                        }
-                        if(account != null && account.role == Role.USER) {
-                            ApplyDonationBtn(modifier) {
-                                isApplicationBtnPressed = true
-                            }
-                        }
+                onDialogDismiss = {
+                    scope.launch {
+                        sheetState.hide()
+                        selectedMarker = null
                     }
+                },
+                onApplicationBtn = {
+                    isDonationApplicationBtnPressed = true
+                },
+                onModifyBtn = {
+                    isModifyMarkerBtnPressed = true
                 }
-            }
+            )
         }
 
-        if(isApplicationBtnPressed) {
+        if(isDonationApplicationBtnPressed) {
             val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
             val state = mapActivityState?.state
             val postDonationResult = mapActivityState?.postDonationResult
 
             LaunchedEffect(postDonationResult) {
                 if(postDonationResult == true) {
-                    isApplicationBtnPressed = false
+                    isDonationApplicationBtnPressed = false
                     mapViewModel.resetResults()
                 }
             }
@@ -208,7 +195,7 @@ class MapActivity : AppCompatActivity() {
             @OptIn(ExperimentalMaterial3Api::class)
             Dialog(
                 onDismissRequest = {
-                    if(state != ViewState.LOADING) isApplicationBtnPressed = false
+                    if(state != ViewState.LOADING) isDonationApplicationBtnPressed = false
                 }
             ) {
                 Box() {
@@ -236,6 +223,8 @@ class MapActivity : AppCompatActivity() {
                 }
             }
         }
+
+
     }
 
     @Composable
@@ -332,6 +321,54 @@ class MapActivity : AppCompatActivity() {
             modifier = Modifier.buttonModifiers()
         ) {
             Text("Submit")
+        }
+    }
+
+    @Composable
+    fun ModifyMarkerBtn(modifier: Modifier, onClick: () -> Unit) {
+        Button(
+            onClick = { onClick() },
+            modifier = modifier.buttonModifiers()
+        ) {
+            Text("Modify")
+        }
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun MarkerMenu(
+        sheetState: SheetState,
+        displayMarker: Marker,
+        account: AccountModels?,
+        onDismissRequest: () -> Unit,
+        onDialogDismiss: () -> Unit,
+        onApplicationBtn: () -> Unit,
+        onModifyBtn: () -> Unit
+    ) {
+        ModalBottomSheet(
+            onDismissRequest = { onDismissRequest() },
+            sheetState = sheetState
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
+                Row(modifier = Modifier.padding(horizontal = 15.dp).fillMaxWidth()) {
+                    val modifier = Modifier.weight(1f)
+                    DialogDismissBtn(modifier) { onDialogDismiss() }
+                    if(account != null) {
+                        when(account.role) {
+                            Role.USER -> {
+                                ApplyDonationBtn(modifier) { onApplicationBtn() }
+                            }
+                            Role.STAFF -> {
+
+                            }
+                            Role.ADMIN -> {
+                                ModifyMarkerBtn(modifier) { onModifyBtn() }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
