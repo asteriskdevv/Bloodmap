@@ -175,15 +175,16 @@ class MapActivity : AppCompatActivity() {
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
-                    Row() {
-                        DialogDismissBtn {
+                    Row(modifier = Modifier.padding(horizontal = 15.dp).fillMaxWidth()) {
+                        val modifier = Modifier.weight(1f)
+                        DialogDismissBtn(modifier) {
                             scope.launch {
                                 sheetState.hide()
                                 selectedMarker = null
                             }
                         }
                         if(account != null && account.role == Role.USER) {
-                            ApplyDonationBtn {
+                            ApplyDonationBtn(modifier) {
                                 isApplicationBtnPressed = true
                             }
                         }
@@ -242,15 +243,17 @@ class MapActivity : AppCompatActivity() {
         name: String,
         shortages: Set<BloodType>
     ) {
-        DisplayRows("Marker name", name)
-        HorizontalDivider(modifier = Modifier.padding(horizontal = 5.dp))
-        Text("Blood type Shortages")
-        if(shortages.count() > 0) {
-            for(shortage in shortages) {
-                Text(shortage.toString())
+        val modifier = Modifier.padding(vertical = 10.dp)
+        Column(modifier = Modifier.padding(vertical = 10.dp)) {
+            DisplayRows("Marker name", name, modifier)
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 5.dp))
+            var shorts: String = ""
+            if(shortages.count() > 0) {
+                for(shortage in shortages) shorts += shortages.toString()
+            } else {
+                shorts = "No Shortages"
             }
-        } else {
-            Text("No shortages")
+            DisplayRows("Blood Shortages", shorts, modifier)
         }
     }
 
@@ -303,20 +306,20 @@ class MapActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun DialogDismissBtn(onClick: () -> Unit) {
+    fun DialogDismissBtn(modifier: Modifier, onClick: () -> Unit) {
         Button(
             onClick = { onClick() },
-            modifier = Modifier.buttonModifiers()
+            modifier = modifier.buttonModifiers()
         ) {
             Text("Close")
         }
     }
 
     @Composable
-    fun ApplyDonationBtn(onClick: () -> Unit) {
+    fun ApplyDonationBtn(modifier: Modifier, onClick: () -> Unit) {
         Button(
             onClick = { onClick() },
-            modifier = Modifier.buttonModifiers()
+            modifier = modifier.buttonModifiers()
         ) {
             Text("Apply")
         }
