@@ -56,6 +56,7 @@ import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Marker
 import io.github.asteriskdevv.bloodmap.viewmodels.MapViewModel
 import kotlinx.coroutines.launch
+import java.time.Instant
 import com.google.maps.android.compose.Marker as MapMarker
 
 @AndroidEntryPoint
@@ -192,39 +193,18 @@ class MapActivity : AppCompatActivity() {
                 }
             }
 
-            @OptIn(ExperimentalMaterial3Api::class)
-            Dialog(
+            DonationApplicationDialog(
+                state = state,
                 onDismissRequest = {
                     if(state != ViewState.LOADING) isDonationApplicationBtnPressed = false
-                }
-            ) {
-                Box() {
-                    val dateState = rememberDatePickerState()
-                    val timeState = rememberTimePickerState(initialHour = 9)
-
-                    Column() {
-                        Row() {
-                            DatePicker(
-                                state = dateState
-                            )
-                            TimePicker(
-                                state = timeState
-                            )
-                        }
-
-                        ScheduleSubmitBtn {
-                            val scheduledAt = mapViewModel.verifySchedule(dateState, timeState)
-                            if(scheduledAt != null && displayMarker != null) {
-                                mapViewModel.applyDonation(displayMarker.id, scheduledAt)
-                            }
-                        }
+                },
+                onScheduleSubmit = { scheduledAt ->
+                    if(scheduledAt != null && displayMarker != null) {
+                        mapViewModel.applyDonation(displayMarker.id, scheduledAt)
                     }
-                    if(state == ViewState.LOADING) DisplayLoading()
                 }
-            }
+            )
         }
-
-
     }
 
     @Composable
@@ -368,6 +348,40 @@ class MapActivity : AppCompatActivity() {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun DonationApplicationDialog(
+        state: ViewState?,
+        onDismissRequest: () -> Unit,
+        onScheduleSubmit: (Instant?) -> Unit,
+    ) {
+        Dialog(
+            onDismissRequest = { onDismissRequest() }
+        ) {
+            Box() {
+                val dateState = rememberDatePickerState()
+                val timeState = rememberTimePickerState(initialHour = 9)
+
+                Column() {
+                    Row() {
+                        DatePicker(
+                            state = dateState
+                        )
+                        TimePicker(
+                            state = timeState
+                        )
+                    }
+
+                    ScheduleSubmitBtn {
+                        val scheduledAt = mapViewModel.verifySchedule(dateState, timeState)
+                        onScheduleSubmit(scheduledAt)
+                    }
+                }
+                if(state == ViewState.LOADING) DisplayLoading()
             }
         }
     }
