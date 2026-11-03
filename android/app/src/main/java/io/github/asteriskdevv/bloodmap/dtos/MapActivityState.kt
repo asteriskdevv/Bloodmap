@@ -14,6 +14,8 @@ data class MapActivityState(
     val getAllMarkersError: String? = null,
     val postDonationResult: Boolean? = null,
     val postDonationError: String? = null,
+    val updateMarkerResult: Boolean? = null,
+    val updateMarkerError: String? = null,
 
     val signedAccount: AccountModels? = null,
     val markers: List<Marker>? = null

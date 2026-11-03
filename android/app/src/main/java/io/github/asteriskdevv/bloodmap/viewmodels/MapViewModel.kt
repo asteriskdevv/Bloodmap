@@ -36,7 +36,9 @@ class MapViewModel @Inject constructor(
             postDonationResult = null,
             postDonationError = null,
             scheduleVerificationResult = null,
-            scheduledVerificationError = null
+            scheduledVerificationError = null,
+            updateMarkerResult = null,
+            updateMarkerError = null
         )
         uiState.value = mapActivityState
     }
@@ -142,6 +144,43 @@ class MapViewModel @Inject constructor(
                 )
                 uiState.value = mapActivityState
                 authRepository.clearDonationsCache()
+            }
+        )
+    }
+
+    fun updateMarker(id: Long, name: String, lat: Double?, lng: Double?) {
+        transitionToLoading()
+
+        if(lat == null || lng == null) {
+            mapActivityState = mapActivityState.copy(
+                state = ViewState.IDLE,
+                updateMarkerResult = false,
+                updateMarkerError = "Latitude or Longitude is not a numerical value"
+            )
+            uiState.value = mapActivityState
+            return
+        }
+
+        mapRepository.updateMarker(
+            id = id,
+            name = name,
+            lat = lat,
+            lng = lng,
+            onFailure = { error ->
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    updateMarkerResult = false,
+                    updateMarkerError = error
+                )
+                uiState.value = mapActivityState
+            },
+            onSuccess = {
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    updateMarkerResult = true,
+                    updateMarkerError = null
+                )
+                uiState.value = mapActivityState
             }
         )
     }

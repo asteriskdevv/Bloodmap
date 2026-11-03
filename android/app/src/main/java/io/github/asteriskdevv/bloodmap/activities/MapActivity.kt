@@ -11,15 +11,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -33,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.view.WindowInsetsCompat
@@ -86,6 +92,8 @@ class MapActivity : AppCompatActivity() {
             val postDonationError = mapActivityState?.postDonationError ?: "An error occurred creating a donation"
             val scheduleVerificationResult = mapActivityState?.scheduleVerificationResult
             val scheduleVerificationError = mapActivityState?.scheduledVerificationError ?: "An error occurred validating the schedule time"
+            val updateMarkerResult = mapActivityState?.updateMarkerResult
+            val updateMarkerError = mapActivityState?.updateMarkerError ?: "An error occurred updating the marker detail"
 
             if(accountResult == false) {
                 Toast.makeText(this@MapActivity, accountError, Toast.LENGTH_SHORT).show()
@@ -101,6 +109,10 @@ class MapActivity : AppCompatActivity() {
             }
             if(scheduleVerificationResult == false) {
                 Toast.makeText(this@MapActivity, scheduleVerificationError, Toast.LENGTH_SHORT).show()
+                mapViewModel.resetResults()
+            }
+            if(updateMarkerResult == false) {
+                Toast.makeText(this@MapActivity, updateMarkerError, Toast.LENGTH_SHORT).show()
                 mapViewModel.resetResults()
             }
         })
@@ -136,6 +148,9 @@ class MapActivity : AppCompatActivity() {
         var isDonationApplicationBtnPressed by remember { mutableStateOf(false) }
         var isModifyMarkerBtnPressed by remember { mutableStateOf(false) }
         val sheetState = rememberModalBottomSheetState()
+
+        val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
+        val state = mapActivityState?.state
 
         val displayMarker = selectedMarker
         GoogleMap(
@@ -179,11 +194,22 @@ class MapActivity : AppCompatActivity() {
                     isModifyMarkerBtnPressed = true
                 }
             )
+
+            if(isModifyMarkerBtnPressed) {
+                ModifyMarkerDialog(
+                    state = state,
+                    marker = displayMarker,
+                    onDismissRequest = { isModifyMarkerBtnPressed = false },
+                    onModificationSubmit = { name, lat, lng ->
+                        val latDouble = lat.toDoubleOrNull()
+                        val lngDouble = lng.toDoubleOrNull()
+                        mapViewModel.updateMarker(displayMarker.id, name, latDouble, lngDouble)
+                    }
+                )
+            }
         }
 
         if(isDonationApplicationBtnPressed) {
-            val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
-            val state = mapActivityState?.state
             val postDonationResult = mapActivityState?.postDonationResult
 
             LaunchedEffect(postDonationResult) {
@@ -198,7 +224,8 @@ class MapActivity : AppCompatActivity() {
                 onDismissRequest = {
                     if(state != ViewState.LOADING) isDonationApplicationBtnPressed = false
                 },
-                onScheduleSubmit = { scheduledAt ->
+                onScheduleSubmit = { dateState, timeState ->
+                    val scheduledAt = mapViewModel.verifySchedule(dateState, timeState)
                     if(scheduledAt != null && displayMarker != null) {
                         mapViewModel.applyDonation(displayMarker.id, scheduledAt)
                     }
@@ -314,6 +341,16 @@ class MapActivity : AppCompatActivity() {
         }
     }
 
+    @Composable
+    fun ModificationSubmitBtn(onClick: () -> Unit) {
+        Button(
+            onClick = { onClick() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Submit")
+        }
+    }
+
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun MarkerMenu(
@@ -357,7 +394,7 @@ class MapActivity : AppCompatActivity() {
     fun DonationApplicationDialog(
         state: ViewState?,
         onDismissRequest: () -> Unit,
-        onScheduleSubmit: (Instant?) -> Unit,
+        onScheduleSubmit: (DatePickerState, TimePickerState) -> Unit,
     ) {
         Dialog(
             onDismissRequest = { onDismissRequest() }
@@ -376,9 +413,38 @@ class MapActivity : AppCompatActivity() {
                         )
                     }
 
-                    ScheduleSubmitBtn {
-                        val scheduledAt = mapViewModel.verifySchedule(dateState, timeState)
-                        onScheduleSubmit(scheduledAt)
+                    ScheduleSubmitBtn { onScheduleSubmit(dateState, timeState) }
+                }
+                if(state == ViewState.LOADING) DisplayLoading()
+            }
+        }
+    }
+
+    @Composable
+    fun ModifyMarkerDialog(
+        state: ViewState?,
+        marker: Marker,
+        onDismissRequest: () -> Unit,
+        onModificationSubmit: (String, String, String) -> Unit
+    ) {
+        Dialog(
+            onDismissRequest = { onDismissRequest() },
+        ) {
+            Box() {
+                Column() {
+                    val nameField = rememberTextFieldState(marker.name)
+                    val latField = rememberTextFieldState(marker.lat.toString())
+                    val lngField = rememberTextFieldState(marker.lng.toString())
+                    TextField(state = nameField)
+                    TextField(state = latField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                    TextField(state = lngField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+
+                    ModificationSubmitBtn {
+                        onModificationSubmit(
+                            nameField.text.toString(),
+                            latField.text.toString(),
+                            lngField.text.toString()
+                        )
                     }
                 }
                 if(state == ViewState.LOADING) DisplayLoading()
