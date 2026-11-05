@@ -10,6 +10,7 @@ import io.github.asteriskdevv.bloodmap.dtos.MapActivityState
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AuthRepository
 import io.github.asteriskdevv.bloodmap.models.MapRepository
+import io.github.asteriskdevv.bloodmap.models.Marker
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -22,6 +23,7 @@ class MapViewModel @Inject constructor(
 ) : ViewModel() {
     private var mapActivityState = MapActivityState()
     var uiState = MutableLiveData<MapActivityState>()
+    private var markers: List<Marker>? = null
 
     fun clearCache() {
         authRepository.clearAllCaches()
@@ -111,11 +113,12 @@ class MapViewModel @Inject constructor(
                 uiState.value = mapActivityState
             },
             onSuccess = { markers ->
+                this.markers = markers
                 mapActivityState = mapActivityState.copy(
                     state = ViewState.IDLE,
                     getAllMarkersResult = true,
                     getAllMarkersError = null,
-                    markers = markers
+                    markers = this.markers
                 )
                 uiState.value = mapActivityState
             }
@@ -174,11 +177,17 @@ class MapViewModel @Inject constructor(
                 )
                 uiState.value = mapActivityState
             },
-            onSuccess = {
+            onSuccess = { updatedMarker ->
+                markers = markers?.map { marker ->
+                    if(marker.id == updatedMarker.id) updatedMarker
+                    else marker
+                }
+
                 mapActivityState = mapActivityState.copy(
                     state = ViewState.IDLE,
                     updateMarkerResult = true,
-                    updateMarkerError = null
+                    updateMarkerError = null,
+                    markers = markers
                 )
                 uiState.value = mapActivityState
             }

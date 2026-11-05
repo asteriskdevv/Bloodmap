@@ -2,6 +2,7 @@ package io.github.asteriskdevv.bloodmap.services
 
 import io.github.asteriskdevv.bloodmap.dtos.DonationCreateRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerRequest
+import io.github.asteriskdevv.bloodmap.dtos.MarkerResponse
 import io.github.asteriskdevv.bloodmap.models.Marker
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -25,5 +26,5 @@ interface MapService {
     @PUT("/markers/{id}")
     fun updateMarker(
         @Header("Authorization") authorization: String, @Path("id") id: Long , @Body markerRequest: MarkerRequest
-    ) : Call<Unit>
+    ) : Call<MarkerResponse>
 }

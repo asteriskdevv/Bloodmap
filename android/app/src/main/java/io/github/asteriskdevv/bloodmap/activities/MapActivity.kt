@@ -124,14 +124,13 @@ class MapActivity : AppCompatActivity() {
         val state = mapActivityState?.state
 
         val account = mapActivityState?.signedAccount
-        val markers = mapActivityState?.markers
 
         Column(
             modifier = Modifier.fillMaxWidth()
         ) {
             DisplayMenu(account = account) {
                 Box() {
-                    DisplayMap(markers, account)
+                    DisplayMap(account)
                     if(state == ViewState.LOADING) DisplayLoading()
                 }
             }
@@ -141,7 +140,6 @@ class MapActivity : AppCompatActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun DisplayMap(
-        markers: List<Marker>?,
         account: AccountModels?
     ) {
         var selectedMarker by remember { mutableStateOf<Marker?>(null) }
@@ -151,6 +149,7 @@ class MapActivity : AppCompatActivity() {
 
         val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
         val state = mapActivityState?.state
+        val markers = mapActivityState?.markers
 
         val displayMarker = selectedMarker
         GoogleMap(
@@ -196,10 +195,20 @@ class MapActivity : AppCompatActivity() {
             )
 
             if(isModifyMarkerBtnPressed) {
+                val updateMarkerResult = mapActivityState?.updateMarkerResult
+
+                LaunchedEffect(updateMarkerResult) {
+                    if(updateMarkerResult == true) {
+                        isModifyMarkerBtnPressed = false
+                        selectedMarker = markers!!.find { it.id == selectedMarker!!.id }
+                        mapViewModel.resetResults()
+                    }
+                }
+
                 ModifyMarkerDialog(
                     state = state,
                     marker = displayMarker,
-                    onDismissRequest = { isModifyMarkerBtnPressed = false },
+                    onDismissRequest = { if(state != ViewState.LOADING) isModifyMarkerBtnPressed = false },
                     onModificationSubmit = { name, lat, lng ->
                         val latDouble = lat.toDoubleOrNull()
                         val lngDouble = lng.toDoubleOrNull()

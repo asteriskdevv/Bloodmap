@@ -4,6 +4,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import io.github.asteriskdevv.bloodmap.dtos.DonationCreateRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerRequest
+import io.github.asteriskdevv.bloodmap.dtos.MarkerResponse
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getMapClient
 import io.github.asteriskdevv.bloodmap.helpers.TokenProvider
@@ -108,7 +109,7 @@ class MapRepository @Inject constructor(
         lat: Double,
         lng: Double,
         onFailure: (String) -> Unit,
-        onSuccess: () -> Unit
+        onSuccess: (Marker) -> Unit
     ) {
         tokenProvider.getToken { result ->
             if(result.isFailure) {
@@ -122,19 +123,20 @@ class MapRepository @Inject constructor(
                 }
 
                 val call = getMapClient().updateMarker(idToken, id, MarkerRequest(name, lat, lng))
-                call.enqueue(object: Callback<Unit> {
+                call.enqueue(object: Callback<MarkerResponse> {
                     override fun onFailure(
-                        call: Call<Unit>,
+                        call: Call<MarkerResponse>,
                         throwable: Throwable
                     ) {
                         onFailure(throwable.message ?: "Failed to connect to the server")
                     }
                     override fun onResponse(
-                        call: Call<Unit>,
-                        response: Response<Unit>
+                        call: Call<MarkerResponse>,
+                        response: Response<MarkerResponse>
                     ) {
                         if(response.isSuccessful) {
-                            onSuccess()
+                            val body = response.body()
+                            onSuccess(body!!.toMarker())
                         } else {
                             val problemDetailResponse = convertToProblemDetailsResponse(response)
                             onFailure(problemDetailResponse!!.detail)
