@@ -1,19 +1,25 @@
 package io.github.asteriskdevv.bloodmap.activities
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardColors
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.DrawerValue
@@ -354,7 +360,7 @@ class MapActivity : AppCompatActivity() {
     fun ModificationSubmitBtn(onClick: () -> Unit) {
         Button(
             onClick = { onClick() },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().padding(top = 15.dp)
         ) {
             Text("Submit")
         }
@@ -378,7 +384,7 @@ class MapActivity : AppCompatActivity() {
             Column(modifier = Modifier.fillMaxWidth()) {
                 DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
                 Row(modifier = Modifier.padding(horizontal = 15.dp).fillMaxWidth()) {
-                    val modifier = Modifier.weight(1f)
+                    val modifier = Modifier.weight(1f).padding(horizontal = 5.dp)
                     DialogDismissBtn(modifier) { onDialogDismiss() }
                     if(account != null) {
                         when(account.role) {
@@ -439,25 +445,34 @@ class MapActivity : AppCompatActivity() {
         Dialog(
             onDismissRequest = { onDismissRequest() },
         ) {
-            Box() {
-                Column() {
-                    val nameField = rememberTextFieldState(marker.name)
-                    val latField = rememberTextFieldState(marker.lat.toString())
-                    val lngField = rememberTextFieldState(marker.lng.toString())
-                    TextField(state = nameField)
-                    TextField(state = latField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                    TextField(state = lngField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+            Card(
+                shape = RoundedCornerShape(5.dp),
+                colors = CardDefaults.cardColors()
+            ) {
+                Box() {
+                    Column(modifier = Modifier.padding(15.dp)) {
+                        val nameField = rememberTextFieldState(marker.name)
+                        val latField = rememberTextFieldState(marker.lat.toString())
+                        val lngField = rememberTextFieldState(marker.lng.toString())
 
-                    ModificationSubmitBtn {
-                        onModificationSubmit(
-                            nameField.text.toString(),
-                            latField.text.toString(),
-                            lngField.text.toString()
-                        )
+                        val modifier = Modifier.fillMaxWidth()
+
+                        TextField(state = nameField, modifier = modifier)
+                        TextField(state = latField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
+                        TextField(state = lngField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
+
+                        ModificationSubmitBtn {
+                            onModificationSubmit(
+                                nameField.text.toString(),
+                                latField.text.toString(),
+                                lngField.text.toString()
+                            )
+                        }
                     }
+                    if(state == ViewState.LOADING) DisplayLoading()
                 }
-                if(state == ViewState.LOADING) DisplayLoading()
             }
+
         }
     }
 }

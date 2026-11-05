@@ -8,6 +8,8 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.dtos.MapActivityState
 import io.github.asteriskdevv.bloodmap.enums.ViewState
+import io.github.asteriskdevv.bloodmap.helpers.isValidLatitude
+import io.github.asteriskdevv.bloodmap.helpers.isValidLongitude
 import io.github.asteriskdevv.bloodmap.models.AuthRepository
 import io.github.asteriskdevv.bloodmap.models.MapRepository
 import io.github.asteriskdevv.bloodmap.models.Marker
@@ -159,6 +161,16 @@ class MapViewModel @Inject constructor(
                 state = ViewState.IDLE,
                 updateMarkerResult = false,
                 updateMarkerError = "Latitude or Longitude is not a numerical value"
+            )
+            uiState.value = mapActivityState
+            return
+        }
+
+        if(!lat.isValidLatitude() || !lng.isValidLongitude()) {
+            mapActivityState = mapActivityState.copy(
+                state = ViewState.IDLE,
+                updateMarkerResult = false,
+                updateMarkerError = "Latitude or Longitude is not in valid range"
             )
             uiState.value = mapActivityState
             return
