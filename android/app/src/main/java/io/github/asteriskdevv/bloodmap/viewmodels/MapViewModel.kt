@@ -42,7 +42,11 @@ class MapViewModel @Inject constructor(
             scheduleVerificationResult = null,
             scheduledVerificationError = null,
             updateMarkerResult = null,
-            updateMarkerError = null
+            updateMarkerError = null,
+            latLngValidationResult = null,
+            latLngValidationError = null,
+            postMarkerResult = null,
+            postMarkerError = null
         )
         uiState.value = mapActivityState
     }
@@ -153,34 +157,70 @@ class MapViewModel @Inject constructor(
         )
     }
 
-    fun updateMarker(id: Long, name: String, lat: Double?, lng: Double?) {
-        transitionToLoading()
-
+    fun validateLatLng(lat: Double?, lng: Double?) : Boolean {
         if(lat == null || lng == null) {
             mapActivityState = mapActivityState.copy(
                 state = ViewState.IDLE,
-                updateMarkerResult = false,
-                updateMarkerError = "Latitude or Longitude is not a numerical value"
+                latLngValidationResult = false,
+                latLngValidationError = "Latitude or Longitude is not a numerical value"
             )
             uiState.value = mapActivityState
-            return
+            return false
         }
 
         if(!lat.isValidLatitude() || !lng.isValidLongitude()) {
             mapActivityState = mapActivityState.copy(
                 state = ViewState.IDLE,
-                updateMarkerResult = false,
-                updateMarkerError = "Latitude or Longitude is not in valid range"
+                latLngValidationResult = false,
+                latLngValidationError = "Latitude or Longitude is not in valid range"
             )
             uiState.value = mapActivityState
-            return
+            return false
         }
+
+        return true
+    }
+
+    fun postMarker(name: String, lat: Double?, lng: Double?) {
+        transitionToLoading()
+
+        if(!validateLatLng(lat, lng)) return
+
+        mapRepository.createMarker(
+            name = name,
+            lat = lat!!,
+            lng = lng!!,
+            onFailure = { error ->
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    postMarkerResult = false,
+                    postMarkerError = error
+                )
+                uiState.value = mapActivityState
+            },
+            onSuccess = { createdMarker ->
+                markers = markers.orEmpty().plus(createdMarker)
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    postMarkerResult = true,
+                    postMarkerError = null,
+                    markers = markers
+                )
+                uiState.value = mapActivityState
+            }
+        )
+    }
+
+    fun updateMarker(id: Long, name: String, lat: Double?, lng: Double?) {
+        transitionToLoading()
+
+        if(!validateLatLng(lat, lng)) return
 
         mapRepository.updateMarker(
             id = id,
             name = name,
-            lat = lat,
-            lng = lng,
+            lat = lat!!,
+            lng = lng!!,
             onFailure = { error ->
                 mapActivityState = mapActivityState.copy(
                     state = ViewState.IDLE,

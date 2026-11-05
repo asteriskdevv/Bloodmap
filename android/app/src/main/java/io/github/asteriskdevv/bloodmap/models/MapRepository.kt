@@ -103,6 +103,49 @@ class MapRepository @Inject constructor(
         }
     }
 
+    fun createMarker(
+        name: String,
+        lat: Double,
+        lng: Double,
+        onFailure: (String) -> Unit,
+        onSuccess: (Marker) -> Unit
+    ) {
+        tokenProvider.getToken { result ->
+            if(result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+            } else {
+                val idToken = result.getOrNull()
+                if (idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
+                }
+
+                val call = getMapClient().postMarker(idToken, MarkerRequest(name, lat, lng))
+                call.enqueue(object: Callback<MarkerResponse> {
+                    override fun onFailure(
+                        call: Call<MarkerResponse>,
+                        throwable: Throwable
+                    ) {
+                        onFailure(throwable.message ?: "Failed to connect to the server")
+                    }
+                    override fun onResponse(
+                        call: Call<MarkerResponse>,
+                        response: Response<MarkerResponse>
+                    ) {
+                        if(response.isSuccessful) {
+                            val body = response.body()
+                            onSuccess(body!!.toMarker())
+                        } else {
+                            val problemDetailResponse = convertToProblemDetailsResponse(response)
+                            onFailure(problemDetailResponse!!.detail)
+                        }
+                    }
+                })
+            }
+        }
+    }
+
     fun updateMarker(
         id: Long,
         name: String,

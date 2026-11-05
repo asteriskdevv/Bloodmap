@@ -1,30 +1,32 @@
 package io.github.asteriskdevv.bloodmap.activities
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
@@ -43,7 +45,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -56,6 +60,7 @@ import com.google.firebase.auth.auth
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.asteriskdevv.bloodmap.R
 import io.github.asteriskdevv.bloodmap.dtos.MapActivityState
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.Role
@@ -68,7 +73,6 @@ import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Marker
 import io.github.asteriskdevv.bloodmap.viewmodels.MapViewModel
 import kotlinx.coroutines.launch
-import java.time.Instant
 import com.google.maps.android.compose.Marker as MapMarker
 
 @AndroidEntryPoint
@@ -100,6 +104,10 @@ class MapActivity : AppCompatActivity() {
             val scheduleVerificationError = mapActivityState?.scheduledVerificationError ?: "An error occurred validating the schedule time"
             val updateMarkerResult = mapActivityState?.updateMarkerResult
             val updateMarkerError = mapActivityState?.updateMarkerError ?: "An error occurred updating the marker detail"
+            val latLngValidationResult = mapActivityState?.latLngValidationResult
+            val latLngValidationError = mapActivityState?.latLngValidationError ?: "An error occurred validating the latitude and longitude"
+            val postMarkerResult = mapActivityState?.postMarkerResult
+            val postMarkerError = mapActivityState?.postMarkerError ?: "An error occurred creating a marker"
 
             if(accountResult == false) {
                 Toast.makeText(this@MapActivity, accountError, Toast.LENGTH_SHORT).show()
@@ -119,6 +127,14 @@ class MapActivity : AppCompatActivity() {
             }
             if(updateMarkerResult == false) {
                 Toast.makeText(this@MapActivity, updateMarkerError, Toast.LENGTH_SHORT).show()
+                mapViewModel.resetResults()
+            }
+            if(latLngValidationResult == false) {
+                Toast.makeText(this@MapActivity, latLngValidationError, Toast.LENGTH_SHORT).show()
+                mapViewModel.resetResults()
+            }
+            if(postMarkerResult == false) {
+                Toast.makeText(this@MapActivity, postMarkerError, Toast.LENGTH_SHORT).show()
                 mapViewModel.resetResults()
             }
         })
@@ -151,6 +167,7 @@ class MapActivity : AppCompatActivity() {
         var selectedMarker by remember { mutableStateOf<Marker?>(null) }
         var isDonationApplicationBtnPressed by remember { mutableStateOf(false) }
         var isModifyMarkerBtnPressed by remember { mutableStateOf(false) }
+        var isCreateMarkerBtnPressed by remember { mutableStateOf(false) }
         val sheetState = rememberModalBottomSheetState()
 
         val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
@@ -158,23 +175,51 @@ class MapActivity : AppCompatActivity() {
         val markers = mapActivityState?.markers
 
         val displayMarker = selectedMarker
-        GoogleMap(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            if(markers != null && markers.count() > 0) {
-                for(serverMarker in markers) {
-                    val markerState = rememberUpdatedMarkerState()
-                    markerState.position = LatLng(serverMarker.lat, serverMarker.lng)
-                    MapMarker(
-                        state = markerState,
-                        title = serverMarker.name,
-                        onClick = {
-                            selectedMarker = serverMarker
-                            false
-                        }
-                    )
+        Box(modifier = Modifier.fillMaxSize()) {
+            GoogleMap(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if(markers != null && markers.count() > 0) {
+                    for(serverMarker in markers) {
+                        val markerState = rememberUpdatedMarkerState()
+                        markerState.position = LatLng(serverMarker.lat, serverMarker.lng)
+                        MapMarker(
+                            state = markerState,
+                            title = serverMarker.name,
+                            onClick = {
+                                selectedMarker = serverMarker
+                                false
+                            }
+                        )
+                    }
                 }
             }
+            if(account?.role == Role.ADMIN) {
+                val modifier = Modifier.align(Alignment.BottomStart)
+                CreateMarkerBtn(modifier) { isCreateMarkerBtnPressed = true }
+            }
+        }
+
+
+        if(isCreateMarkerBtnPressed) {
+            val postMarkerResult = mapActivityState?.postMarkerResult
+
+            LaunchedEffect(postMarkerResult) {
+                if(postMarkerResult == true) {
+                    isCreateMarkerBtnPressed = false
+                    mapViewModel.resetResults()
+                }
+            }
+
+            CreateMarkerDialog(
+                state = state,
+                onDismissRequest = { if(state != ViewState.LOADING) isCreateMarkerBtnPressed = false },
+                onCreateSubmit = { name, lat, lng ->
+                    val latDouble = lat.toDoubleOrNull()
+                    val lngDouble = lng.toDoubleOrNull()
+                    mapViewModel.postMarker(name, latDouble, lngDouble)
+                }
+            )
         }
 
         if(displayMarker != null) {
@@ -357,6 +402,30 @@ class MapActivity : AppCompatActivity() {
     }
 
     @Composable
+    fun CreateMarkerBtn(modifier: Modifier, onClick: () -> Unit) {
+        FilledIconButton(
+            onClick = { onClick() },
+            modifier = modifier.padding(start = 15.dp, bottom = 30.dp).size(60.dp),
+            content = {
+                Image(
+                    painter = painterResource(R.drawable.marker_create_btn),
+                    contentDescription = "Create Marker Button"
+                )
+            }
+        )
+    }
+
+    @Composable
+    fun CreationSubmitBtn(onClick: () -> Unit) {
+        Button(
+            onClick = { onClick() },
+            modifier = Modifier.fillMaxWidth().padding(top = 15.dp)
+        ) {
+            Text("Submit")
+        }
+    }
+
+    @Composable
     fun ModificationSubmitBtn(onClick: () -> Unit) {
         Button(
             onClick = { onClick() },
@@ -414,23 +483,68 @@ class MapActivity : AppCompatActivity() {
         Dialog(
             onDismissRequest = { onDismissRequest() }
         ) {
-            Box() {
-                val dateState = rememberDatePickerState()
-                val timeState = rememberTimePickerState(initialHour = 9)
+            Card(
+                shape = RoundedCornerShape(5.dp),
+                colors = CardDefaults.cardColors()
+            ) {
+                Box() {
+                    val dateState = rememberDatePickerState()
+                    val timeState = rememberTimePickerState(initialHour = 9)
 
-                Column() {
-                    Row() {
-                        DatePicker(
-                            state = dateState
-                        )
-                        TimePicker(
-                            state = timeState
-                        )
+                    Column(modifier = Modifier.padding(15.dp)) {
+                        Row() {
+                            DatePicker(
+                                state = dateState
+                            )
+                            TimePicker(
+                                state = timeState
+                            )
+                        }
+
+                        ScheduleSubmitBtn { onScheduleSubmit(dateState, timeState) }
                     }
-
-                    ScheduleSubmitBtn { onScheduleSubmit(dateState, timeState) }
+                    if(state == ViewState.LOADING) DisplayLoading()
                 }
-                if(state == ViewState.LOADING) DisplayLoading()
+            }
+        }
+    }
+
+    @Composable
+    fun CreateMarkerDialog(
+        state: ViewState?,
+        onDismissRequest: () -> Unit,
+        onCreateSubmit: (String, String, String) -> Unit
+    ) {
+        Dialog(
+            onDismissRequest = { onDismissRequest() }
+        ) {
+            Card(
+                shape = RoundedCornerShape(5.dp),
+                colors = CardDefaults.cardColors()
+            ) {
+                Box() {
+                    Column(modifier = Modifier.padding(15.dp)) {
+                        val nameField = rememberTextFieldState("")
+                        val latField = rememberTextFieldState("")
+                        val lngField = rememberTextFieldState("")
+
+                        val modifier = Modifier.fillMaxWidth()
+                        TextField(state = nameField, placeholder = { Text("Marker name") }, modifier = modifier)
+                        TextField(state = latField, placeholder = { Text("Latitude") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
+                        TextField(state = lngField, placeholder = { Text("Longitude") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
+
+                        CreationSubmitBtn {
+                            onCreateSubmit(
+                                nameField.text.toString(),
+                                latField.text.toString(),
+                                lngField.text.toString()
+                            )
+                        }
+                    }
+                    if(state == ViewState.LOADING) DisplayLoading()
+                }
             }
         }
     }
@@ -443,7 +557,7 @@ class MapActivity : AppCompatActivity() {
         onModificationSubmit: (String, String, String) -> Unit
     ) {
         Dialog(
-            onDismissRequest = { onDismissRequest() },
+            onDismissRequest = { onDismissRequest() }
         ) {
             Card(
                 shape = RoundedCornerShape(5.dp),
@@ -456,7 +570,6 @@ class MapActivity : AppCompatActivity() {
                         val lngField = rememberTextFieldState(marker.lng.toString())
 
                         val modifier = Modifier.fillMaxWidth()
-
                         TextField(state = nameField, modifier = modifier)
                         TextField(state = latField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
                         TextField(state = lngField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
@@ -472,7 +585,6 @@ class MapActivity : AppCompatActivity() {
                     if(state == ViewState.LOADING) DisplayLoading()
                 }
             }
-
         }
     }
 }

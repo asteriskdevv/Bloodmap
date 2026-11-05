@@ -27,4 +27,9 @@ interface MapService {
     fun updateMarker(
         @Header("Authorization") authorization: String, @Path("id") id: Long , @Body markerRequest: MarkerRequest
     ) : Call<MarkerResponse>
+
+    @POST("/markers")
+    fun postMarker(
+        @Header("Authorization") authorization: String, @Body markerRequest: MarkerRequest
+    ) : Call<MarkerResponse>
 }
