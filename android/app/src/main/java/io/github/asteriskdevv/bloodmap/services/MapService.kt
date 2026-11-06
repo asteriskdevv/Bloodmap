@@ -8,6 +8,7 @@ import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.Call
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -25,11 +26,16 @@ interface MapService {
 
     @PUT("/markers/{id}")
     fun updateMarker(
-        @Header("Authorization") authorization: String, @Path("id") id: Long , @Body markerRequest: MarkerRequest
+        @Header("Authorization") authorization: String, @Path("id") id: Long, @Body markerRequest: MarkerRequest
     ) : Call<MarkerResponse>
 
     @POST("/markers")
     fun postMarker(
         @Header("Authorization") authorization: String, @Body markerRequest: MarkerRequest
     ) : Call<MarkerResponse>
+
+    @DELETE("/markers/{id}")
+    fun deleteMarker(
+        @Header("Authorization") authorization: String, @Path("id") id: Long
+    ) : Call<Unit>
 }

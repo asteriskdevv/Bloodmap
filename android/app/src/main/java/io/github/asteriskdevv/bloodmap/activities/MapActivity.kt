@@ -26,7 +26,6 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
@@ -108,6 +107,8 @@ class MapActivity : AppCompatActivity() {
             val latLngValidationError = mapActivityState?.latLngValidationError ?: "An error occurred validating the latitude and longitude"
             val postMarkerResult = mapActivityState?.postMarkerResult
             val postMarkerError = mapActivityState?.postMarkerError ?: "An error occurred creating a marker"
+            val deleteMarkerResult = mapActivityState?.deleteMarkerResult
+            val deleteMarkerError = mapActivityState?.deleteMarkerError ?: "An error occurred deleting a marker"
 
             if(accountResult == false) {
                 Toast.makeText(this@MapActivity, accountError, Toast.LENGTH_SHORT).show()
@@ -135,6 +136,10 @@ class MapActivity : AppCompatActivity() {
             }
             if(postMarkerResult == false) {
                 Toast.makeText(this@MapActivity, postMarkerError, Toast.LENGTH_SHORT).show()
+                mapViewModel.resetResults()
+            }
+            if(deleteMarkerResult == false) {
+                Toast.makeText(this@MapActivity, deleteMarkerError, Toast.LENGTH_SHORT).show()
                 mapViewModel.resetResults()
             }
         })
@@ -168,6 +173,7 @@ class MapActivity : AppCompatActivity() {
         var isDonationApplicationBtnPressed by remember { mutableStateOf(false) }
         var isModifyMarkerBtnPressed by remember { mutableStateOf(false) }
         var isCreateMarkerBtnPressed by remember { mutableStateOf(false) }
+        var isDeleteMarkerBtnPressed by remember { mutableStateOf(false) }
         val sheetState = rememberModalBottomSheetState()
 
         val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
@@ -242,6 +248,9 @@ class MapActivity : AppCompatActivity() {
                 },
                 onModifyBtn = {
                     isModifyMarkerBtnPressed = true
+                },
+                onDeleteBtn = {
+                    isDeleteMarkerBtnPressed = true
                 }
             )
 
@@ -264,6 +273,26 @@ class MapActivity : AppCompatActivity() {
                         val latDouble = lat.toDoubleOrNull()
                         val lngDouble = lng.toDoubleOrNull()
                         mapViewModel.updateMarker(displayMarker.id, name, latDouble, lngDouble)
+                    }
+                )
+            }
+
+            if(isDeleteMarkerBtnPressed) {
+                val deleteMarkerResult = mapActivityState?.deleteMarkerResult
+
+                LaunchedEffect(deleteMarkerResult) {
+                    if(deleteMarkerResult == true) {
+                        isDeleteMarkerBtnPressed = false
+                        selectedMarker = null
+                        mapViewModel.resetResults()
+                    }
+                }
+
+                ConfirmDeleteMarkerDialog(
+                    state = state,
+                    onDismissRequest = { if(state != ViewState.LOADING) isDeleteMarkerBtnPressed = false },
+                    onDeleteConfirmationSubmit = {
+                        mapViewModel.deleteMarker(displayMarker.id)
                     }
                 )
             }
@@ -362,42 +391,22 @@ class MapActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun DialogDismissBtn(modifier: Modifier, onClick: () -> Unit) {
+    fun LabelledWeightBtn(label: String, modifier: Modifier, onClick: () -> Unit) {
         Button(
             onClick = { onClick() },
             modifier = modifier.buttonModifiers()
         ) {
-            Text("Close")
+            Text(label)
         }
     }
 
     @Composable
-    fun ApplyDonationBtn(modifier: Modifier, onClick: () -> Unit) {
+    fun LabelledBtn(label: String, onClick: () -> Unit) {
         Button(
             onClick = { onClick() },
-            modifier = modifier.buttonModifiers()
+            modifier = Modifier.fillMaxWidth().padding(top = 15.dp)
         ) {
-            Text("Apply")
-        }
-    }
-
-    @Composable
-    fun ScheduleSubmitBtn(onClick: () -> Unit) {
-        Button(
-            onClick = { onClick() },
-            modifier = Modifier.buttonModifiers()
-        ) {
-            Text("Submit")
-        }
-    }
-
-    @Composable
-    fun ModifyMarkerBtn(modifier: Modifier, onClick: () -> Unit) {
-        Button(
-            onClick = { onClick() },
-            modifier = modifier.buttonModifiers()
-        ) {
-            Text("Modify")
+            Text(label)
         }
     }
 
@@ -415,26 +424,6 @@ class MapActivity : AppCompatActivity() {
         )
     }
 
-    @Composable
-    fun CreationSubmitBtn(onClick: () -> Unit) {
-        Button(
-            onClick = { onClick() },
-            modifier = Modifier.fillMaxWidth().padding(top = 15.dp)
-        ) {
-            Text("Submit")
-        }
-    }
-
-    @Composable
-    fun ModificationSubmitBtn(onClick: () -> Unit) {
-        Button(
-            onClick = { onClick() },
-            modifier = Modifier.fillMaxWidth().padding(top = 15.dp)
-        ) {
-            Text("Submit")
-        }
-    }
-
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun MarkerMenu(
@@ -444,7 +433,8 @@ class MapActivity : AppCompatActivity() {
         onDismissRequest: () -> Unit,
         onDialogDismiss: () -> Unit,
         onApplicationBtn: () -> Unit,
-        onModifyBtn: () -> Unit
+        onModifyBtn: () -> Unit,
+        onDeleteBtn: () -> Unit
     ) {
         ModalBottomSheet(
             onDismissRequest = { onDismissRequest() },
@@ -454,17 +444,18 @@ class MapActivity : AppCompatActivity() {
                 DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
                 Row(modifier = Modifier.padding(horizontal = 15.dp).fillMaxWidth()) {
                     val modifier = Modifier.weight(1f).padding(horizontal = 5.dp)
-                    DialogDismissBtn(modifier) { onDialogDismiss() }
+                    LabelledWeightBtn("Close", modifier) { onDialogDismiss() }
                     if(account != null) {
                         when(account.role) {
                             Role.USER -> {
-                                ApplyDonationBtn(modifier) { onApplicationBtn() }
+                                LabelledWeightBtn("Apply", modifier) { onApplicationBtn() }
                             }
                             Role.STAFF -> {
 
                             }
                             Role.ADMIN -> {
-                                ModifyMarkerBtn(modifier) { onModifyBtn() }
+                                LabelledWeightBtn("Modify", modifier) { onModifyBtn() }
+                                LabelledWeightBtn("Delete", modifier) { onDeleteBtn() }
                             }
                         }
                     }
@@ -501,7 +492,7 @@ class MapActivity : AppCompatActivity() {
                             )
                         }
 
-                        ScheduleSubmitBtn { onScheduleSubmit(dateState, timeState) }
+                        LabelledBtn("Submit") { onScheduleSubmit(dateState, timeState) }
                     }
                     if(state == ViewState.LOADING) DisplayLoading()
                 }
@@ -535,7 +526,7 @@ class MapActivity : AppCompatActivity() {
                         TextField(state = lngField, placeholder = { Text("Longitude") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
 
-                        CreationSubmitBtn {
+                        LabelledBtn("Submit") {
                             onCreateSubmit(
                                 nameField.text.toString(),
                                 latField.text.toString(),
@@ -574,12 +565,41 @@ class MapActivity : AppCompatActivity() {
                         TextField(state = latField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
                         TextField(state = lngField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
 
-                        ModificationSubmitBtn {
+                        LabelledBtn("Submit") {
                             onModificationSubmit(
                                 nameField.text.toString(),
                                 latField.text.toString(),
                                 lngField.text.toString()
                             )
+                        }
+                    }
+                    if(state == ViewState.LOADING) DisplayLoading()
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun ConfirmDeleteMarkerDialog(
+        state: ViewState?,
+        onDismissRequest: () -> Unit,
+        onDeleteConfirmationSubmit: () -> Unit
+    ) {
+        Dialog(
+            onDismissRequest = { onDismissRequest() },
+        ) {
+            Card(
+                shape = RoundedCornerShape(5.dp),
+                colors = CardDefaults.cardColors()
+            ) {
+                Box() {
+                    Column(modifier = Modifier.padding(15.dp)) {
+                        Text("Deleting marker will rename the marker with suffix \"_deleted\", and will no longer be visible from the query.")
+                        Text("Do you confirm to delete the marker?")
+                        Row(modifier = Modifier.padding(top = 10.dp).fillMaxWidth()) {
+                            val modifier = Modifier.weight(1f).padding(horizontal = 5.dp)
+                            LabelledWeightBtn("Cancel", modifier) { onDismissRequest() }
+                            LabelledWeightBtn("Confirm", modifier) { onDeleteConfirmationSubmit() }
                         }
                     }
                     if(state == ViewState.LOADING) DisplayLoading()

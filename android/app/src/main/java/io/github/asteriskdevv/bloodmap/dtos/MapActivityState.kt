@@ -20,6 +20,8 @@ data class MapActivityState(
     val latLngValidationError: String? = null,
     val postMarkerResult: Boolean? = null,
     val postMarkerError: String? = null,
+    val deleteMarkerResult: Boolean? = null,
+    val deleteMarkerError: String? = null,
 
     val signedAccount: AccountModels? = null,
     val markers: List<Marker>? = null

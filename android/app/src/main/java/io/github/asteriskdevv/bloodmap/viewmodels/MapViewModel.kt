@@ -32,21 +32,10 @@ class MapViewModel @Inject constructor(
     }
 
     fun resetResults() {
-        mapActivityState = mapActivityState.copy(
-            getMyAccountResult = null,
-            getMyAccountError = null,
-            getAllMarkersResult = null,
-            getAllMarkersError = null,
-            postDonationResult = null,
-            postDonationError = null,
-            scheduleVerificationResult = null,
-            scheduledVerificationError = null,
-            updateMarkerResult = null,
-            updateMarkerError = null,
-            latLngValidationResult = null,
-            latLngValidationError = null,
-            postMarkerResult = null,
-            postMarkerError = null
+        mapActivityState = MapActivityState(
+            state = mapActivityState.state,
+            signedAccount = mapActivityState.signedAccount,
+            markers = mapActivityState.markers
         )
         uiState.value = mapActivityState
     }
@@ -239,6 +228,33 @@ class MapViewModel @Inject constructor(
                     state = ViewState.IDLE,
                     updateMarkerResult = true,
                     updateMarkerError = null,
+                    markers = markers
+                )
+                uiState.value = mapActivityState
+            }
+        )
+    }
+
+    fun deleteMarker(id: Long) {
+        transitionToLoading()
+
+        mapRepository.deleteMarker(
+            id = id,
+            onFailure = { error ->
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    deleteMarkerResult = false,
+                    deleteMarkerError = error
+                )
+                uiState.value = mapActivityState
+            },
+            onSuccess = {
+                markers = markers?.filterNot { it.id == id }
+
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    deleteMarkerResult = true,
+                    deleteMarkerError = null,
                     markers = markers
                 )
                 uiState.value = mapActivityState

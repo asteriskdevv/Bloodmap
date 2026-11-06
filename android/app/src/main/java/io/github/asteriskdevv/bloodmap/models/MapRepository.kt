@@ -189,6 +189,46 @@ class MapRepository @Inject constructor(
             }
         }
     }
+
+    fun deleteMarker(
+        id: Long,
+        onFailure: (String) -> Unit,
+        onSuccess: () -> Unit
+    ) {
+        tokenProvider.getToken { result ->
+            if(result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+            } else {
+                val idToken = result.getOrNull()
+                if (idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
+                }
+
+                val call = getMapClient().deleteMarker(idToken, id)
+                call.enqueue(object: Callback<Unit> {
+                    override fun onFailure(
+                        call: Call<Unit>,
+                        throwable: Throwable
+                    ) {
+                        onFailure(throwable.message ?: "Failed to connect to the server")
+                    }
+                    override fun onResponse(
+                        call: Call<Unit>,
+                        response: Response<Unit>
+                    ) {
+                        if(response.isSuccessful) {
+                            onSuccess()
+                        } else {
+                            val problemDetailResponse = convertToProblemDetailsResponse(response)
+                            onFailure(problemDetailResponse!!.detail)
+                        }
+                    }
+                })
+            }
+        }
+    }
 }
 
 // --- TokenProvider preset ---
