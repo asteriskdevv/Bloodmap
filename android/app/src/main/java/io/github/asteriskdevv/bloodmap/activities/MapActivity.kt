@@ -2,8 +2,10 @@ package io.github.asteriskdevv.bloodmap.activities
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
@@ -50,13 +52,24 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.core.content.ContextCompat
+import androidx.core.content.PermissionChecker.PERMISSION_GRANTED
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Observer
+import com.google.android.gms.location.LocationRequest.PRIORITY_BALANCED_POWER_ACCURACY
+import com.google.android.gms.location.LocationRequest.PRIORITY_HIGH_ACCURACY
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.google.maps.android.compose.CameraPositionState
+import com.google.maps.android.compose.DefaultMapProperties
 import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.R
@@ -77,6 +90,19 @@ import com.google.maps.android.compose.Marker as MapMarker
 @AndroidEntryPoint
 class MapActivity : AppCompatActivity() {
     private val mapViewModel: MapViewModel by viewModels()
+    private var isLocationPermissionGranted = mutableStateOf<Boolean>(false)
+//    private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+//        isLocationPermissionGranted.value = isGranted
+//        if(isLocationPermissionGranted.value) getCurrentLocation()
+//    }
+    private val locationPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions: Map<String, Boolean> ->
+        isLocationPermissionGranted.value =
+            (permissions.get(android.Manifest.permission.ACCESS_FINE_LOCATION) == true &&
+                    permissions.get(android.Manifest.permission.ACCESS_COARSE_LOCATION) == true)
+//        if(isLocationPermissionGranted.value) getCurrentLocation()
+    }
+    private var currentLocation = mutableStateOf<LatLng?>(null)
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,6 +113,19 @@ class MapActivity : AppCompatActivity() {
 
         mapViewModel.getMyAccount()
         mapViewModel.getAllMarkers()
+        val fineLocation = android.Manifest.permission.ACCESS_FINE_LOCATION
+        val coarseLocation = android.Manifest.permission.ACCESS_COARSE_LOCATION
+        val checkFineLocation = ContextCompat.checkSelfPermission(this@MapActivity, fineLocation)
+        val checkCoarseLocation = ContextCompat.checkSelfPermission(this@MapActivity, coarseLocation)
+
+        Log.d("Location", "IsGranted: ${(checkFineLocation != PERMISSION_GRANTED && checkCoarseLocation == PERMISSION_GRANTED)}")
+        if(checkFineLocation != PERMISSION_GRANTED && checkCoarseLocation == PERMISSION_GRANTED) {
+            locationPermissions.launch(input = arrayOf(fineLocation, coarseLocation))
+        } else {
+            isLocationPermissionGranted.value = true
+            getCurrentLocation()
+        }
+
 
         setContent {
             MapView()
@@ -145,6 +184,27 @@ class MapActivity : AppCompatActivity() {
         })
     }
 
+    fun getCurrentLocation() {
+        Log.d("Location", "Entered getCurrentLocation()")
+        val permission = android.Manifest.permission.ACCESS_COARSE_LOCATION
+        val result = ContextCompat.checkSelfPermission(this@MapActivity, permission)
+        if(result != PERMISSION_GRANTED) return
+
+        Log.d("Location", "Permission granted")
+        val cancellationToken = CancellationTokenSource().token
+        LocationServices.getFusedLocationProviderClient(this@MapActivity)
+            .getCurrentLocation(PRIORITY_HIGH_ACCURACY, cancellationToken).addOnCompleteListener { task ->
+                if(task.isSuccessful) {
+                    Log.d("Location", "Location acquired")
+                    if(task.result != null) {
+                        Log.d("Location", "Location is not null")
+                        val location = task.result
+                        currentLocation.value = LatLng(location.latitude, location.longitude)
+                    }
+                }
+            }
+    }
+
     @Composable
     fun MapView() {
         val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
@@ -170,20 +230,30 @@ class MapActivity : AppCompatActivity() {
         account: AccountModels?
     ) {
         var selectedMarker by remember { mutableStateOf<Marker?>(null) }
+        val displayMarker = selectedMarker
         var isDonationApplicationBtnPressed by remember { mutableStateOf(false) }
         var isModifyMarkerBtnPressed by remember { mutableStateOf(false) }
         var isCreateMarkerBtnPressed by remember { mutableStateOf(false) }
         var isDeleteMarkerBtnPressed by remember { mutableStateOf(false) }
         val sheetState = rememberModalBottomSheetState()
+        val location = currentLocation.value
+        val cameraPosition = if(isLocationPermissionGranted.value && location != null) {
+            rememberCameraPositionState(init = {
+                position = CameraPosition.fromLatLngZoom(location, 10f)
+            })
+        } else {
+            rememberCameraPositionState()
+        }
 
         val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
         val state = mapActivityState?.state
         val markers = mapActivityState?.markers
 
-        val displayMarker = selectedMarker
         Box(modifier = Modifier.fillMaxSize()) {
             GoogleMap(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                properties = if(isLocationPermissionGranted.value) MapProperties(isMyLocationEnabled = true) else DefaultMapProperties,
+                cameraPositionState = cameraPosition
             ) {
                 if(markers != null && markers.count() > 0) {
                     for(serverMarker in markers) {
@@ -404,7 +474,9 @@ class MapActivity : AppCompatActivity() {
     fun LabelledBtn(label: String, onClick: () -> Unit) {
         Button(
             onClick = { onClick() },
-            modifier = Modifier.fillMaxWidth().padding(top = 15.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 15.dp)
         ) {
             Text(label)
         }
@@ -414,7 +486,9 @@ class MapActivity : AppCompatActivity() {
     fun CreateMarkerBtn(modifier: Modifier, onClick: () -> Unit) {
         FilledIconButton(
             onClick = { onClick() },
-            modifier = modifier.padding(start = 15.dp, bottom = 30.dp).size(60.dp),
+            modifier = modifier
+                .padding(start = 15.dp, bottom = 30.dp)
+                .size(60.dp),
             content = {
                 Image(
                     painter = painterResource(R.drawable.marker_create_btn),
@@ -442,8 +516,12 @@ class MapActivity : AppCompatActivity() {
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
-                Row(modifier = Modifier.padding(horizontal = 15.dp).fillMaxWidth()) {
-                    val modifier = Modifier.weight(1f).padding(horizontal = 5.dp)
+                Row(modifier = Modifier
+                    .padding(horizontal = 15.dp)
+                    .fillMaxWidth()) {
+                    val modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 5.dp)
                     LabelledWeightBtn("Close", modifier) { onDialogDismiss() }
                     if(account != null) {
                         when(account.role) {
@@ -596,8 +674,12 @@ class MapActivity : AppCompatActivity() {
                     Column(modifier = Modifier.padding(15.dp)) {
                         Text("Deleting marker will rename the marker with suffix \"_deleted\", and will no longer be visible from the query.")
                         Text("Do you confirm to delete the marker?")
-                        Row(modifier = Modifier.padding(top = 10.dp).fillMaxWidth()) {
-                            val modifier = Modifier.weight(1f).padding(horizontal = 5.dp)
+                        Row(modifier = Modifier
+                            .padding(top = 10.dp)
+                            .fillMaxWidth()) {
+                            val modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 5.dp)
                             LabelledWeightBtn("Cancel", modifier) { onDismissRequest() }
                             LabelledWeightBtn("Confirm", modifier) { onDeleteConfirmationSubmit() }
                         }
