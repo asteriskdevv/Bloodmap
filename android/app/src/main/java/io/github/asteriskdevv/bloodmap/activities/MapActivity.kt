@@ -57,7 +57,6 @@ import androidx.core.content.PermissionChecker.PERMISSION_GRANTED
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Observer
-import com.google.android.gms.location.LocationRequest.PRIORITY_BALANCED_POWER_ACCURACY
 import com.google.android.gms.location.LocationRequest.PRIORITY_HIGH_ACCURACY
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.model.CameraPosition
@@ -65,7 +64,6 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
-import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.DefaultMapProperties
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
@@ -244,16 +242,24 @@ class MapActivity : AppCompatActivity() {
         } else {
             rememberCameraPositionState()
         }
+        var coordinates by remember { mutableStateOf<LatLng?>(null) }
 
         val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
         val state = mapActivityState?.state
         val markers = mapActivityState?.markers
 
+
         Box(modifier = Modifier.fillMaxSize()) {
             GoogleMap(
                 modifier = Modifier.fillMaxWidth(),
                 properties = if(isLocationPermissionGranted.value) MapProperties(isMyLocationEnabled = true) else DefaultMapProperties,
-                cameraPositionState = cameraPosition
+                cameraPositionState = cameraPosition,
+                onMapLongClick = { point ->
+                    if(account?.role == Role.ADMIN) {
+                        isCreateMarkerBtnPressed = true
+                        coordinates = point
+                    }
+                }
             ) {
                 if(markers != null && markers.count() > 0) {
                     for(serverMarker in markers) {
@@ -283,18 +289,26 @@ class MapActivity : AppCompatActivity() {
             LaunchedEffect(postMarkerResult) {
                 if(postMarkerResult == true) {
                     isCreateMarkerBtnPressed = false
+                    coordinates = null
                     mapViewModel.resetResults()
                 }
             }
 
             CreateMarkerDialog(
                 state = state,
-                onDismissRequest = { if(state != ViewState.LOADING) isCreateMarkerBtnPressed = false },
+                onDismissRequest = {
+                    if(state != ViewState.LOADING) {
+                        isCreateMarkerBtnPressed = false
+                        coordinates = null
+                    }
+
+                },
                 onCreateSubmit = { name, lat, lng ->
                     val latDouble = lat.toDoubleOrNull()
                     val lngDouble = lng.toDoubleOrNull()
                     mapViewModel.postMarker(name, latDouble, lngDouble)
-                }
+                },
+                location = coordinates
             )
         }
 
@@ -582,7 +596,8 @@ class MapActivity : AppCompatActivity() {
     fun CreateMarkerDialog(
         state: ViewState?,
         onDismissRequest: () -> Unit,
-        onCreateSubmit: (String, String, String) -> Unit
+        onCreateSubmit: (String, String, String) -> Unit,
+        location: LatLng? = null
     ) {
         Dialog(
             onDismissRequest = { onDismissRequest() }
@@ -594,10 +609,11 @@ class MapActivity : AppCompatActivity() {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
                         val nameField = rememberTextFieldState("")
-                        val latField = rememberTextFieldState("")
-                        val lngField = rememberTextFieldState("")
+                        val latField = rememberTextFieldState(location?.latitude?.toString() ?: "")
+                        val lngField = rememberTextFieldState(location?.longitude?.toString() ?: "")
 
                         val modifier = Modifier.fillMaxWidth()
+                        Text("Click map for one second to create marker with its latitude and longitude")
                         TextField(state = nameField, placeholder = { Text("Marker name") }, modifier = modifier)
                         TextField(state = latField, placeholder = { Text("Latitude") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
