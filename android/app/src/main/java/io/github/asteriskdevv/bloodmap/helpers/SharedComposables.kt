@@ -239,10 +239,9 @@ fun ViewMenuButton(drawerState: DrawerState, onClick: () -> Unit) {
 }
 
 @Composable
-fun DisplayLoading() {
+fun DisplayLoading(modifier: Modifier = Modifier.fillMaxSize()) {
     Box(
-        modifier = Modifier
-            .fillMaxSize()
+        modifier = modifier
             .background(Color.Black.copy(alpha = 0.5f))
             .pointerInput(Unit) {
                 awaitPointerEventScope {

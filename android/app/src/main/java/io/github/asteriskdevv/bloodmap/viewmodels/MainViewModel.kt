@@ -98,6 +98,7 @@ class MainViewModel @Inject constructor(
                 uiState.value = mainActivityState
             },
             onSuccess = {
+                authRepository.clearAccountCache()
                 getMyAccount()
                 mainActivityState = mainActivityState.copy(
                     state = ViewState.IDLE,

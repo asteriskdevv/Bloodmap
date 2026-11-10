@@ -261,4 +261,55 @@ class MapViewModel @Inject constructor(
             }
         )
     }
+
+    fun assignMarker(id: Long) {
+        transitionToLoading()
+
+        mapRepository.assignMarker(
+            id = id,
+            onFailure = { error ->
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    assignMarkerResult = false,
+                    assignMarkerError = error
+                )
+                uiState.value = mapActivityState
+            },
+            onSuccess = {
+                authRepository.clearAccountCache()
+                getMyAccount()
+
+                mapActivityState = mapActivityState.copy(
+                    assignMarkerResult = true,
+                    assignMarkerError = null
+                )
+                uiState.value = mapActivityState
+            }
+        )
+    }
+
+    fun unassignMarker() {
+        transitionToLoading()
+
+        mapRepository.unassignMarker(
+            onFailure = { error ->
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    unassignMarkerResult = false,
+                    unassignMarkerError = error
+                )
+                uiState.value = mapActivityState
+            },
+            onSuccess = {
+                authRepository.clearAccountCache()
+                getMyAccount()
+
+                mapActivityState = mapActivityState.copy(
+                    unassignMarkerResult = true,
+                    unassignMarkerError = null
+                )
+                uiState.value = mapActivityState
+            }
+        )
+    }
 }

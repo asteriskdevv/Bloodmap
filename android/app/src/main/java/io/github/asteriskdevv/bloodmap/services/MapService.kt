@@ -1,5 +1,6 @@
 package io.github.asteriskdevv.bloodmap.services
 
+import io.github.asteriskdevv.bloodmap.dtos.AssignedMarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.DonationCreateRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerResponse
@@ -37,5 +38,15 @@ interface MapService {
     @DELETE("/markers/{id}")
     fun deleteMarker(
         @Header("Authorization") authorization: String, @Path("id") id: Long
+    ) : Call<Unit>
+
+    @PUT("/me/assigned-marker")
+    fun assignMarker(
+        @Header("Authorization") authorization: String, @Body assignedMarkerRequest: AssignedMarkerRequest
+    ) : Call<Unit>
+
+    @DELETE("/me/assigned-marker")
+    fun unassignMarker(
+        @Header("Authorization") authorization: String
     ) : Call<Unit>
 }

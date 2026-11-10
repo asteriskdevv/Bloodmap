@@ -35,6 +35,10 @@ class AuthRepository @Inject constructor(
         donations = null
     }
 
+    fun clearAccountCache() {
+        accountResponse = null
+    }
+
     fun loginFirebase(
         email: String,
         password: String,
@@ -230,7 +234,6 @@ class AuthRepository @Inject constructor(
                         response: Response<Unit>
                     ) {
                         if(response.isSuccessful) {
-                            accountResponse = null
                             onSuccess()
                         }
                         else {

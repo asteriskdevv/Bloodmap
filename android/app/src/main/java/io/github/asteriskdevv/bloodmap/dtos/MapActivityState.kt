@@ -22,6 +22,12 @@ data class MapActivityState(
     val postMarkerError: String? = null,
     val deleteMarkerResult: Boolean? = null,
     val deleteMarkerError: String? = null,
+    val assignMarkerResult: Boolean? = null,
+    val assignMarkerError: String? = null,
+    val refreshAccountResult: Boolean? = null,
+    val refreshAccountError: String? = null,
+    val unassignMarkerResult: Boolean? = null,
+    val unassignMarkerError: String? = null,
 
     val signedAccount: AccountModels? = null,
     val markers: List<Marker>? = null

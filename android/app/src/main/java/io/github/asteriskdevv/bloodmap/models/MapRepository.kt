@@ -2,6 +2,7 @@ package io.github.asteriskdevv.bloodmap.models
 
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import io.github.asteriskdevv.bloodmap.dtos.AssignedMarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.DonationCreateRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerResponse
@@ -207,6 +208,85 @@ class MapRepository @Inject constructor(
                 }
 
                 val call = getMapClient().deleteMarker(idToken, id)
+                call.enqueue(object: Callback<Unit> {
+                    override fun onFailure(
+                        call: Call<Unit>,
+                        throwable: Throwable
+                    ) {
+                        onFailure(throwable.message ?: "Failed to connect to the server")
+                    }
+                    override fun onResponse(
+                        call: Call<Unit>,
+                        response: Response<Unit>
+                    ) {
+                        if(response.isSuccessful) {
+                            onSuccess()
+                        } else {
+                            val problemDetailResponse = convertToProblemDetailsResponse(response)
+                            onFailure(problemDetailResponse!!.detail)
+                        }
+                    }
+                })
+            }
+        }
+    }
+
+    fun assignMarker(
+        id: Long,
+        onFailure: (String) -> Unit,
+        onSuccess: () -> Unit
+    ) {
+        tokenProvider.getToken { result ->
+            if(result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+            } else {
+                val idToken = result.getOrNull()
+                if (idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
+                }
+
+                val call = getMapClient().assignMarker(idToken, AssignedMarkerRequest(id))
+                call.enqueue(object: Callback<Unit> {
+                    override fun onFailure(
+                        call: Call<Unit>,
+                        throwable: Throwable
+                    ) {
+                        onFailure(throwable.message ?: "Failed to connect to the server")
+                    }
+                    override fun onResponse(
+                        call: Call<Unit>,
+                        response: Response<Unit>
+                    ) {
+                        if(response.isSuccessful) {
+                            onSuccess()
+                        } else {
+                            val problemDetailResponse = convertToProblemDetailsResponse(response)
+                            onFailure(problemDetailResponse!!.detail)
+                        }
+                    }
+                })
+            }
+        }
+    }
+
+    fun unassignMarker(
+        onFailure: (String) -> Unit,
+        onSuccess: () -> Unit
+    ) {
+        tokenProvider.getToken { result ->
+            if(result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+            } else {
+                val idToken = result.getOrNull()
+                if (idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
+                }
+
+                val call = getMapClient().unassignMarker(idToken)
                 call.enqueue(object: Callback<Unit> {
                     override fun onFailure(
                         call: Call<Unit>,

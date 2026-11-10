@@ -80,7 +80,10 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.models.AccountModels
+import io.github.asteriskdevv.bloodmap.models.Admin
 import io.github.asteriskdevv.bloodmap.models.Marker
+import io.github.asteriskdevv.bloodmap.models.Staff
+import io.github.asteriskdevv.bloodmap.models.User
 import io.github.asteriskdevv.bloodmap.viewmodels.MapViewModel
 import kotlinx.coroutines.launch
 import com.google.maps.android.compose.Marker as MapMarker
@@ -89,15 +92,10 @@ import com.google.maps.android.compose.Marker as MapMarker
 class MapActivity : AppCompatActivity() {
     private val mapViewModel: MapViewModel by viewModels()
     private var isLocationPermissionGranted = mutableStateOf<Boolean>(false)
-//    private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-//        isLocationPermissionGranted.value = isGranted
-//        if(isLocationPermissionGranted.value) getCurrentLocation()
-//    }
     private val locationPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions: Map<String, Boolean> ->
         isLocationPermissionGranted.value =
             (permissions.get(android.Manifest.permission.ACCESS_FINE_LOCATION) == true &&
                     permissions.get(android.Manifest.permission.ACCESS_COARSE_LOCATION) == true)
-//        if(isLocationPermissionGranted.value) getCurrentLocation()
     }
     private var currentLocation = mutableStateOf<LatLng?>(null)
 
@@ -146,6 +144,10 @@ class MapActivity : AppCompatActivity() {
             val postMarkerError = mapActivityState?.postMarkerError ?: "An error occurred creating a marker"
             val deleteMarkerResult = mapActivityState?.deleteMarkerResult
             val deleteMarkerError = mapActivityState?.deleteMarkerError ?: "An error occurred deleting a marker"
+            val assignMarkerResult = mapActivityState?.assignMarkerResult
+            val assignMarkerError = mapActivityState?.assignMarkerError ?: "An error occurred assigning self to a marker"
+            val unassignMarkerResult = mapActivityState?.unassignMarkerResult
+            val unassignMarkerError = mapActivityState?.unassignMarkerError ?: "An error occurred removing assigned marker"
 
             if(accountResult == false) {
                 Toast.makeText(this@MapActivity, accountError, Toast.LENGTH_SHORT).show()
@@ -177,6 +179,14 @@ class MapActivity : AppCompatActivity() {
             }
             if(deleteMarkerResult == false) {
                 Toast.makeText(this@MapActivity, deleteMarkerError, Toast.LENGTH_SHORT).show()
+                mapViewModel.resetResults()
+            }
+            if(assignMarkerResult == false) {
+                Toast.makeText(this@MapActivity, assignMarkerError, Toast.LENGTH_SHORT).show()
+                mapViewModel.resetResults()
+            }
+            if(unassignMarkerResult == false) {
+                Toast.makeText(this@MapActivity, unassignMarkerError, Toast.LENGTH_SHORT).show()
                 mapViewModel.resetResults()
             }
         })
@@ -315,6 +325,7 @@ class MapActivity : AppCompatActivity() {
         if(displayMarker != null) {
             val scope = rememberCoroutineScope()
             MarkerMenu(
+                state = state,
                 sheetState = sheetState,
                 displayMarker = displayMarker,
                 account = account,
@@ -330,6 +341,12 @@ class MapActivity : AppCompatActivity() {
                 onApplicationBtn = {
                     isDonationApplicationBtnPressed = true
                 },
+                onAssignBtn = {
+                    mapViewModel.assignMarker(displayMarker.id)
+                },
+                onUnassignBtn = {
+                    mapViewModel.unassignMarker()
+                },
                 onModifyBtn = {
                     isModifyMarkerBtnPressed = true
                 },
@@ -337,6 +354,44 @@ class MapActivity : AppCompatActivity() {
                     isDeleteMarkerBtnPressed = true
                 }
             )
+
+            val assignMarkerResult = mapActivityState?.assignMarkerResult
+            LaunchedEffect(assignMarkerResult) {
+                if(assignMarkerResult == true) {
+                    mapViewModel.resetResults()
+                }
+            }
+
+            val unassignMarkerResult = mapActivityState?.unassignMarkerResult
+            LaunchedEffect(unassignMarkerResult) {
+                if(unassignMarkerResult == true) {
+                    mapViewModel.resetResults()
+                }
+            }
+
+            if(isDonationApplicationBtnPressed) {
+                val postDonationResult = mapActivityState?.postDonationResult
+
+                LaunchedEffect(postDonationResult) {
+                    if(postDonationResult == true) {
+                        isDonationApplicationBtnPressed = false
+                        mapViewModel.resetResults()
+                    }
+                }
+
+                DonationApplicationDialog(
+                    state = state,
+                    onDismissRequest = {
+                        if(state != ViewState.LOADING) isDonationApplicationBtnPressed = false
+                    },
+                    onScheduleSubmit = { dateState, timeState ->
+                        val scheduledAt = mapViewModel.verifySchedule(dateState, timeState)
+                        if(scheduledAt != null) {
+                            mapViewModel.applyDonation(displayMarker.id, scheduledAt)
+                        }
+                    }
+                )
+            }
 
             if(isModifyMarkerBtnPressed) {
                 val updateMarkerResult = mapActivityState?.updateMarkerResult
@@ -380,30 +435,6 @@ class MapActivity : AppCompatActivity() {
                     }
                 )
             }
-        }
-
-        if(isDonationApplicationBtnPressed) {
-            val postDonationResult = mapActivityState?.postDonationResult
-
-            LaunchedEffect(postDonationResult) {
-                if(postDonationResult == true) {
-                    isDonationApplicationBtnPressed = false
-                    mapViewModel.resetResults()
-                }
-            }
-
-            DonationApplicationDialog(
-                state = state,
-                onDismissRequest = {
-                    if(state != ViewState.LOADING) isDonationApplicationBtnPressed = false
-                },
-                onScheduleSubmit = { dateState, timeState ->
-                    val scheduledAt = mapViewModel.verifySchedule(dateState, timeState)
-                    if(scheduledAt != null && displayMarker != null) {
-                        mapViewModel.applyDonation(displayMarker.id, scheduledAt)
-                    }
-                }
-            )
         }
     }
 
@@ -515,44 +546,54 @@ class MapActivity : AppCompatActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun MarkerMenu(
+        state: ViewState?,
         sheetState: SheetState,
         displayMarker: Marker,
         account: AccountModels?,
         onDismissRequest: () -> Unit,
         onDialogDismiss: () -> Unit,
         onApplicationBtn: () -> Unit,
+        onAssignBtn: () -> Unit,
+        onUnassignBtn: () -> Unit,
         onModifyBtn: () -> Unit,
         onDeleteBtn: () -> Unit
     ) {
         ModalBottomSheet(
-            onDismissRequest = { onDismissRequest() },
+            onDismissRequest = { if(state != ViewState.LOADING) onDismissRequest() },
             sheetState = sheetState
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
-                Row(modifier = Modifier
-                    .padding(horizontal = 15.dp)
-                    .fillMaxWidth()) {
-                    val modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 5.dp)
-                    LabelledWeightBtn("Close", modifier) { onDialogDismiss() }
-                    if(account != null) {
-                        when(account.role) {
-                            Role.USER -> {
-                                LabelledWeightBtn("Apply", modifier) { onApplicationBtn() }
-                            }
-                            Role.STAFF -> {
-
-                            }
-                            Role.ADMIN -> {
-                                LabelledWeightBtn("Modify", modifier) { onModifyBtn() }
-                                LabelledWeightBtn("Delete", modifier) { onDeleteBtn() }
+            Box() {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
+                    Row(modifier = Modifier
+                        .padding(horizontal = 15.dp)
+                        .fillMaxWidth()) {
+                        val modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 5.dp)
+                        LabelledWeightBtn("Close", modifier) { onDialogDismiss() }
+                        if(account != null) {
+                            when(account) {
+                                is User -> {
+                                    LabelledWeightBtn("Apply", modifier) { onApplicationBtn() }
+                                }
+                                is Staff -> {
+                                    if(account.assignedMarkerName == null) LabelledWeightBtn("Assign myself", modifier) { onAssignBtn() }
+                                    else {
+                                        if(account.assignedMarkerName == displayMarker.name) LabelledWeightBtn("Unassign myself", modifier) { onUnassignBtn() }
+                                    }
+                                }
+                                is Admin -> {
+                                    LabelledWeightBtn("Modify", modifier) { onModifyBtn() }
+                                    LabelledWeightBtn("Delete", modifier) { onDeleteBtn() }
+                                }
                             }
                         }
                     }
                 }
+                if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
             }
+
         }
     }
 
