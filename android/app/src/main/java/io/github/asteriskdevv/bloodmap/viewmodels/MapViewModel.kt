@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.dtos.MapActivityState
+import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.isValidLatitude
 import io.github.asteriskdevv.bloodmap.helpers.isValidLongitude
@@ -307,6 +308,37 @@ class MapViewModel @Inject constructor(
                 mapActivityState = mapActivityState.copy(
                     unassignMarkerResult = true,
                     unassignMarkerError = null
+                )
+                uiState.value = mapActivityState
+            }
+        )
+    }
+
+    fun modifyShortages(id: Long, shortages: Set<BloodType>) {
+        transitionToLoading()
+
+        mapRepository.modifyShortages(
+            id = id,
+            shortages = shortages,
+            onFailure = { error ->
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    modifyShortagesResult = false,
+                    modifyShortagesError = error
+                )
+                uiState.value = mapActivityState
+            },
+            onSuccess = {
+                markers = markers?.map { marker ->
+                    if(marker.id == id) Marker(marker.id, marker.name, marker.lat, marker.lng, shortages)
+                    else marker
+                }
+
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    modifyShortagesResult = true,
+                    modifyShortagesError = null,
+                    markers = markers
                 )
                 uiState.value = mapActivityState
             }

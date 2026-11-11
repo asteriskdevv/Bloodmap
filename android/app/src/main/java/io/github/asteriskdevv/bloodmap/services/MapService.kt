@@ -4,6 +4,7 @@ import io.github.asteriskdevv.bloodmap.dtos.AssignedMarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.DonationCreateRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerResponse
+import io.github.asteriskdevv.bloodmap.dtos.ShortageRequest
 import io.github.asteriskdevv.bloodmap.models.Marker
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -48,5 +49,10 @@ interface MapService {
     @DELETE("/me/assigned-marker")
     fun unassignMarker(
         @Header("Authorization") authorization: String
+    ) : Call<Unit>
+
+    @PUT("/markers/{id}/shortages")
+    fun putShortages(
+        @Header("Authorization") authorization: String, @Path("id") id: Long, @Body shortageRequest: ShortageRequest
     ) : Call<Unit>
 }

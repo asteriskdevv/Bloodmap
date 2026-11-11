@@ -28,6 +28,8 @@ data class MapActivityState(
     val refreshAccountError: String? = null,
     val unassignMarkerResult: Boolean? = null,
     val unassignMarkerError: String? = null,
+    val modifyShortagesResult: Boolean? = null,
+    val modifyShortagesError: String? = null,
 
     val signedAccount: AccountModels? = null,
     val markers: List<Marker>? = null
