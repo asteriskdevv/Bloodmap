@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.asteriskdevv.bloodmap.dtos.MainActivityState
+import io.github.asteriskdevv.bloodmap.StateObjects.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
@@ -84,11 +85,12 @@ class DonationHistoryActivity : AppCompatActivity() {
                     )
                 }
             } else if(donations != null) {
-                items(
+                itemsIndexed(
                     items = donations,
-                    key = { donation -> donation.id }
-                ) { donation ->
+                    key = { index: Int, donation: Donation -> donation.id }
+                ) { index, donation ->
                     Column(modifier = Modifier.fillMaxWidth()) {
+                        if(index != 0) HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
                         DisplayRows("Donor name", donation.donorName)
                         DisplayRows("Donation status", donation.donationStatus.toString())
                         if(donation.donatedAt != null && donation.donationStatus == DonationStatus.DONE) {
@@ -98,7 +100,6 @@ class DonationHistoryActivity : AppCompatActivity() {
                             val formattedSchedule = formatter.format(donation.scheduledAt)
                             DisplayRows("Scheduled at", formattedSchedule)
                         }
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
                     }
                 }
             }

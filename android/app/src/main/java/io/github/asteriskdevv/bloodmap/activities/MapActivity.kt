@@ -2,7 +2,6 @@ package io.github.asteriskdevv.bloodmap.activities
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -56,6 +55,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker.PERMISSION_GRANTED
@@ -76,13 +76,14 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.R
-import io.github.asteriskdevv.bloodmap.dtos.MapActivityState
+import io.github.asteriskdevv.bloodmap.StateObjects.MapActivityState
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
+import io.github.asteriskdevv.bloodmap.helpers.bottomSheetButtonsModifiers
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Admin
@@ -353,6 +354,11 @@ class MapActivity : AppCompatActivity() {
                 onShortagesModificationBtn = {
                     isShortagesBtnPressed = true
                 },
+                onReservationsBtn = {
+                    val intent = Intent(this@MapActivity, ReservationActivity::class.java)
+                    intent.putExtra("markerId", displayMarker.id)
+                    startActivity(intent)
+                },
                 onModifyBtn = {
                     isModifyMarkerBtnPressed = true
                 },
@@ -532,9 +538,9 @@ class MapActivity : AppCompatActivity() {
     fun LabelledWeightBtn(label: String, modifier: Modifier, onClick: () -> Unit) {
         Button(
             onClick = { onClick() },
-            modifier = modifier.buttonModifiers()
+            modifier = modifier.bottomSheetButtonsModifiers()
         ) {
-            Text(label)
+            Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
         }
     }
 
@@ -546,7 +552,7 @@ class MapActivity : AppCompatActivity() {
                 .fillMaxWidth()
                 .padding(top = 15.dp)
         ) {
-            Text(label)
+            Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
         }
     }
 
@@ -578,6 +584,7 @@ class MapActivity : AppCompatActivity() {
         onAssignBtn: () -> Unit,
         onUnassignBtn: () -> Unit,
         onShortagesModificationBtn: () -> Unit,
+        onReservationsBtn: () -> Unit,
         onModifyBtn: () -> Unit,
         onDeleteBtn: () -> Unit
     ) {
@@ -588,12 +595,14 @@ class MapActivity : AppCompatActivity() {
             Box() {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
-                    Row(modifier = Modifier
+                    Row(
+                        modifier = Modifier
                         .padding(horizontal = 15.dp)
-                        .fillMaxWidth()) {
+                        .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
                         val modifier = Modifier
                             .weight(1f)
-                            .padding(horizontal = 5.dp)
                         if(account != null) {
                             when(account) {
                                 is User -> {
@@ -607,6 +616,7 @@ class MapActivity : AppCompatActivity() {
                                         if(account.assignedMarkerName == displayMarker.name) {
                                             LabelledWeightBtn("Unassign myself", modifier) { onUnassignBtn() }
                                             LabelledWeightBtn("Modify Shorts", modifier) { onShortagesModificationBtn() }
+                                            LabelledWeightBtn("Reservations", modifier) { onReservationsBtn() }
                                         }
                                     }
                                 }

@@ -5,6 +5,7 @@ import io.github.asteriskdevv.bloodmap.dtos.DonationCreateRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerResponse
 import io.github.asteriskdevv.bloodmap.dtos.ShortageRequest
+import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.models.Marker
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -14,6 +15,10 @@ import retrofit2.http.DELETE
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Date
 
 interface MapService {
     @GET("/markers")
@@ -55,4 +60,10 @@ interface MapService {
     fun putShortages(
         @Header("Authorization") authorization: String, @Path("id") id: Long, @Body shortageRequest: ShortageRequest
     ) : Call<Unit>
+
+    @GET("/markers/{id}/donations")
+    fun getReservations(
+        @Header("Authorization") authorization: String, @Path("id") id: Long,
+        @Query("date") date: LocalDate, @Query("zone") zone: ZoneId
+    ) : Call<List<Donation>>
 }

@@ -16,6 +16,9 @@ import javax.inject.Inject
 import retrofit2.Callback
 import retrofit2.Response
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Date
 
 class MapRepository @Inject constructor(
     private val tokenProvider: TokenProvider
@@ -52,9 +55,7 @@ class MapRepository @Inject constructor(
                         if(response.isSuccessful) {
                             val body = response.body()
                             if(body == null) onFailure("An empty response was returned")
-                            else {
-                                onSuccess(body)
-                            }
+                            else onSuccess(body)
                         } else {
                             val problemDetailResponse = convertToProblemDetailsResponse(response)
                             onFailure(problemDetailResponse!!.detail)
@@ -343,6 +344,50 @@ class MapRepository @Inject constructor(
                     ) {
                         if(response.isSuccessful) {
                             onSuccess()
+                        } else {
+                            val problemDetailResponse = convertToProblemDetailsResponse(response)
+                            onFailure(problemDetailResponse!!.detail)
+                        }
+                    }
+                })
+            }
+        }
+    }
+
+    fun getReservations(
+        id: Long,
+        date: LocalDate,
+        zone: ZoneId,
+        onFailure: (String) -> Unit,
+        onSuccess: (List<Donation>) -> Unit
+    ) {
+        tokenProvider.getToken { result ->
+            if(result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+            } else {
+                val idToken = result.getOrNull()
+                if (idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
+                }
+
+                val call = getMapClient().getReservations(idToken, id, date, zone)
+                call.enqueue(object: Callback<List<Donation>> {
+                    override fun onFailure(
+                        call: Call<List<Donation>>,
+                        throwable: Throwable
+                    ) {
+                        onFailure(throwable.message ?: "Failed to connect to the server")
+                    }
+                    override fun onResponse(
+                        call: Call<List<Donation>>,
+                        response: Response<List<Donation>>
+                    ) {
+                        if(response.isSuccessful) {
+                            val body = response.body()
+                            if(body == null) onFailure("An empty response was returned")
+                            else onSuccess(body)
                         } else {
                             val problemDetailResponse = convertToProblemDetailsResponse(response)
                             onFailure(problemDetailResponse!!.detail)
