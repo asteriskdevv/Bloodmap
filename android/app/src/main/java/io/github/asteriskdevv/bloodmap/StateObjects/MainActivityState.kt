@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap.dtos
+package io.github.asteriskdevv.bloodmap.StateObjects
 
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AccountModels

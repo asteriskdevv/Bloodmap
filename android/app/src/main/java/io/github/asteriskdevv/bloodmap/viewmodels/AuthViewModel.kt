@@ -3,7 +3,7 @@ package io.github.asteriskdevv.bloodmap.viewmodels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.asteriskdevv.bloodmap.dtos.AuthActivityState
+import io.github.asteriskdevv.bloodmap.StateObjects.AuthActivityState
 import io.github.asteriskdevv.bloodmap.enums.RegistrationResult
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.isLongerThanMinimumLength

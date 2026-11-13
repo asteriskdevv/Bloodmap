@@ -43,7 +43,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.R
-import io.github.asteriskdevv.bloodmap.dtos.AuthActivityState
+import io.github.asteriskdevv.bloodmap.StateObjects.AuthActivityState
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
