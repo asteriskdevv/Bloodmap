@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DismissibleDrawerSheet
 import androidx.compose.material3.DismissibleNavigationDrawer
@@ -278,6 +279,28 @@ fun DisplayRows(
                 .padding(end = 15.dp),
             textAlign = TextAlign.End
         )
+    }
+}
+
+@Composable
+fun LabelledBtn(label: String, modifier: Modifier = Modifier,  onClick: () -> Unit) {
+    Button(
+        onClick = { onClick() },
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 15.dp)
+    ) {
+        Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
+    }
+}
+
+@Composable
+fun LabelledWeightBtn(label: String, modifier: Modifier, onClick: () -> Unit) {
+    Button(
+        onClick = { onClick() },
+        modifier = modifier.bottomSheetButtonsModifiers()
+    ) {
+        Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
     }
 }
 

@@ -16,13 +16,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,6 +38,7 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDrawerState
@@ -82,6 +86,8 @@ import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
+import io.github.asteriskdevv.bloodmap.helpers.LabelledBtn
+import io.github.asteriskdevv.bloodmap.helpers.LabelledWeightBtn
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
 import io.github.asteriskdevv.bloodmap.helpers.bottomSheetButtonsModifiers
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
@@ -391,18 +397,27 @@ class MapActivity : AppCompatActivity() {
                     }
                 }
 
-                DonationApplicationDialog(
+                DateTimeSelectionDialog(
                     state = state,
-                    onDismissRequest = {
-                        if(state != ViewState.LOADING) isDonationApplicationBtnPressed = false
-                    },
-                    onScheduleSubmit = { dateState, timeState ->
-                        val scheduledAt = mapViewModel.verifySchedule(dateState, timeState)
-                        if(scheduledAt != null) {
-                            mapViewModel.applyDonation(displayMarker.id, scheduledAt)
-                        }
+                    onDismissRequest = { if(state != ViewState.LOADING) isDonationApplicationBtnPressed = false },
+                    onSubmit = { date, time ->
+                        val scheduledAt = mapViewModel.verifySchedule(date, time)
+                        if(scheduledAt != null) mapViewModel.applyDonation(displayMarker.id, scheduledAt)
                     }
                 )
+
+//                DonationApplicationDialog(
+//                    state = state,
+//                    onDismissRequest = {
+//                        if(state != ViewState.LOADING) isDonationApplicationBtnPressed = false
+//                    },
+//                    onScheduleSubmit = { dateState, timeState ->
+//                        val scheduledAt = mapViewModel.verifySchedule(dateState, timeState)
+//                        if(scheduledAt != null) {
+//                            mapViewModel.applyDonation(displayMarker.id, scheduledAt)
+//                        }
+//                    }
+//                )
             }
 
             if(isModifyMarkerBtnPressed) {
@@ -535,28 +550,6 @@ class MapActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun LabelledWeightBtn(label: String, modifier: Modifier, onClick: () -> Unit) {
-        Button(
-            onClick = { onClick() },
-            modifier = modifier.bottomSheetButtonsModifiers()
-        ) {
-            Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
-        }
-    }
-
-    @Composable
-    fun LabelledBtn(label: String, onClick: () -> Unit) {
-        Button(
-            onClick = { onClick() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 15.dp)
-        ) {
-            Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
-        }
-    }
-
-    @Composable
     fun CreateMarkerBtn(modifier: Modifier, onClick: () -> Unit) {
         FilledIconButton(
             onClick = { onClick() },
@@ -636,38 +629,83 @@ class MapActivity : AppCompatActivity() {
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun DonationApplicationDialog(
+    fun DateTimeSelectionDialog(
         state: ViewState?,
         onDismissRequest: () -> Unit,
-        onScheduleSubmit: (DatePickerState, TimePickerState) -> Unit,
+        onSubmit: (DatePickerState, TimePickerState) -> Unit,
     ) {
-        Dialog(
-            onDismissRequest = { onDismissRequest() }
-        ) {
-            Card(
-                shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+        var phase by remember { mutableStateOf(false) }
+        val dateState = rememberDatePickerState()
+        val timeState = rememberTimePickerState(initialHour = 9)
+        val modifier = Modifier.padding(start = 15.dp, end = 9.dp, bottom = 7.dp)
+        if(!phase) {
+            DatePickerDialog(
+                onDismissRequest = { onDismissRequest() },
+                confirmButton = {
+                    LabelledBtn("Submit", modifier) {
+                        if(state == ViewState.IDLE) {
+                            if(dateState.selectedDateMillis != null) phase = true
+                            else Toast.makeText(this@MapActivity, "Date is not selected", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
             ) {
                 Box() {
-                    val dateState = rememberDatePickerState()
-                    val timeState = rememberTimePickerState(initialHour = 9)
+                    DatePicker(dateState)
+                    if(state == ViewState.IDLE) DisplayLoading(modifier = Modifier.matchParentSize())
+                }
 
-                    Column(modifier = Modifier.padding(15.dp)) {
-                        Row() {
-                            DatePicker(
-                                state = dateState
-                            )
-                            TimePicker(
-                                state = timeState
-                            )
-                        }
-
-                        LabelledBtn("Submit") { onScheduleSubmit(dateState, timeState) }
+            }
+        } else {
+            TimePickerDialog(
+                onDismissRequest = { onDismissRequest() },
+                confirmButton = {
+                    LabelledBtn("Submit", modifier) {
+                        if(state == ViewState.LOADING) onSubmit(dateState, timeState)
                     }
+                },
+                title = { Text("Select a time for schedule") }
+            ) {
+                Box() {
+                    TimePicker(timeState)
                     if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
                 }
             }
         }
+
+//        if(!phase) {
+//            Dialog(onDismissRequest = { onDismissRequest() }) {
+//                Card(
+//                    shape = RoundedCornerShape(5.dp),
+//                    colors = CardDefaults.cardColors()
+//                ) {
+//                    Box() {
+//                        Column() {
+//                            DatePicker(dateState)
+//                            LabelledBtn("Next") {
+//                                if(dateState.selectedDateMillis != null) phase = true
+//                                else Toast.makeText(this@MapActivity, "Date is not selected", Toast.LENGTH_SHORT).show()
+//                            }
+//                        }
+//                    }
+//                }
+//            }
+//        } else {
+//            Dialog(onDismissRequest = { onDismissRequest() }) {
+//                Card(
+//                    shape = RoundedCornerShape(5.dp),
+//                    colors = CardDefaults.cardColors()
+//                ) {
+//                    Box() {
+//                        Column() {
+//                            TimePicker(timeState)
+//                            LabelledBtn("Submit") { onSubmit(dateState, timeState) }
+//                        }
+//                        if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
+//                    }
+//                }
+//            }
+//        }
     }
 
     @Composable
