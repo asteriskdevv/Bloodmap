@@ -24,7 +24,7 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun resetAuthResults() {
+    fun resetResults() {
         authActivityState = authActivityState.resetResults()
         uiState.value = authActivityState
     }

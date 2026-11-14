@@ -73,7 +73,7 @@ class RegisterActivity : AppCompatActivity() {
                 RegistrationResult.REGISTRATION_FAILED -> {
                     if(registerError != null) {
                         Toast.makeText(this@RegisterActivity, registerError, Toast.LENGTH_LONG).show()
-                        authViewModel.resetAuthResults()
+                        authViewModel.resetResults()
                     }
                 }
                 RegistrationResult.FORCE_REFRESH_FAILED -> {

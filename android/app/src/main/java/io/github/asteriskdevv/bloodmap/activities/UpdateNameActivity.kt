@@ -61,10 +61,10 @@ class UpdateNameActivity : AppCompatActivity() {
             } else {
                 if(updateError != null) {
                     Toast.makeText(this@UpdateNameActivity, updateError, Toast.LENGTH_LONG).show()
-                    authViewModel.resetAuthResults()
+                    authViewModel.resetResults()
                 } else if(forceRefreshError != null) {
                     Toast.makeText(this@UpdateNameActivity, forceRefreshError, Toast.LENGTH_LONG).show()
-                    authViewModel.resetAuthResults()
+                    authViewModel.resetResults()
                 }
             }
         })

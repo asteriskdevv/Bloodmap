@@ -70,17 +70,15 @@ class LoginActivity : AppCompatActivity() {
 
         authViewModel.uiState.observe(this@LoginActivity, Observer { authActivityState ->
             val loginResult = authActivityState?.loginResult
-            val loginError = authActivityState?.loginError
+            val loginError = authActivityState?.loginError ?: "An error occurred logging in to the server"
 
             if(loginResult == true) {
                 val intent = Intent(this@LoginActivity, MainActivity::class.java)
                 startActivity(intent)
                 finish()
             } else {
-                if(loginError != null) {
-                    Toast.makeText(this@LoginActivity, loginError, Toast.LENGTH_LONG).show()
-                    authViewModel.resetAuthResults()
-                }
+                Toast.makeText(this@LoginActivity, loginError, Toast.LENGTH_LONG).show()
+                authViewModel.resetResults()
             }
         })
     }
