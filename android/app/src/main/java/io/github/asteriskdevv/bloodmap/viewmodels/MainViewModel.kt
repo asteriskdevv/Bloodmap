@@ -56,33 +56,6 @@ class MainViewModel @Inject constructor(
         )
     }
 
-    fun getMyDonations() {
-        mainActivityState = mainActivityState.transitionToLoading()
-        uiState.value = mainActivityState
-
-        authRepository.getMyDonations(
-            onFailure = { error ->
-                mainActivityState = mainActivityState.copy(
-                    state = ViewState.IDLE,
-                    getMyDonationResult = false,
-                    getMyDonationError = error,
-                    donations = null
-                )
-                uiState.value = mainActivityState
-            },
-            onSuccess = { donationLists ->
-                donations = donationLists
-                mainActivityState = mainActivityState.copy(
-                    state = ViewState.IDLE,
-                    getMyDonationResult = true,
-                    getMyDonationError = null,
-                    donations = donations
-                )
-                uiState.value = mainActivityState
-            }
-        )
-    }
-
     fun applyStaff() {
         mainActivityState = mainActivityState.transitionToLoading()
         uiState.value = mainActivityState
@@ -171,37 +144,5 @@ class MainViewModel @Inject constructor(
             )
             uiState.value = mainActivityState
         }
-    }
-
-    fun cancelDonation(id: Long) {
-        mainActivityState = mainActivityState.transitionToLoading()
-        uiState.value = mainActivityState
-
-        mapRepository.cancelDonation(
-            id = id,
-            onFailure = { error ->
-                mainActivityState = mainActivityState.copy(
-                    state = ViewState.IDLE,
-                    cancelDonationResult = false,
-                    cancelDonationError = error
-                )
-                uiState.value = mainActivityState
-            },
-            onSuccess = {
-                donations = donations?.map { donation ->
-                    if(donation.id == id) donation.copy(donationStatus = DonationStatus.CANCELLED)
-                    else donation
-                }
-                authRepository.clearDonationsCache()
-
-                mainActivityState = mainActivityState.copy(
-                    state = ViewState.IDLE,
-                    cancelDonationResult = true,
-                    cancelDonationError = null,
-                    donations = donations
-                )
-                uiState.value = mainActivityState
-            }
-        )
     }
 }

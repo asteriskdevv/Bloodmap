@@ -134,7 +134,6 @@ class MapViewModel @Inject constructor(
                     postDonationError = null
                 )
                 uiState.value = mapActivityState
-                authRepository.clearDonationsCache()
             }
         )
     }

@@ -14,8 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ReservationViewModel @Inject constructor(
-    private val mapRepository: MapRepository,
-    private val authRepository: AuthRepository
+    private val mapRepository: MapRepository
 ) : ViewModel() {
     private var reservationActivityState = ReservationActivityState()
     var uiState = MutableLiveData<ReservationActivityState>()

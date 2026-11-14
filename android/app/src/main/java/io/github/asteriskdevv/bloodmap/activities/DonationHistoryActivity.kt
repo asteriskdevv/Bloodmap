@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -25,20 +24,22 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Observer
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.asteriskdevv.bloodmap.StateObjects.MainActivityState
+import io.github.asteriskdevv.bloodmap.stateObjects.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.LabelledBtn
 import io.github.asteriskdevv.bloodmap.models.Donation
+import io.github.asteriskdevv.bloodmap.stateObjects.DonationHistoryActivityState
+import io.github.asteriskdevv.bloodmap.viewmodels.DonationHistoryViewModel
 import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @AndroidEntryPoint
 class DonationHistoryActivity : AppCompatActivity() {
-    private val mainViewModel: MainViewModel by viewModels()
+    private val donationViewModel: DonationHistoryViewModel by viewModels()
     private val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault())
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,34 +49,34 @@ class DonationHistoryActivity : AppCompatActivity() {
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
 
-        mainViewModel.getMyDonations()
+        donationViewModel.getMyDonation()
 
         setContent {
             DonationHistoryView()
         }
 
-        mainViewModel.uiState.observe(this@DonationHistoryActivity, Observer { mainActivityState ->
-            val cancelDonationResult = mainActivityState?.cancelDonationResult
-            val cancelDonationError = mainActivityState?.cancelDonationError ?: "An error occurred cancelling the donation"
-            val getDonationResult = mainActivityState?.getMyDonationResult
-            val getDonationError = mainActivityState?.getMyDonationError ?: "An error occurred during fetching the donation information"
+        donationViewModel.uiState.observe(this@DonationHistoryActivity, Observer { donationActivityState ->
+            val cancelDonationResult = donationActivityState?.cancelDonationResult
+            val cancelDonationError = donationActivityState?.cancelDonationError ?: "An error occurred cancelling the donation"
+            val getDonationResult = donationActivityState?.getMyDonationResult
+            val getDonationError = donationActivityState?.getMyDonationError ?: "An error occurred during fetching the donation information"
 
             if(cancelDonationResult == false) {
                 Toast.makeText(this@DonationHistoryActivity, cancelDonationError, Toast.LENGTH_SHORT).show()
-                mainViewModel.resetResults()
+                donationViewModel.resetResults()
             }
             if(getDonationResult == false) {
                 Toast.makeText(this@DonationHistoryActivity, getDonationError, Toast.LENGTH_SHORT).show()
-                mainViewModel.resetResults()
+                donationViewModel.resetResults()
             }
         })
     }
 
     @Composable
     fun DonationHistoryView() {
-        val mainActivityState: MainActivityState? by mainViewModel.uiState.observeAsState()
-        val state = mainActivityState?.state
-        val donations = mainActivityState?.donations
+        val donationActivityState: DonationHistoryActivityState? by donationViewModel.uiState.observeAsState()
+        val state = donationActivityState?.state
+        val donations = donationActivityState?.donations
 
         Box() {
             DisplayDonationHistory(donations)
@@ -113,17 +114,17 @@ class DonationHistoryActivity : AppCompatActivity() {
                     Column(modifier = Modifier.fillMaxWidth().padding(15.dp)) {
                         val modifier = Modifier.padding(vertical = 5.dp)
                         if(index != 0) HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
-                        DisplayRows("Donor name", donation.donorName)
-                        DisplayRows("Donation status", donation.donationStatus.toString())
+                        DisplayRows("Donor name", donation.donorName, modifier)
+                        DisplayRows("Donation status", donation.donationStatus.toString(), modifier)
                         if(donation.donatedAt != null && donation.donationStatus == DonationStatus.DONE) {
                             val formattedDonatedAt = formatter.format(donation.donatedAt)
-                            DisplayRows("Donated at", formattedDonatedAt)
+                            DisplayRows("Donated at", formattedDonatedAt, modifier)
                         } else {
                             val formattedSchedule = formatter.format(donation.scheduledAt)
-                            DisplayRows("Scheduled at", formattedSchedule)
+                            DisplayRows("Scheduled at", formattedSchedule, modifier)
                         }
                         if(donation.donationStatus == DonationStatus.PENDING) {
-                            LabelledBtn("Cancel") { mainViewModel.cancelDonation(donation.id) }
+                            LabelledBtn("Cancel") { donationViewModel.cancelDonation(donation.id) }
                         }
                     }
                 }

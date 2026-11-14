@@ -6,9 +6,11 @@ import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
 import io.github.asteriskdevv.bloodmap.dtos.AccountResponse
 import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
+import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getAuthClient
+import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getMapClient
 import io.github.asteriskdevv.bloodmap.helpers.TokenProvider
 import retrofit2.Callback
 import retrofit2.Response
@@ -22,17 +24,11 @@ class AuthRepository @Inject constructor(
 ) {
     private var auth = Firebase.auth
     private var accountResponse: AccountResponse? = null
-    private var donations: List<Donation>? = null
     private var applications: List<User>? = null
 
     fun clearAllCaches() {
         accountResponse = null
-        donations = null
         applications = null
-    }
-
-    fun clearDonationsCache() {
-        donations = null
     }
 
     fun clearAccountCache() {
@@ -173,35 +169,68 @@ class AuthRepository @Inject constructor(
                     return@getToken
                 }
 
-                if(donations == null) {
-                    val call = getAuthClient().getMeDonations(idToken)
-                    call.enqueue(object: Callback<List<Donation>> {
-                        override fun onFailure(
-                            call: Call<List<Donation>>,
-                            throwable: Throwable
-                        ) {
-                            onFailure(throwable.message ?: "Failed to connect to the server")
+                val call = getAuthClient().getMeDonations(idToken)
+                call.enqueue(object: Callback<List<Donation>> {
+                    override fun onFailure(
+                        call: Call<List<Donation>>,
+                        throwable: Throwable
+                    ) {
+                        onFailure(throwable.message ?: "Failed to connect to the server")
+                    }
+                    override fun onResponse(
+                        call: Call<List<Donation>>,
+                        response: Response<List<Donation>>
+                    ) {
+                        if(response.isSuccessful) {
+                            val body = response.body()
+                            if(body == null) onFailure("No donation was found")
+                            else onSuccess(body)
+                        } else {
+                            val problemDetailResponse = convertToProblemDetailsResponse(response)
+                            onFailure(problemDetailResponse!!.detail)
                         }
-                        override fun onResponse(
-                            call: Call<List<Donation>>,
-                            response: Response<List<Donation>>
-                        ) {
-                            if(response.isSuccessful) {
-                                val body = response.body()
-                                if(body == null) onFailure("No donation was found")
-                                else {
-                                    donations = body
-                                    onSuccess(requireNotNull(donations))
-                                }
-                            } else {
-                                val problemDetailResponse = convertToProblemDetailsResponse(response)
-                                onFailure(problemDetailResponse!!.detail)
-                            }
-                        }
-                    })
-                } else {
-                    onSuccess(requireNotNull(donations))
+                    }
+                })
+            }
+        }
+    }
+
+    fun cancelDonation(
+        id: Long,
+        onFailure: (String) -> Unit,
+        onSuccess: () -> Unit
+    ) {
+        tokenProvider.getToken { result ->
+            if(result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+            } else {
+                val idToken = result.getOrNull()
+                if (idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
                 }
+
+                val call = getMapClient().cancelDonation(idToken, id)
+                call.enqueue(object: Callback<Unit> {
+                    override fun onFailure(
+                        call: Call<Unit>,
+                        throwable: Throwable
+                    ) {
+                        onFailure(throwable.message ?: "Failed to connect to the server")
+                    }
+                    override fun onResponse(
+                        call: Call<Unit>,
+                        response: Response<Unit>
+                    ) {
+                        if(response.isSuccessful) {
+                            onSuccess()
+                        } else {
+                            val problemDetailResponse = convertToProblemDetailsResponse(response)
+                            onFailure(problemDetailResponse!!.detail)
+                        }
+                    }
+                })
             }
         }
     }
