@@ -37,4 +37,12 @@ data class MapActivityState(
     override fun transitionToLoading() : MapActivityState {
         return this.copy(state = ViewState.LOADING)
     }
+
+    override fun resetResults() : MapActivityState {
+        return MapActivityState(
+            state = state,
+            signedAccount = signedAccount,
+            markers = markers
+        )
+    }
 }

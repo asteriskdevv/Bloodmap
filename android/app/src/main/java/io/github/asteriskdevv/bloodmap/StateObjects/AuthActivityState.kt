@@ -20,4 +20,8 @@ data class AuthActivityState(
     override fun transitionToLoading() : AuthActivityState {
         return this.copy(state = ViewState.LOADING)
     }
+
+    override fun resetResults() : AuthActivityState {
+        return AuthActivityState(state = state)
+    }
 }

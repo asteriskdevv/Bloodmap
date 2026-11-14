@@ -13,4 +13,11 @@ data class ReservationActivityState(
     override fun transitionToLoading() : ReservationActivityState {
         return this.copy(state = ViewState.LOADING)
     }
+
+    override fun resetResults() : ReservationActivityState {
+        return ReservationActivityState(
+            state = state,
+            reservations = reservations
+        )
+    }
 }

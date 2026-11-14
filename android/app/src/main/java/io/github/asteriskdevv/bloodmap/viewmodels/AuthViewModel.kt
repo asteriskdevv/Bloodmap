@@ -25,15 +25,7 @@ class AuthViewModel @Inject constructor(
     }
 
     fun resetAuthResults() {
-        authActivityState = authActivityState.copy(
-            loginResult = null,
-            loginError = null,
-            registerResult = null,
-            registerError = null,
-            updateResult = null,
-            updateError = null,
-            forceRefreshError = null
-        )
+        authActivityState = authActivityState.resetResults()
         uiState.value = authActivityState
     }
 
@@ -75,6 +67,7 @@ class AuthViewModel @Inject constructor(
 
     fun loginFirebase(email: String, password: String) {
         authActivityState = authActivityState.transitionToLoading()
+        uiState.value = authActivityState
 
         authRepository.loginFirebase(
             email = email,
@@ -100,6 +93,7 @@ class AuthViewModel @Inject constructor(
 
     fun loginGoogle(idToken: String) {
         authActivityState = authActivityState.transitionToLoading()
+        uiState.value = authActivityState
 
         authRepository.loginFirebaseViaGoogle(
             idToken = idToken,
@@ -124,6 +118,7 @@ class AuthViewModel @Inject constructor(
 
     fun registerFirebase(email: String, password: String, name: String) {
         authActivityState = authActivityState.transitionToLoading()
+        uiState.value = authActivityState
 
         authRepository.registerFirebase(
             email = email,
@@ -173,6 +168,7 @@ class AuthViewModel @Inject constructor(
 
     fun updateName(name: String) {
         authActivityState = authActivityState.transitionToLoading()
+        uiState.value = authActivityState
 
         authRepository.updateNameFirebase(
             name = name,

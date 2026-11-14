@@ -27,4 +27,13 @@ data class MainActivityState(
     override fun transitionToLoading() : MainActivityState {
         return this.copy(state = ViewState.LOADING)
     }
+
+    override fun resetResults() : MainActivityState {
+        return MainActivityState(
+            state = state,
+            signedAccount = signedAccount,
+            donations = donations,
+            applications = applications
+        )
+    }
 }

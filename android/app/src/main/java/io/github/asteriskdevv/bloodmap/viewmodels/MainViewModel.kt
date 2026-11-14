@@ -27,15 +27,12 @@ class MainViewModel @Inject constructor(
     }
 
     fun resetResults() {
-        mainActivityState = MainActivityState(
-            signedAccount = mainActivityState.signedAccount,
-            donations = mainActivityState.donations,
-            applications = mainActivityState.applications
-        )
+        mainActivityState = mainActivityState.resetResults()
         uiState.value = mainActivityState
     }
     fun getMyAccount() {
         mainActivityState = mainActivityState.transitionToLoading()
+        uiState.value = mainActivityState
 
         authRepository.getMyAccount(
             onFailure = { error ->
@@ -61,6 +58,7 @@ class MainViewModel @Inject constructor(
 
     fun getMyDonations() {
         mainActivityState = mainActivityState.transitionToLoading()
+        uiState.value = mainActivityState
 
         authRepository.getMyDonations(
             onFailure = { error ->
@@ -87,6 +85,7 @@ class MainViewModel @Inject constructor(
 
     fun applyStaff() {
         mainActivityState = mainActivityState.transitionToLoading()
+        uiState.value = mainActivityState
 
         authRepository.postStaffApplication(
             onFailure = { error ->
@@ -112,6 +111,7 @@ class MainViewModel @Inject constructor(
 
     fun getStaffApplications() {
         mainActivityState = mainActivityState.transitionToLoading()
+        uiState.value = mainActivityState
 
         authRepository.getStaffApplications(
             onFailure = { error ->
@@ -139,6 +139,7 @@ class MainViewModel @Inject constructor(
         user: User
     ) {
         mainActivityState = mainActivityState.transitionToLoading()
+        uiState.value = mainActivityState
 
         if(applicationDecision != StaffApplication.PENDING) {
             authRepository.patchStaffApplication(
@@ -174,6 +175,7 @@ class MainViewModel @Inject constructor(
 
     fun cancelDonation(id: Long) {
         mainActivityState = mainActivityState.transitionToLoading()
+        uiState.value = mainActivityState
 
         mapRepository.cancelDonation(
             id = id,

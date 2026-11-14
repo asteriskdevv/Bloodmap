@@ -33,11 +33,7 @@ class MapViewModel @Inject constructor(
     }
 
     fun resetResults() {
-        mapActivityState = MapActivityState(
-            state = mapActivityState.state,
-            signedAccount = mapActivityState.signedAccount,
-            markers = mapActivityState.markers
-        )
+        mapActivityState = mapActivityState.resetResults()
         uiState.value = mapActivityState
     }
 
@@ -67,6 +63,7 @@ class MapViewModel @Inject constructor(
 
     fun getMyAccount() {
         mapActivityState = mapActivityState.transitionToLoading()
+        uiState.value = mapActivityState
 
         authRepository.getMyAccount(
             onFailure = { error ->
@@ -91,6 +88,7 @@ class MapViewModel @Inject constructor(
     }
     fun getAllMarkers() {
         mapActivityState = mapActivityState.transitionToLoading()
+        uiState.value = mapActivityState
 
         mapRepository.getAllMarkers(
             onFailure = { error ->
@@ -116,6 +114,7 @@ class MapViewModel @Inject constructor(
 
     fun applyDonation(id: Long, scheduledAt: Instant) {
         mapActivityState = mapActivityState.transitionToLoading()
+        uiState.value = mapActivityState
 
         mapRepository.applyDonation(
             id = id,
@@ -166,6 +165,7 @@ class MapViewModel @Inject constructor(
 
     fun postMarker(name: String, lat: Double?, lng: Double?) {
         mapActivityState = mapActivityState.transitionToLoading()
+        uiState.value = mapActivityState
 
         if(!validateLatLng(lat, lng)) return
 
@@ -196,6 +196,7 @@ class MapViewModel @Inject constructor(
 
     fun updateMarker(id: Long, name: String, lat: Double?, lng: Double?) {
         mapActivityState = mapActivityState.transitionToLoading()
+        uiState.value = mapActivityState
 
         if(!validateLatLng(lat, lng)) return
 
@@ -231,6 +232,7 @@ class MapViewModel @Inject constructor(
 
     fun deleteMarker(id: Long) {
         mapActivityState = mapActivityState.transitionToLoading()
+        uiState.value = mapActivityState
 
         mapRepository.deleteMarker(
             id = id,
@@ -258,6 +260,7 @@ class MapViewModel @Inject constructor(
 
     fun assignMarker(id: Long) {
         mapActivityState = mapActivityState.transitionToLoading()
+        uiState.value = mapActivityState
 
         mapRepository.assignMarker(
             id = id,
@@ -284,6 +287,7 @@ class MapViewModel @Inject constructor(
 
     fun unassignMarker() {
         mapActivityState = mapActivityState.transitionToLoading()
+        uiState.value = mapActivityState
 
         mapRepository.unassignMarker(
             onFailure = { error ->
@@ -309,6 +313,7 @@ class MapViewModel @Inject constructor(
 
     fun modifyShortages(id: Long, shortages: Set<BloodType>) {
         mapActivityState = mapActivityState.transitionToLoading()
+        uiState.value = mapActivityState
 
         mapRepository.modifyShortages(
             id = id,

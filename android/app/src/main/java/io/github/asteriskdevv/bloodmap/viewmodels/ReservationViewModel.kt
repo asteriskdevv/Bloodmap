@@ -22,14 +22,13 @@ class ReservationViewModel @Inject constructor(
     private var reservations: List<Donation>? = null
 
     fun resetResults() {
-        reservationActivityState = ReservationActivityState(
-            state = reservationActivityState.state,
-            reservations = reservationActivityState.reservations
-        )
+        reservationActivityState = reservationActivityState.resetResults()
+        uiState.value = reservationActivityState
     }
 
     fun getReservations(id: Long) {
         reservationActivityState = reservationActivityState.transitionToLoading()
+        uiState.value = reservationActivityState
 
         if(id < 0) {
             reservationActivityState = reservationActivityState.copy(
