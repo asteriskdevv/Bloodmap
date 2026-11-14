@@ -74,17 +74,9 @@ class PendingApplicationsActivity : AppCompatActivity() {
     fun PendingApplicationView() {
         val mainActivityState: MainActivityState? by mainViewModel.uiState.observeAsState()
         val state = mainActivityState?.state
-        val getApplicationResult = mainActivityState?.getApplicationsResult
-        val getApplicationError = mainActivityState?.getApplicationsError ?: "An error occurred during fetching the application list"
         val applications = mainActivityState?.applications
 
-        if(getApplicationResult == true) DisplayApplicationList(applications)
-        else {
-            Text(
-                text = getApplicationError,
-                modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
-            )
-        }
+        DisplayApplicationList(applications)
         if(state == ViewState.LOADING) DisplayLoading()
     }
 
@@ -105,7 +97,15 @@ class PendingApplicationsActivity : AppCompatActivity() {
                     modifier = Modifier.padding(top = 15.dp)
                 )
             }
-            if(applications != null && applications.isEmpty()) {
+            if(applications == null) {
+                item {
+                    Text(
+                        text = "Failed to retrieve applications from the server",
+                        modifier = Modifier.padding(15.dp),
+                        fontSize = 25.sp
+                    )
+                }
+            } else if(applications.isEmpty()) {
                 item {
                     Text(
                         text = "No application was found",
@@ -113,7 +113,7 @@ class PendingApplicationsActivity : AppCompatActivity() {
                         fontSize = 25.sp
                     )
                 }
-            } else if(applications != null) {
+            } else {
                 items(
                     items = applications,
                     key = { user -> user.id }
