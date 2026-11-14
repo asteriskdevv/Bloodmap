@@ -1,10 +1,12 @@
 package io.github.asteriskdevv.bloodmap.activities
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,12 +23,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Observer
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.StateObjects.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
+import io.github.asteriskdevv.bloodmap.helpers.LabelledBtn
 import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
 import java.time.ZoneId
@@ -49,25 +53,34 @@ class DonationHistoryActivity : AppCompatActivity() {
         setContent {
             DonationHistoryView()
         }
+
+        mainViewModel.uiState.observe(this@DonationHistoryActivity, Observer { mainActivityState ->
+            val cancelDonationResult = mainActivityState?.cancelDonationResult
+            val cancelDonationError = mainActivityState?.cancelDonationError ?: "An error occurred cancelling the donation"
+            val getDonationResult = mainActivityState?.getMyDonationResult
+            val getDonationError = mainActivityState?.getMyDonationError ?: "An error occurred during fetching the donation information"
+
+            if(cancelDonationResult == false) {
+                Toast.makeText(this@DonationHistoryActivity, cancelDonationError, Toast.LENGTH_SHORT).show()
+                mainViewModel.resetResults()
+            }
+            if(getDonationResult == false) {
+                Toast.makeText(this@DonationHistoryActivity, getDonationError, Toast.LENGTH_SHORT).show()
+                mainViewModel.resetResults()
+            }
+        })
     }
 
     @Composable
     fun DonationHistoryView() {
         val mainActivityState: MainActivityState? by mainViewModel.uiState.observeAsState()
         val state = mainActivityState?.state
-        val donationResult = mainActivityState?.getMyDonationResult
-        val donationError = mainActivityState?.getMyDonationError ?: "An error occurred during fetching the donation information"
         val donations = mainActivityState?.donations
 
-
-        if(donationResult == true) DisplayDonationHistory(donations)
-        else {
-            Text(
-                text = donationError,
-                modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
-            )
+        Box() {
+            DisplayDonationHistory(donations)
+            if(state == ViewState.LOADING) DisplayLoading()
         }
-        if(state == ViewState.LOADING) DisplayLoading()
     }
 
     @Composable
@@ -77,19 +90,28 @@ class DonationHistoryActivity : AppCompatActivity() {
         LazyColumn(
             modifier = Modifier.fillMaxSize()
         ) {
-            if(donations != null && donations.isEmpty()) {
+            if(donations == null) {
                 item {
                     Text(
-                        text = "No donation history was found",
+                        text = "An error occurred acquiring the donations",
                         modifier = Modifier.padding(15.dp)
                     )
                 }
-            } else if(donations != null) {
+            } else {
+                if(donations.isEmpty()) {
+                    item {
+                        Text(
+                            text = "No donation was found",
+                            modifier = Modifier.padding(15.dp)
+                        )
+                    }
+                }
                 itemsIndexed(
                     items = donations,
                     key = { index: Int, donation: Donation -> donation.id }
                 ) { index, donation ->
-                    Column(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(15.dp)) {
+                        val modifier = Modifier.padding(vertical = 5.dp)
                         if(index != 0) HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
                         DisplayRows("Donor name", donation.donorName)
                         DisplayRows("Donation status", donation.donationStatus.toString())
@@ -99,6 +121,9 @@ class DonationHistoryActivity : AppCompatActivity() {
                         } else {
                             val formattedSchedule = formatter.format(donation.scheduledAt)
                             DisplayRows("Scheduled at", formattedSchedule)
+                        }
+                        if(donation.donationStatus == DonationStatus.PENDING) {
+                            LabelledBtn("Cancel") { mainViewModel.cancelDonation(donation.id) }
                         }
                     }
                 }

@@ -66,4 +66,10 @@ interface MapService {
         @Header("Authorization") authorization: String, @Path("id") id: Long,
         @Query("date") date: LocalDate, @Query("zone") zone: ZoneId
     ) : Call<List<Donation>>
+
+    @DELETE("/donations/{id}")
+    fun cancelDonation(
+        @Header("Authorization") authorization: String, @Path("id") id: Long
+    ) : Call<Unit>
+
 }

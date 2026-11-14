@@ -4,18 +4,23 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.StateObjects.MainActivityState
+import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AuthRepository
+import io.github.asteriskdevv.bloodmap.models.Donation
+import io.github.asteriskdevv.bloodmap.models.MapRepository
 import io.github.asteriskdevv.bloodmap.models.User
 import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val mapRepository: MapRepository
 ) : ViewModel() {
     private var mainActivityState = MainActivityState()
     val uiState = MutableLiveData<MainActivityState>()
+    private var donations: List<Donation>? = null
 
     fun transitionToLoading() {
         mainActivityState = mainActivityState.copy(
@@ -29,9 +34,10 @@ class MainViewModel @Inject constructor(
     }
 
     fun resetResults() {
-        mainActivityState = mainActivityState.copy(
-            patchApplicationResult = null,
-            patchApplicationError = null
+        mainActivityState = MainActivityState(
+            signedAccount = mainActivityState.signedAccount,
+            donations = mainActivityState.donations,
+            applications = mainActivityState.applications
         )
         uiState.value = mainActivityState
     }
@@ -73,7 +79,8 @@ class MainViewModel @Inject constructor(
                 )
                 uiState.value = mainActivityState
             },
-            onSuccess = { donations ->
+            onSuccess = { donationLists ->
+                donations = donationLists
                 mainActivityState = mainActivityState.copy(
                     state = ViewState.IDLE,
                     getMyDonationResult = true,
@@ -170,5 +177,36 @@ class MainViewModel @Inject constructor(
             )
             uiState.value = mainActivityState
         }
+    }
+
+    fun cancelDonation(id: Long) {
+        transitionToLoading()
+
+        mapRepository.cancelDonation(
+            id = id,
+            onFailure = { error ->
+                mainActivityState = mainActivityState.copy(
+                    state = ViewState.IDLE,
+                    cancelDonationResult = false,
+                    cancelDonationError = error
+                )
+                uiState.value = mainActivityState
+            },
+            onSuccess = {
+                donations = donations?.map { donation ->
+                    if(donation.id == id) donation.copy(donationStatus = DonationStatus.CANCELLED)
+                    else donation
+                }
+                authRepository.clearDonationsCache()
+
+                mainActivityState = mainActivityState.copy(
+                    state = ViewState.IDLE,
+                    cancelDonationResult = true,
+                    cancelDonationError = null,
+                    donations = donations
+                )
+                uiState.value = mainActivityState
+            }
+        )
     }
 }
