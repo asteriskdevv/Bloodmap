@@ -6,7 +6,7 @@ import androidx.compose.material3.TimePickerState
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.asteriskdevv.bloodmap.StateObjects.MapActivityState
+import io.github.asteriskdevv.bloodmap.stateObjects.MapActivityState
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.isValidLatitude
@@ -41,13 +41,6 @@ class MapViewModel @Inject constructor(
         uiState.value = mapActivityState
     }
 
-    fun transitionToLoading() {
-        mapActivityState = mapActivityState.copy(
-            state = ViewState.LOADING
-        )
-        uiState.value = mapActivityState
-    }
-
     @OptIn(ExperimentalMaterial3Api::class)
     fun verifySchedule(date: DatePickerState, time: TimePickerState) : Instant? {
         val dateMillis = date.selectedDateMillis
@@ -73,7 +66,7 @@ class MapViewModel @Inject constructor(
     }
 
     fun getMyAccount() {
-        transitionToLoading()
+        mapActivityState = mapActivityState.transitionToLoading()
 
         authRepository.getMyAccount(
             onFailure = { error ->
@@ -97,7 +90,7 @@ class MapViewModel @Inject constructor(
         )
     }
     fun getAllMarkers() {
-        transitionToLoading()
+        mapActivityState = mapActivityState.transitionToLoading()
 
         mapRepository.getAllMarkers(
             onFailure = { error ->
@@ -122,7 +115,7 @@ class MapViewModel @Inject constructor(
     }
 
     fun applyDonation(id: Long, scheduledAt: Instant) {
-        transitionToLoading()
+        mapActivityState = mapActivityState.transitionToLoading()
 
         mapRepository.applyDonation(
             id = id,
@@ -172,7 +165,7 @@ class MapViewModel @Inject constructor(
     }
 
     fun postMarker(name: String, lat: Double?, lng: Double?) {
-        transitionToLoading()
+        mapActivityState = mapActivityState.transitionToLoading()
 
         if(!validateLatLng(lat, lng)) return
 
@@ -202,7 +195,7 @@ class MapViewModel @Inject constructor(
     }
 
     fun updateMarker(id: Long, name: String, lat: Double?, lng: Double?) {
-        transitionToLoading()
+        mapActivityState = mapActivityState.transitionToLoading()
 
         if(!validateLatLng(lat, lng)) return
 
@@ -237,7 +230,7 @@ class MapViewModel @Inject constructor(
     }
 
     fun deleteMarker(id: Long) {
-        transitionToLoading()
+        mapActivityState = mapActivityState.transitionToLoading()
 
         mapRepository.deleteMarker(
             id = id,
@@ -264,7 +257,7 @@ class MapViewModel @Inject constructor(
     }
 
     fun assignMarker(id: Long) {
-        transitionToLoading()
+        mapActivityState = mapActivityState.transitionToLoading()
 
         mapRepository.assignMarker(
             id = id,
@@ -290,7 +283,7 @@ class MapViewModel @Inject constructor(
     }
 
     fun unassignMarker() {
-        transitionToLoading()
+        mapActivityState = mapActivityState.transitionToLoading()
 
         mapRepository.unassignMarker(
             onFailure = { error ->
@@ -315,7 +308,7 @@ class MapViewModel @Inject constructor(
     }
 
     fun modifyShortages(id: Long, shortages: Set<BloodType>) {
-        transitionToLoading()
+        mapActivityState = mapActivityState.transitionToLoading()
 
         mapRepository.modifyShortages(
             id = id,

@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap.StateObjects
+package io.github.asteriskdevv.bloodmap.stateObjects
 
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.Donation
@@ -9,4 +9,8 @@ data class ReservationActivityState(
     val getReservationError: String? = null,
 
     val reservations: List<Donation>? = null
-)
+) : ActivityStates {
+    override fun transitionToLoading() : ReservationActivityState {
+        return this.copy(state = ViewState.LOADING)
+    }
+}

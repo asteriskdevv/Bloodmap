@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap.StateObjects
+package io.github.asteriskdevv.bloodmap.stateObjects
 
 import io.github.asteriskdevv.bloodmap.enums.RegistrationResult
 import io.github.asteriskdevv.bloodmap.enums.ViewState
@@ -16,4 +16,8 @@ data class AuthActivityState(
     val passwordError: String? = null,
     val confirmPasswordError: String? = null,
     val nameError: String? = null,
-)
+) : ActivityStates {
+    override fun transitionToLoading() : AuthActivityState {
+        return this.copy(state = ViewState.LOADING)
+    }
+}

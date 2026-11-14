@@ -3,15 +3,13 @@ package io.github.asteriskdevv.bloodmap.viewmodels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.asteriskdevv.bloodmap.StateObjects.ReservationActivityState
+import io.github.asteriskdevv.bloodmap.stateObjects.ReservationActivityState
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AuthRepository
 import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.models.MapRepository
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.Date
 import javax.inject.Inject
 
 @HiltViewModel
@@ -30,15 +28,8 @@ class ReservationViewModel @Inject constructor(
         )
     }
 
-    fun transitionToLoading() {
-        reservationActivityState = reservationActivityState.copy(
-            state = ViewState.LOADING
-        )
-        uiState.value = reservationActivityState
-    }
-
     fun getReservations(id: Long) {
-        transitionToLoading()
+        reservationActivityState = reservationActivityState.transitionToLoading()
 
         if(id < 0) {
             reservationActivityState = reservationActivityState.copy(

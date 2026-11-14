@@ -3,7 +3,7 @@ package io.github.asteriskdevv.bloodmap.viewmodels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.asteriskdevv.bloodmap.StateObjects.MainActivityState
+import io.github.asteriskdevv.bloodmap.stateObjects.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.enums.ViewState
@@ -22,13 +22,6 @@ class MainViewModel @Inject constructor(
     val uiState = MutableLiveData<MainActivityState>()
     private var donations: List<Donation>? = null
 
-    fun transitionToLoading() {
-        mainActivityState = mainActivityState.copy(
-            state = ViewState.LOADING
-        )
-        uiState.value = mainActivityState
-    }
-
     fun clearCache() {
         authRepository.clearAllCaches()
     }
@@ -42,7 +35,7 @@ class MainViewModel @Inject constructor(
         uiState.value = mainActivityState
     }
     fun getMyAccount() {
-        transitionToLoading()
+        mainActivityState = mainActivityState.transitionToLoading()
 
         authRepository.getMyAccount(
             onFailure = { error ->
@@ -67,7 +60,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun getMyDonations() {
-        transitionToLoading()
+        mainActivityState = mainActivityState.transitionToLoading()
 
         authRepository.getMyDonations(
             onFailure = { error ->
@@ -93,7 +86,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun applyStaff() {
-        transitionToLoading()
+        mainActivityState = mainActivityState.transitionToLoading()
 
         authRepository.postStaffApplication(
             onFailure = { error ->
@@ -118,7 +111,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun getStaffApplications() {
-        transitionToLoading()
+        mainActivityState = mainActivityState.transitionToLoading()
 
         authRepository.getStaffApplications(
             onFailure = { error ->
@@ -145,7 +138,7 @@ class MainViewModel @Inject constructor(
         applicationDecision: StaffApplication,
         user: User
     ) {
-        transitionToLoading()
+        mainActivityState = mainActivityState.transitionToLoading()
 
         if(applicationDecision != StaffApplication.PENDING) {
             authRepository.patchStaffApplication(
@@ -180,7 +173,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun cancelDonation(id: Long) {
-        transitionToLoading()
+        mainActivityState = mainActivityState.transitionToLoading()
 
         mapRepository.cancelDonation(
             id = id,

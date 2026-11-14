@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap.StateObjects
+package io.github.asteriskdevv.bloodmap.stateObjects
 
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AccountModels
@@ -33,4 +33,8 @@ data class MapActivityState(
 
     val signedAccount: AccountModels? = null,
     val markers: List<Marker>? = null
-)
+) : ActivityStates {
+    override fun transitionToLoading() : MapActivityState {
+        return this.copy(state = ViewState.LOADING)
+    }
+}

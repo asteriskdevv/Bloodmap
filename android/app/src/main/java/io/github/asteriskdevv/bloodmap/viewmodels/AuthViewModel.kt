@@ -3,7 +3,7 @@ package io.github.asteriskdevv.bloodmap.viewmodels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.asteriskdevv.bloodmap.StateObjects.AuthActivityState
+import io.github.asteriskdevv.bloodmap.stateObjects.AuthActivityState
 import io.github.asteriskdevv.bloodmap.enums.RegistrationResult
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.isLongerThanMinimumLength
@@ -33,13 +33,6 @@ class AuthViewModel @Inject constructor(
             updateResult = null,
             updateError = null,
             forceRefreshError = null
-        )
-        uiState.value = authActivityState
-    }
-
-    fun transitionToLoading() {
-        authActivityState = authActivityState.copy(
-            state = ViewState.LOADING
         )
         uiState.value = authActivityState
     }
@@ -81,7 +74,8 @@ class AuthViewModel @Inject constructor(
     }
 
     fun loginFirebase(email: String, password: String) {
-        transitionToLoading()
+        authActivityState = authActivityState.transitionToLoading()
+
         authRepository.loginFirebase(
             email = email,
             password = password,
@@ -105,7 +99,8 @@ class AuthViewModel @Inject constructor(
     }
 
     fun loginGoogle(idToken: String) {
-        transitionToLoading()
+        authActivityState = authActivityState.transitionToLoading()
+
         authRepository.loginFirebaseViaGoogle(
             idToken = idToken,
             onFailure = { error ->
@@ -128,7 +123,8 @@ class AuthViewModel @Inject constructor(
     }
 
     fun registerFirebase(email: String, password: String, name: String) {
-        transitionToLoading()
+        authActivityState = authActivityState.transitionToLoading()
+
         authRepository.registerFirebase(
             email = email,
             password = password,
@@ -176,7 +172,7 @@ class AuthViewModel @Inject constructor(
     }
 
     fun updateName(name: String) {
-        transitionToLoading()
+        authActivityState = authActivityState.transitionToLoading()
 
         authRepository.updateNameFirebase(
             name = name,
