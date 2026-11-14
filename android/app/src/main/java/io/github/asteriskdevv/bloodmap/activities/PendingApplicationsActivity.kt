@@ -31,7 +31,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Observer
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.asteriskdevv.bloodmap.StateObjects.MainActivityState
+import io.github.asteriskdevv.bloodmap.stateObjects.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
