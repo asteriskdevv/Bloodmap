@@ -2,6 +2,7 @@ package io.github.asteriskdevv.bloodmap.activities
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Observer
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
@@ -56,11 +58,21 @@ class MainActivity : AppCompatActivity() {
                 finish()
             }
         }
-//        mainViewModel.getMyAccount()
+        mainViewModel.getMyAccount()
 
         setContent {
             MainView()
         }
+
+        mainViewModel.uiState.observe(this@MainActivity, Observer { mainActivityState ->
+            val getMyAccountResult = mainActivityState?.getMyAccountResult
+            val getMyAccountError = mainActivityState?.getMyAccountError ?: "An error occurred loading the account from the server"
+
+            if(getMyAccountResult == false) {
+                Toast.makeText(this@MainActivity, getMyAccountError, Toast.LENGTH_SHORT).show()
+                mainViewModel.resetResults()
+            }
+        })
     }
 
     @Preview

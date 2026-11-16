@@ -16,11 +16,9 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val authRepository: AuthRepository,
-    private val mapRepository: MapRepository
 ) : ViewModel() {
     private var mainActivityState = MainActivityState()
     val uiState = MutableLiveData<MainActivityState>()
-    private var donations: List<Donation>? = null
 
     fun clearCache() {
         authRepository.clearAllCaches()
@@ -30,93 +28,30 @@ class MainViewModel @Inject constructor(
         mainActivityState = mainActivityState.resetResults()
         uiState.value = mainActivityState
     }
-//    fun getMyAccount() {
-//        mainActivityState = mainActivityState.transitionToLoading()
-//        uiState.value = mainActivityState
-//
-//        authRepository.getMyAccount(
-//            onFailure = { error ->
-//                mainActivityState = mainActivityState.copy(
-//                    state = ViewState.IDLE,
-//                    getMyAccountResult = false,
-//                    getMyAccountError = error,
-//                    signedAccount = null
-//                )
-//                uiState.value = mainActivityState
-//            },
-//            onSuccess = { account ->
-//                mainActivityState = mainActivityState.copy(
-//                    state = ViewState.IDLE,
-//                    getMyAccountResult = true,
-//                    getMyAccountError = null,
-//                    signedAccount = account.toModels()
-//                )
-//                uiState.value = mainActivityState
-//            }
-//        )
-//    }
 
-    fun getStaffApplications() {
+    fun getMyAccount() {
         mainActivityState = mainActivityState.transitionToLoading()
         uiState.value = mainActivityState
 
-        authRepository.getStaffApplications(
+        authRepository.getMyAccount(
             onFailure = { error ->
                 mainActivityState = mainActivityState.copy(
                     state = ViewState.IDLE,
-                    getApplicationsResult = false,
-                    getApplicationsError = error
+                    getMyAccountResult = false,
+                    getMyAccountError = error,
+                    signedAccount = null
                 )
                 uiState.value = mainActivityState
             },
-            onSuccess = { users ->
+            onSuccess = { account ->
                 mainActivityState = mainActivityState.copy(
                     state = ViewState.IDLE,
-                    getApplicationsResult = true,
-                    getApplicationsError = null,
-                    applications = users
+                    getMyAccountResult = true,
+                    getMyAccountError = null,
+                    signedAccount = account.toModels()
                 )
                 uiState.value = mainActivityState
             }
         )
-    }
-
-    fun patchStaffApplication(
-        applicationDecision: StaffApplication,
-        user: User
-    ) {
-        mainActivityState = mainActivityState.transitionToLoading()
-        uiState.value = mainActivityState
-
-        if(applicationDecision != StaffApplication.PENDING) {
-            authRepository.patchStaffApplication(
-                onFailure = { error ->
-                    mainActivityState = mainActivityState.copy(
-                        state = ViewState.IDLE,
-                        patchApplicationResult = false,
-                        patchApplicationError = error
-                    )
-                    uiState.value = mainActivityState
-                },
-                onSuccess = { applications ->
-                    mainActivityState = mainActivityState.copy(
-                        state = ViewState.IDLE,
-                        patchApplicationResult = true,
-                        patchApplicationError = null,
-                        applications = applications
-                    )
-                    uiState.value = mainActivityState
-                },
-                user = user,
-                applicationDecision = applicationDecision
-            )
-        } else {
-            mainActivityState = mainActivityState.copy(
-                state = ViewState.IDLE,
-                patchApplicationResult = false,
-                patchApplicationError = "PENDING is not a valid decision"
-            )
-            uiState.value = mainActivityState
-        }
     }
 }

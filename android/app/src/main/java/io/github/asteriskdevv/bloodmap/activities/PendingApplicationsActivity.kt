@@ -36,12 +36,14 @@ import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.models.User
+import io.github.asteriskdevv.bloodmap.stateObjects.PendingApplicationsActivityState
 import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
+import io.github.asteriskdevv.bloodmap.viewmodels.PendingApplicationsViewModel
 import kotlin.getValue
 
 @AndroidEntryPoint
 class PendingApplicationsActivity : AppCompatActivity() {
-    private val mainViewModel: MainViewModel by viewModels()
+    private val applicationsViewModel: PendingApplicationsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,20 +53,20 @@ class PendingApplicationsActivity : AppCompatActivity() {
         }
         enableEdgeToEdge()
 
-        mainViewModel.getStaffApplications()
+        applicationsViewModel.getStaffApplications()
 
         setContent {
             PendingApplicationView()
         }
 
-        mainViewModel.uiState.observe(this@PendingApplicationsActivity, Observer { mainActivityState ->
+        applicationsViewModel.uiState.observe(this@PendingApplicationsActivity, Observer { mainActivityState ->
             val patchApplicationResult = mainActivityState?.patchApplicationResult
             val patchApplicationError = mainActivityState?.patchApplicationError
 
             if(patchApplicationResult == false) {
                 if(patchApplicationError != null) {
                     Toast.makeText(this@PendingApplicationsActivity, patchApplicationError, Toast.LENGTH_LONG).show()
-                    mainViewModel.resetResults()
+                    applicationsViewModel.resetResults()
                 }
             }
         })
@@ -72,9 +74,9 @@ class PendingApplicationsActivity : AppCompatActivity() {
 
     @Composable
     fun PendingApplicationView() {
-        val mainActivityState: MainActivityState? by mainViewModel.uiState.observeAsState()
-        val state = mainActivityState?.state
-        val applications = mainActivityState?.applications
+        val applicationsActivityState: PendingApplicationsActivityState? by applicationsViewModel.uiState.observeAsState()
+        val state = applicationsActivityState?.state
+        val applications = applicationsActivityState?.applications
 
         DisplayApplicationList(applications)
         if(state == ViewState.LOADING) DisplayLoading()
@@ -83,9 +85,7 @@ class PendingApplicationsActivity : AppCompatActivity() {
 
 
     @Composable
-    fun DisplayApplicationList(
-        applications: List<User>?,
-        ) {
+    fun DisplayApplicationList(applications: List<User>?) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -127,10 +127,10 @@ class PendingApplicationsActivity : AppCompatActivity() {
                         Row() {
                             if(user.staffApplication == StaffApplication.PENDING) {
                                 RejectBtn(Modifier.weight(1f)) {
-                                    mainViewModel.patchStaffApplication(StaffApplication.REJECTED, user)
+                                    applicationsViewModel.patchStaffApplication(StaffApplication.REJECTED, user)
                                 }
                                 ApproveBtn(Modifier.weight(1f)) {
-                                    mainViewModel.patchStaffApplication(StaffApplication.APPROVED, user)
+                                    applicationsViewModel.patchStaffApplication(StaffApplication.APPROVED, user)
                                 }
                             }
                         }
