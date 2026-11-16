@@ -30,57 +30,31 @@ class MainViewModel @Inject constructor(
         mainActivityState = mainActivityState.resetResults()
         uiState.value = mainActivityState
     }
-    fun getMyAccount() {
-        mainActivityState = mainActivityState.transitionToLoading()
-        uiState.value = mainActivityState
-
-        authRepository.getMyAccount(
-            onFailure = { error ->
-                mainActivityState = mainActivityState.copy(
-                    state = ViewState.IDLE,
-                    getMyAccountResult = false,
-                    getMyAccountError = error,
-                    signedAccount = null
-                )
-                uiState.value = mainActivityState
-            },
-            onSuccess = { account ->
-                mainActivityState = mainActivityState.copy(
-                    state = ViewState.IDLE,
-                    getMyAccountResult = true,
-                    getMyAccountError = null,
-                    signedAccount = account.toModels()
-                )
-                uiState.value = mainActivityState
-            }
-        )
-    }
-
-    fun applyStaff() {
-        mainActivityState = mainActivityState.transitionToLoading()
-        uiState.value = mainActivityState
-
-        authRepository.postStaffApplication(
-            onFailure = { error ->
-                mainActivityState = mainActivityState.copy(
-                    state = ViewState.IDLE,
-                    postApplicationResult = false,
-                    postApplicationError = error
-                )
-                uiState.value = mainActivityState
-            },
-            onSuccess = {
-                authRepository.clearAccountCache()
-                getMyAccount()
-                mainActivityState = mainActivityState.copy(
-                    state = ViewState.IDLE,
-                    postApplicationResult = true,
-                    postApplicationError = null
-                )
-                uiState.value = mainActivityState
-            }
-        )
-    }
+//    fun getMyAccount() {
+//        mainActivityState = mainActivityState.transitionToLoading()
+//        uiState.value = mainActivityState
+//
+//        authRepository.getMyAccount(
+//            onFailure = { error ->
+//                mainActivityState = mainActivityState.copy(
+//                    state = ViewState.IDLE,
+//                    getMyAccountResult = false,
+//                    getMyAccountError = error,
+//                    signedAccount = null
+//                )
+//                uiState.value = mainActivityState
+//            },
+//            onSuccess = { account ->
+//                mainActivityState = mainActivityState.copy(
+//                    state = ViewState.IDLE,
+//                    getMyAccountResult = true,
+//                    getMyAccountError = null,
+//                    signedAccount = account.toModels()
+//                )
+//                uiState.value = mainActivityState
+//            }
+//        )
+//    }
 
     fun getStaffApplications() {
         mainActivityState = mainActivityState.transitionToLoading()

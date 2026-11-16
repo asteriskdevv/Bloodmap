@@ -56,8 +56,7 @@ class MainActivity : AppCompatActivity() {
                 finish()
             }
         }
-        mainViewModel.getMyAccount()
-        mainViewModel.getMyDonations()
+//        mainViewModel.getMyAccount()
 
         setContent {
             MainView()

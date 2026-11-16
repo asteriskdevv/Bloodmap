@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
@@ -47,7 +48,9 @@ import io.github.asteriskdevv.bloodmap.models.Admin
 import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.models.Staff
 import io.github.asteriskdevv.bloodmap.models.User
+import io.github.asteriskdevv.bloodmap.stateObjects.MyAccountActivityState
 import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
+import io.github.asteriskdevv.bloodmap.viewmodels.MyAccountViewModel
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -55,7 +58,10 @@ import java.time.format.DateTimeFormatter
 
 @AndroidEntryPoint
 class MyAccountActivity : AppCompatActivity() {
-    private val mainViewModel: MainViewModel by viewModels()
+    private val myAccountViewModel: MyAccountViewModel by viewModels()
+    private val onReturn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { intent ->
+        myAccountViewModel.getMyDetails()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,8 +84,7 @@ class MyAccountActivity : AppCompatActivity() {
             }
         }
 
-        mainViewModel.getMyAccount()
-        mainViewModel.getMyDonations()
+        myAccountViewModel.getMyDetails()
 
         setContent {
             MyAccountView()
@@ -88,24 +93,18 @@ class MyAccountActivity : AppCompatActivity() {
 
     @Composable
     fun MyAccountView() {
-        val mainActivityState: MainActivityState? by mainViewModel.uiState.observeAsState()
-        val state = mainActivityState?.state
-        val accountResult = mainActivityState?.getMyAccountResult
-        val donationResult = mainActivityState?.getMyDonationResult
-        val applicationResult = mainActivityState?.postApplicationResult
-        val accountError = mainActivityState?.getMyAccountError ?: "An error occurred fetching account information"
-        val donationError = mainActivityState?.getMyDonationError ?: "An error occurred during fetching donation information"
-        val applicationError = mainActivityState?.postApplicationError ?: "An error occurred during applying for staff"
-        val account = mainActivityState?.signedAccount
-        val donations = mainActivityState?.donations
-        val upcomingDonation = donations?.firstOrNull { donation ->
-            donation.donationStatus == DonationStatus.PENDING &&
-                    donation.scheduledAt > Instant.now()
-        }
+        val myAccountActivityState: MyAccountActivityState? by myAccountViewModel.uiState.observeAsState()
+        val state = myAccountActivityState?.state
+        val accountResult = myAccountActivityState?.getMyAccountResult
+        val donationResult = myAccountActivityState?.getMyDonationResult
+        val applicationResult = myAccountActivityState?.postApplicationResult
+        val accountError = myAccountActivityState?.getMyAccountError ?: "An error occurred fetching account information"
+        val donationError = myAccountActivityState?.getMyDonationError ?: "An error occurred during fetching donation information"
+        val applicationError = myAccountActivityState?.postApplicationError ?: "An error occurred during applying for staff"
+        val account = myAccountActivityState?.signedAccount
+        val upcomingDonation = myAccountActivityState?.upcomingDonation
 
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
             DisplayMenu(account = account) {
                 Box() {
                     Column() {
@@ -157,7 +156,7 @@ class MyAccountActivity : AppCompatActivity() {
             },
             onSignOutClick = {
                 Firebase.auth.signOut()
-                mainViewModel.clearCache()
+                myAccountViewModel.clearCache()
                 val intent = Intent(this@MyAccountActivity, LoginActivity::class.java)
                 startActivity(intent)
                 finish()
@@ -248,7 +247,7 @@ class MyAccountActivity : AppCompatActivity() {
                         horizontalAlignment = Alignment.End
                     ) {
                         ApplicationBtn {
-                            mainViewModel.applyStaff()
+                            myAccountViewModel.applyStaffApplication()
                         }
                         if(applicationResult != null) {
                             Text(
@@ -281,7 +280,8 @@ class MyAccountActivity : AppCompatActivity() {
                 ) {
                     DonationsBtn {
                         val intent = Intent(this@MyAccountActivity, DonationHistoryActivity::class.java)
-                        startActivity(intent)
+//                        startActivity(intent)
+                        onReturn.launch(intent)
                     }
                 }
             }
