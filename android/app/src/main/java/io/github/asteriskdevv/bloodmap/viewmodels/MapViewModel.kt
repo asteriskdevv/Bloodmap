@@ -11,8 +11,8 @@ import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.isValidLatitude
 import io.github.asteriskdevv.bloodmap.helpers.isValidLongitude
-import io.github.asteriskdevv.bloodmap.models.AuthRepository
-import io.github.asteriskdevv.bloodmap.models.MapRepository
+import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
+import io.github.asteriskdevv.bloodmap.repositories.MapRepository
 import io.github.asteriskdevv.bloodmap.models.Marker
 import java.time.Instant
 import java.time.ZoneId

@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap.models
+package io.github.asteriskdevv.bloodmap.repositories
 
 import com.google.firebase.Firebase
 import com.google.firebase.auth.GoogleAuthProvider
@@ -6,12 +6,13 @@ import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
 import io.github.asteriskdevv.bloodmap.dtos.AccountResponse
 import io.github.asteriskdevv.bloodmap.dtos.UserUpdateRequest
-import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getAuthClient
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getMapClient
 import io.github.asteriskdevv.bloodmap.helpers.TokenProvider
+import io.github.asteriskdevv.bloodmap.models.Donation
+import io.github.asteriskdevv.bloodmap.models.User
 import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Call

@@ -5,9 +5,8 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.stateObjects.ReservationActivityState
 import io.github.asteriskdevv.bloodmap.enums.ViewState
-import io.github.asteriskdevv.bloodmap.models.AuthRepository
 import io.github.asteriskdevv.bloodmap.models.Donation
-import io.github.asteriskdevv.bloodmap.models.MapRepository
+import io.github.asteriskdevv.bloodmap.repositories.MapRepository
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject

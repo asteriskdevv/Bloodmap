@@ -8,7 +8,7 @@ import io.github.asteriskdevv.bloodmap.enums.RegistrationResult
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.isLongerThanMinimumLength
 import io.github.asteriskdevv.bloodmap.helpers.isValidEmailFormat
-import io.github.asteriskdevv.bloodmap.models.AuthRepository
+import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
 import javax.inject.Inject
 
 @HiltViewModel

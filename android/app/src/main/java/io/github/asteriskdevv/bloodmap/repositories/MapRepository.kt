@@ -1,4 +1,4 @@
-package io.github.asteriskdevv.bloodmap.models
+package io.github.asteriskdevv.bloodmap.repositories
 
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -11,6 +11,8 @@ import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getMapClient
 import io.github.asteriskdevv.bloodmap.helpers.TokenProvider
+import io.github.asteriskdevv.bloodmap.models.Donation
+import io.github.asteriskdevv.bloodmap.models.Marker
 import retrofit2.Call
 import javax.inject.Inject
 import retrofit2.Callback
@@ -18,7 +20,6 @@ import retrofit2.Response
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.Date
 
 class MapRepository @Inject constructor(
     private val tokenProvider: TokenProvider

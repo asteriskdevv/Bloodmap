@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.ViewState
-import io.github.asteriskdevv.bloodmap.models.AuthRepository
+import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
 import io.github.asteriskdevv.bloodmap.stateObjects.MyAccountActivityState
 import java.time.Instant
 import javax.inject.Inject
