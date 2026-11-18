@@ -77,31 +77,46 @@ class ReservationViewModel @Inject constructor(
         minuteField: String,
         period: PeriodType
     ) {
+        var bloodType: BloodType? = null
+        var donatedAt: Instant? = null
+
         reservationActivityState = reservationActivityState.transitionToLoading()
         uiState.value = reservationActivityState
 
-//        if(status == DonationStatus.DONE)
-        var hour = hourField.toIntOrNull()
-        val minute = minuteField.toIntOrNull()
-        if(hour == null || minute == null || hour > 11 || minute > 59 || hour < 0 || minute < 0) {
+        if(status == DonationStatus.PENDING) {
             reservationActivityState = reservationActivityState.copy(
                 state = ViewState.IDLE,
                 modifyReservationResult = false,
-                modifyReservationError = "selected time is not integer or our of range. enter time between 0:00 ~ 11:59"
+                modifyReservationError = "status cannot be PENDING"
             )
             uiState.value = reservationActivityState
             return
         }
 
-        if(period == PeriodType.PM) hour += 12
+        if(status == DonationStatus.DONE) {
+            bloodType = type
+            var hour = hourField.toIntOrNull()
+            val minute = minuteField.toIntOrNull()
+            if(hour == null || minute == null || hour > 11 || minute > 59 || hour < 0 || minute < 0) {
+                reservationActivityState = reservationActivityState.copy(
+                    state = ViewState.IDLE,
+                    modifyReservationResult = false,
+                    modifyReservationError = "selected time is not integer or our of range. Enter time between 0:00 ~ 11:59"
+                )
+                uiState.value = reservationActivityState
+                return
+            }
 
-        val localDate = LocalDate.now(ZoneId.systemDefault())
-        val donatedAt = localDate.atTime(hour, minute).atZone(ZoneId.systemDefault()).toInstant()
+            if(period == PeriodType.PM) hour += 12
+
+            val localDate = LocalDate.now(ZoneId.systemDefault())
+            donatedAt = localDate.atTime(hour, minute).atZone(ZoneId.systemDefault()).toInstant()
+        }
 
         mapRepository.modifyReservation(
             id = id,
             status = status,
-            type = type,
+            type = bloodType,
             donatedAt = donatedAt,
             onFailure = { error ->
                 reservationActivityState = reservationActivityState.copy(

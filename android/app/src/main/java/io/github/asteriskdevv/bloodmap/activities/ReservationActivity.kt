@@ -109,7 +109,9 @@ class ReservationActivity : AppCompatActivity() {
         val currentReservation = selectedReservation
         val modifyReservationResult = reservationActivityState?.modifyReservationResult
 
-        LazyColumn(modifier = Modifier.fillMaxWidth().padding(top = 15.dp)) {
+        LazyColumn(modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 15.dp)) {
             if(!reservations.isNullOrEmpty()) {
                 itemsIndexed(
                     items = reservations,
@@ -170,15 +172,24 @@ class ReservationActivity : AppCompatActivity() {
                 colors = CardDefaults.cardColors()
             ) {
                 Box() {
-                    val statusField = rememberTextFieldState("Done")
-                    val bloodTypeField = rememberTextFieldState("A+")
-                    var selectedStatus by remember { mutableStateOf<DonationStatus>(DonationStatus.DONE) }
-                    var selectedType by remember { mutableStateOf<BloodType>(BloodType.A_POS) }
+                    val statusField = rememberTextFieldState(reservation.donationStatus.toString())
+                    val bloodTypeField = rememberTextFieldState(reservation.donorBloodType?.toString() ?: "A+")
+                    var selectedStatus by remember { mutableStateOf<DonationStatus>(reservation.donationStatus) }
+                    var selectedType by remember { mutableStateOf<BloodType>(reservation.donorBloodType ?: BloodType.A_POS) }
+                    var hour = "00"
+                    var minute = "00"
+                    var period = PeriodType.AM
+                    if(reservation.donatedAt != null) {
+                        val hourInt = reservation.donatedAt.atZone(ZoneId.systemDefault()).hour
+                        hour = (hourInt % 12).toString()
+                        minute = reservation.donatedAt.atZone(ZoneId.systemDefault()).minute.toString()
+                        if(hourInt > 11) period = PeriodType.PM
+                    }
 //                    val selectedTime = rememberTimePickerState()
-                    val hourField = rememberTextFieldState("00")
-                    val minuteField = rememberTextFieldState("00")
-                    val periodField = rememberTextFieldState("AM")
-                    var selectedPeriod by remember { mutableStateOf<PeriodType>(PeriodType.AM) }
+                    val hourField = rememberTextFieldState(hour)
+                    val minuteField = rememberTextFieldState(minute)
+                    val periodField = rememberTextFieldState(period.toString())
+                    var selectedPeriod by remember { mutableStateOf<PeriodType>(period) }
                     Column(modifier = Modifier.padding(vertical = 15.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             val modifier = Modifier.weight(1f)
@@ -192,11 +203,12 @@ class ReservationActivity : AppCompatActivity() {
                             ) { onItemSelected ->
                                 ReservationDropdownItems<DonationStatus>(
                                     selected = selectedStatus,
-                                    textFieldState = statusField
-                                ) { selected ->
-                                    selectedStatus = selected
-                                    onItemSelected()
-                                }
+                                    textFieldState = statusField,
+                                    onItemSelected = { selected ->
+                                        selectedStatus = selected
+                                        onItemSelected()
+                                    }
+                                )
                             }
                         }
                         if(selectedStatus == DonationStatus.DONE) {
@@ -212,17 +224,20 @@ class ReservationActivity : AppCompatActivity() {
                                 ) { onItemSelected ->
                                     ReservationDropdownItems<BloodType>(
                                         selected = selectedType,
-                                        textFieldState = bloodTypeField
-                                    ) { selected ->
-                                        selectedType = selected
-                                        onItemSelected()
-                                    }
+                                        textFieldState = bloodTypeField,
+                                        onItemSelected = { selected ->
+                                            selectedType = selected
+                                            onItemSelected()
+                                        }
+                                    )
                                 }
                             }
                             Row() {
                                 Text(
                                     text = "Donated At",
-                                    modifier = Modifier.padding(start = 15.dp).weight(4f)
+                                    modifier = Modifier
+                                        .padding(start = 15.dp)
+                                        .weight(4f)
                                 )
                                 Row(modifier = Modifier.weight(6f), verticalAlignment = Alignment.CenterVertically) {
                                     TextField(
@@ -242,11 +257,12 @@ class ReservationActivity : AppCompatActivity() {
                                     ) { onItemSelected ->
                                         ReservationDropdownItems<PeriodType>(
                                             selected = selectedPeriod,
-                                            textFieldState = periodField
-                                        ) { selected ->
-                                            selectedPeriod = selected
-                                            onItemSelected()
-                                        }
+                                            textFieldState = periodField,
+                                            onItemSelected = { selected ->
+                                                selectedPeriod = selected
+                                                onItemSelected()
+                                            }
+                                        )
                                     }
                                 }
                             }
@@ -300,6 +316,7 @@ class ReservationActivity : AppCompatActivity() {
             if(T::class == DonationStatus::class) it == selected || it == DonationStatus.PENDING
             else it == selected
         }
+
         for(candidate in candidates) {
             DropdownMenuItem(
                 text = { Text(candidate.toString()) },

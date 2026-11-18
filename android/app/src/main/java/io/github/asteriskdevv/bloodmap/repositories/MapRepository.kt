@@ -405,8 +405,8 @@ class MapRepository @Inject constructor(
     fun modifyReservation(
         id: Long,
         status: DonationStatus,
-        type: BloodType,
-        donatedAt: Instant,
+        type: BloodType?,
+        donatedAt: Instant?,
         onFailure: (String) -> Unit,
         onSuccess: (Donation) -> Unit
     ) {
