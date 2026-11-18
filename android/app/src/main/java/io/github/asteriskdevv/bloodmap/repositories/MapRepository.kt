@@ -4,10 +4,13 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import io.github.asteriskdevv.bloodmap.dtos.AssignedMarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.DonationCreateRequest
+import io.github.asteriskdevv.bloodmap.dtos.DonationResponse
+import io.github.asteriskdevv.bloodmap.dtos.DonationUpdateRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerResponse
 import io.github.asteriskdevv.bloodmap.dtos.ShortageRequest
 import io.github.asteriskdevv.bloodmap.enums.BloodType
+import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.convertToProblemDetailsResponse
 import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getMapClient
 import io.github.asteriskdevv.bloodmap.helpers.TokenProvider
@@ -389,6 +392,51 @@ class MapRepository @Inject constructor(
                             val body = response.body()
                             if(body == null) onFailure("An empty response was returned")
                             else onSuccess(body)
+                        } else {
+                            val problemDetailResponse = convertToProblemDetailsResponse(response)
+                            onFailure(problemDetailResponse!!.detail)
+                        }
+                    }
+                })
+            }
+        }
+    }
+
+    fun modifyReservation(
+        id: Long,
+        status: DonationStatus,
+        type: BloodType,
+        donatedAt: Instant,
+        onFailure: (String) -> Unit,
+        onSuccess: (Donation) -> Unit
+    ) {
+        tokenProvider.getToken { result ->
+            if(result.isFailure) {
+                val exception = result.exceptionOrNull()
+                onFailure(exception?.message ?: "Failed to retrieve an ID Token")
+            } else {
+                val idToken = result.getOrNull()
+                if (idToken == null) {
+                    onFailure("Failed to retrieve an ID Token")
+                    return@getToken
+                }
+
+                val call = getMapClient().modifyDonation(idToken, id,
+                    DonationUpdateRequest(status, type, donatedAt))
+                call.enqueue(object: Callback<DonationResponse> {
+                    override fun onFailure(
+                        call: Call<DonationResponse>,
+                        throwable: Throwable
+                    ) {
+                        onFailure(throwable.message ?: "Failed to connect to the server")
+                    }
+                    override fun onResponse(
+                        call: Call<DonationResponse>,
+                        response: Response<DonationResponse>
+                    ) {
+                        if(response.isSuccessful) {
+                            val body = response.body()
+                            onSuccess(body!!.toDonation())
                         } else {
                             val problemDetailResponse = convertToProblemDetailsResponse(response)
                             onFailure(problemDetailResponse!!.detail)

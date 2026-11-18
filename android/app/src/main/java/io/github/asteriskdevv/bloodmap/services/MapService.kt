@@ -2,6 +2,8 @@ package io.github.asteriskdevv.bloodmap.services
 
 import io.github.asteriskdevv.bloodmap.dtos.AssignedMarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.DonationCreateRequest
+import io.github.asteriskdevv.bloodmap.dtos.DonationResponse
+import io.github.asteriskdevv.bloodmap.dtos.DonationUpdateRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerResponse
 import io.github.asteriskdevv.bloodmap.dtos.ShortageRequest
@@ -12,6 +14,7 @@ import retrofit2.http.Header
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.DELETE
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -72,4 +75,8 @@ interface MapService {
         @Header("Authorization") authorization: String, @Path("id") id: Long
     ) : Call<Unit>
 
+    @PATCH("/donations/{id}")
+    fun modifyDonation(
+        @Header("Authorization") authorization: String, @Path("id") id: Long, @Body donationUpdateRequest: DonationUpdateRequest
+    ) : Call<DonationResponse>
 }

@@ -7,6 +7,8 @@ data class ReservationActivityState(
     val state: ViewState? = null,
     val getReservationsResult: Boolean? = null,
     val getReservationError: String? = null,
+    val modifyReservationResult: Boolean? = null,
+    val modifyReservationError: String? = null,
 
     val reservations: List<Donation>? = null
 ) : ActivityStates {

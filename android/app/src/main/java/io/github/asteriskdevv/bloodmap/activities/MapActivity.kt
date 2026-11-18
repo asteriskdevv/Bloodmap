@@ -666,40 +666,6 @@ class MapActivity : AppCompatActivity() {
                 }
             }
         }
-
-//        if(!phase) {
-//            Dialog(onDismissRequest = { onDismissRequest() }) {
-//                Card(
-//                    shape = RoundedCornerShape(5.dp),
-//                    colors = CardDefaults.cardColors()
-//                ) {
-//                    Box() {
-//                        Column() {
-//                            DatePicker(dateState)
-//                            LabelledBtn("Next") {
-//                                if(dateState.selectedDateMillis != null) phase = true
-//                                else Toast.makeText(this@MapActivity, "Date is not selected", Toast.LENGTH_SHORT).show()
-//                            }
-//                        }
-//                    }
-//                }
-//            }
-//        } else {
-//            Dialog(onDismissRequest = { onDismissRequest() }) {
-//                Card(
-//                    shape = RoundedCornerShape(5.dp),
-//                    colors = CardDefaults.cardColors()
-//                ) {
-//                    Box() {
-//                        Column() {
-//                            TimePicker(timeState)
-//                            LabelledBtn("Submit") { onSubmit(dateState, timeState) }
-//                        }
-//                        if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
-//                    }
-//                }
-//            }
-//        }
     }
 
     @Composable
