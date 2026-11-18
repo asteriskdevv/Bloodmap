@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -35,8 +36,10 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.view.WindowInsetsCompat
@@ -45,6 +48,7 @@ import androidx.lifecycle.Observer
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
+import io.github.asteriskdevv.bloodmap.enums.PeriodType
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.stateObjects.ReservationActivityState
@@ -105,7 +109,7 @@ class ReservationActivity : AppCompatActivity() {
         val currentReservation = selectedReservation
         val modifyReservationResult = reservationActivityState?.modifyReservationResult
 
-        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+        LazyColumn(modifier = Modifier.fillMaxWidth().padding(top = 15.dp)) {
             if(!reservations.isNullOrEmpty()) {
                 itemsIndexed(
                     items = reservations,
@@ -143,8 +147,8 @@ class ReservationActivity : AppCompatActivity() {
                 state = state,
                 reservation = currentReservation,
                 onDismissRequest = { if(state != ViewState.LOADING) selectedReservation = null },
-                onSubmit = { id, status, type, donatedAt ->
-                    reservationViewModel.modifyReservation(id, status, type, donatedAt)
+                onSubmit = { id, status, type, hourField, minuteField, period ->
+                    reservationViewModel.modifyReservation(id, status, type, hourField, minuteField, period)
                 }
             )
         }
@@ -156,7 +160,7 @@ class ReservationActivity : AppCompatActivity() {
         state: ViewState?,
         reservation: Donation,
         onDismissRequest: () -> Unit,
-        onSubmit: (Long, DonationStatus, BloodType, Instant) -> Unit,
+        onSubmit: (Long, DonationStatus, BloodType, String, String, PeriodType) -> Unit,
     ) {
         Dialog(
             onDismissRequest = { onDismissRequest() }
@@ -170,9 +174,13 @@ class ReservationActivity : AppCompatActivity() {
                     val bloodTypeField = rememberTextFieldState("A+")
                     var selectedStatus by remember { mutableStateOf<DonationStatus>(DonationStatus.DONE) }
                     var selectedType by remember { mutableStateOf<BloodType>(BloodType.A_POS) }
-                    val selectedTime = rememberTimePickerState()
+//                    val selectedTime = rememberTimePickerState()
+                    val hourField = rememberTextFieldState("00")
+                    val minuteField = rememberTextFieldState("00")
+                    val periodField = rememberTextFieldState("AM")
+                    var selectedPeriod by remember { mutableStateOf<PeriodType>(PeriodType.AM) }
                     Column(modifier = Modifier.padding(vertical = 15.dp)) {
-                        Row() {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             val modifier = Modifier.weight(1f)
                             Text(
                                 text = "Status",
@@ -212,21 +220,40 @@ class ReservationActivity : AppCompatActivity() {
                                 }
                             }
                             Row() {
-                                val modifier = Modifier.weight(1f)
                                 Text(
                                     text = "Donated At",
-                                    modifier = modifier.padding(start = 15.dp)
+                                    modifier = Modifier.padding(start = 15.dp).weight(4f)
                                 )
-                                TimeInput(
-                                    state = selectedTime,
-                                    modifier = Modifier.padding(end = 15.dp)
-                                )
+                                Row(modifier = Modifier.weight(6f), verticalAlignment = Alignment.CenterVertically) {
+                                    TextField(
+                                        state = hourField,
+                                        modifier = Modifier.weight(1f),
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    )
+                                    Text(":")
+                                    TextField(
+                                        state = minuteField,
+                                        modifier = Modifier.weight(1f),
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    )
+                                    ReservationDropdownMenu(
+                                        modifier = Modifier.weight(1f),
+                                        textFieldState = periodField
+                                    ) { onItemSelected ->
+                                        ReservationDropdownItems<PeriodType>(
+                                            selected = selectedPeriod,
+                                            textFieldState = periodField
+                                        ) { selected ->
+                                            selectedPeriod = selected
+                                            onItemSelected()
+                                        }
+                                    }
+                                }
                             }
                         }
                         LabelledBtn("Submit") {
-                            val localDate = LocalDate.now(ZoneId.systemDefault())
-                            val donatedAt = localDate.atTime(selectedTime.hour, selectedTime.minute).atZone(ZoneId.systemDefault()).toInstant()
-                            onSubmit(reservation.id, selectedStatus, selectedType, donatedAt)
+                            onSubmit(reservation.id, selectedStatus, selectedType, hourField.text.toString(),
+                                minuteField.text.toString(), selectedPeriod)
                         }
                     }
                     if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())

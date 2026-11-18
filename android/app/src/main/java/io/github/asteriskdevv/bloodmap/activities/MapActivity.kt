@@ -646,7 +646,7 @@ class MapActivity : AppCompatActivity() {
             ) {
                 Box() {
                     DatePicker(dateState)
-                    if(state == ViewState.IDLE) DisplayLoading(modifier = Modifier.matchParentSize())
+                    if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
                 }
 
             }
@@ -655,7 +655,7 @@ class MapActivity : AppCompatActivity() {
                 onDismissRequest = { onDismissRequest() },
                 confirmButton = {
                     LabelledBtn("Submit", modifier) {
-                        if(state == ViewState.LOADING) onSubmit(dateState, timeState)
+                        if(state == ViewState.IDLE) onSubmit(dateState, timeState)
                     }
                 },
                 title = { Text("Select a time for schedule") }

@@ -76,7 +76,7 @@ class LoginActivity : AppCompatActivity() {
                 val intent = Intent(this@LoginActivity, MainActivity::class.java)
                 startActivity(intent)
                 finish()
-            } else {
+            } else if(loginResult == false) {
                 Toast.makeText(this@LoginActivity, loginError, Toast.LENGTH_LONG).show()
                 authViewModel.resetResults()
             }
