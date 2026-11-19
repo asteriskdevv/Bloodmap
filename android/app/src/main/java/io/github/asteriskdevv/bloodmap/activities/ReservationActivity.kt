@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -185,7 +186,6 @@ class ReservationActivity : AppCompatActivity() {
                         minute = reservation.donatedAt.atZone(ZoneId.systemDefault()).minute.toString()
                         if(hourInt > 11) period = PeriodType.PM
                     }
-//                    val selectedTime = rememberTimePickerState()
                     val hourField = rememberTextFieldState(hour)
                     val minuteField = rememberTextFieldState(minute)
                     val periodField = rememberTextFieldState(period.toString())
@@ -212,7 +212,7 @@ class ReservationActivity : AppCompatActivity() {
                             }
                         }
                         if(selectedStatus == DonationStatus.DONE) {
-                            Row() {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 val modifier = Modifier.weight(1f)
                                 Text(
                                     text = "Blood type",
@@ -232,20 +232,20 @@ class ReservationActivity : AppCompatActivity() {
                                     )
                                 }
                             }
-                            Row() {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = "Donated At",
                                     modifier = Modifier
                                         .padding(start = 15.dp)
-                                        .weight(4f)
+                                        .weight(3f)
                                 )
-                                Row(modifier = Modifier.weight(6f), verticalAlignment = Alignment.CenterVertically) {
+                                Row(modifier = Modifier.weight(7f), verticalAlignment = Alignment.CenterVertically) {
                                     TextField(
                                         state = hourField,
                                         modifier = Modifier.weight(1f),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                                     )
-                                    Text(":")
+                                    Text(":", fontSize = 16.sp)
                                     TextField(
                                         state = minuteField,
                                         modifier = Modifier.weight(1f),
@@ -267,7 +267,7 @@ class ReservationActivity : AppCompatActivity() {
                                 }
                             }
                         }
-                        LabelledBtn("Submit") {
+                        LabelledBtn("Submit", modifier = Modifier.padding(horizontal = 15.dp)) {
                             onSubmit(reservation.id, selectedStatus, selectedType, hourField.text.toString(),
                                 minuteField.text.toString(), selectedPeriod)
                         }
