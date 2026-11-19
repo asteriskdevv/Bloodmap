@@ -20,4 +20,6 @@ interface DonationRepository : JpaRepository<Donation, Long> {
     @Query("SELECT d FROM Donation d WHERE d.marker = :marker AND d.scheduledAt >= :from AND d.scheduledAt < :to ORDER BY d.scheduledAt ASC")
     fun findDonationsByMarkersOfOneDay(@Param("marker") marker: Marker, @Param("from") from: Instant, @Param("to") to: Instant) : List<Donation>
 
+    @Query("SELECT d FROM Donation d WHERE d.scheduledAt <= :expiry AND d.donationStatus = :status")
+    fun findMissedDonations(@Param("expiry") expiry: Instant, @Param("status") status: DonationStatus) : List<Donation>
 }
