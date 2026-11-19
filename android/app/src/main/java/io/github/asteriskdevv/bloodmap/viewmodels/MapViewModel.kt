@@ -86,11 +86,14 @@ class MapViewModel @Inject constructor(
             }
         )
     }
-    fun getAllMarkers() {
+    fun getAllMarkers(
+        filter: Set<BloodType>? = null
+    ) {
         mapActivityState = mapActivityState.transitionToLoading()
         uiState.value = mapActivityState
 
         mapRepository.getAllMarkers(
+            filter = filter,
             onFailure = { error ->
                 mapActivityState = mapActivityState.copy(
                     state = ViewState.IDLE,

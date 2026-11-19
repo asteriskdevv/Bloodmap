@@ -7,6 +7,7 @@ import io.github.asteriskdevv.bloodmap.dtos.DonationUpdateRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.MarkerResponse
 import io.github.asteriskdevv.bloodmap.dtos.ShortageRequest
+import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.models.Marker
 import retrofit2.http.GET
@@ -24,9 +25,10 @@ import java.time.ZoneId
 import java.util.Date
 
 interface MapService {
+    @JvmSuppressWildcards
     @GET("/markers")
     fun getAllMarkers(
-        @Header("Authorization") authorization: String
+        @Header("Authorization") authorization: String, @Query("shortages") shortages: Set<BloodType>?
     ) : Call<List<Marker>>
 
     @POST("/donations")

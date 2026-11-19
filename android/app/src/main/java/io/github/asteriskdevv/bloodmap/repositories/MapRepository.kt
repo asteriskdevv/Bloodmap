@@ -1,7 +1,5 @@
 package io.github.asteriskdevv.bloodmap.repositories
 
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
 import io.github.asteriskdevv.bloodmap.dtos.AssignedMarkerRequest
 import io.github.asteriskdevv.bloodmap.dtos.DonationCreateRequest
 import io.github.asteriskdevv.bloodmap.dtos.DonationResponse
@@ -27,9 +25,8 @@ import java.time.ZoneId
 class MapRepository @Inject constructor(
     private val tokenProvider: TokenProvider
 ) {
-    private var auth = Firebase.auth
-
     fun getAllMarkers(
+        filter: Set<BloodType>?,
         onFailure: (String) -> Unit,
         onSuccess: (List<Marker>) -> Unit
     ) {
@@ -44,7 +41,7 @@ class MapRepository @Inject constructor(
                     return@getToken
                 }
 
-                val call = getMapClient().getAllMarkers(idToken)
+                val call = getMapClient().getAllMarkers(idToken, filter)
                 call.enqueue(object: Callback<List<Marker>> {
                     override fun onFailure(
                         call: Call<List<Marker>>,

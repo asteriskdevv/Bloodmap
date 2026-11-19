@@ -306,7 +306,6 @@ class MapActivity : AppCompatActivity() {
         }
 
         if(isFilterShortagesBtnPressed) {
-//            val getMarkersResult = mapActivityState?.getAllMarkersResult
 
             FilterShortagesDialog(
                 state = state,
@@ -315,7 +314,9 @@ class MapActivity : AppCompatActivity() {
                     if(state != ViewState.LOADING) { isFilterShortagesBtnPressed = false }
                 },
                 onFilterChange = { updatedShorts ->
-                    mapViewModel.getAllMarkers()
+                    filter = updatedShorts
+                    mapViewModel.getAllMarkers(filter)
+                    isFilterShortagesBtnPressed = false
                 }
             )
         }
@@ -736,7 +737,7 @@ class MapActivity : AppCompatActivity() {
         onDismissRequest: () -> Unit,
         onFilterChange: (Set<BloodType>) -> Unit,
     ) {
-        var shorts = filter
+        var shorts by remember { mutableStateOf<Set<BloodType>>(filter) }
 
         Dialog(onDismissRequest = { onDismissRequest() }) {
             Card(
