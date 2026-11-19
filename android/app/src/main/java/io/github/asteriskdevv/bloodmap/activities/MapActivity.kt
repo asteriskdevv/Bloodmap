@@ -251,6 +251,7 @@ class MapActivity : AppCompatActivity() {
         var isDonationApplicationBtnPressed by remember { mutableStateOf(false) }
         var isModifyMarkerBtnPressed by remember { mutableStateOf(false) }
         var isCreateMarkerBtnPressed by remember { mutableStateOf(false) }
+        var isFilterShortagesBtnPressed by remember { mutableStateOf(false) }
         var isDeleteMarkerBtnPressed by remember { mutableStateOf(false) }
         var isShortagesBtnPressed by remember { mutableStateOf(false) }
         val sheetState = rememberModalBottomSheetState()
@@ -263,6 +264,7 @@ class MapActivity : AppCompatActivity() {
             rememberCameraPositionState()
         }
         var coordinates by remember { mutableStateOf<LatLng?>(null) }
+        var filter by remember { mutableStateOf<Set<BloodType>>(setOf()) }
 
         val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
         val state = mapActivityState?.state
@@ -297,11 +299,26 @@ class MapActivity : AppCompatActivity() {
                 }
             }
             if(account?.role == Role.ADMIN) {
-                val modifier = Modifier.align(Alignment.BottomStart)
-                CreateMarkerBtn(modifier) { isCreateMarkerBtnPressed = true }
+                CreateMarkerBtn(modifier = Modifier.align(Alignment.BottomStart)) { isCreateMarkerBtnPressed = true }
+            } else if(account?.role == Role.USER) {
+                FilterShortagesBtn(modifier = Modifier.align(Alignment.BottomStart)) { isFilterShortagesBtnPressed = true }
             }
         }
 
+        if(isFilterShortagesBtnPressed) {
+//            val getMarkersResult = mapActivityState?.getAllMarkersResult
+
+            FilterShortagesDialog(
+                state = state,
+                filter = filter,
+                onDismissRequest = {
+                    if(state != ViewState.LOADING) { isFilterShortagesBtnPressed = false }
+                },
+                onFilterChange = { updatedShorts ->
+                    mapViewModel.getAllMarkers()
+                }
+            )
+        }
 
         if(isCreateMarkerBtnPressed) {
             val postMarkerResult = mapActivityState?.postMarkerResult
@@ -333,7 +350,6 @@ class MapActivity : AppCompatActivity() {
         }
 
         if(displayMarker != null) {
-            val scope = rememberCoroutineScope()
             MarkerMenu(
                 state = state,
                 sheetState = sheetState,
@@ -399,19 +415,6 @@ class MapActivity : AppCompatActivity() {
                         if(scheduledAt != null) mapViewModel.applyDonation(displayMarker.id, scheduledAt)
                     }
                 )
-
-//                DonationApplicationDialog(
-//                    state = state,
-//                    onDismissRequest = {
-//                        if(state != ViewState.LOADING) isDonationApplicationBtnPressed = false
-//                    },
-//                    onScheduleSubmit = { dateState, timeState ->
-//                        val scheduledAt = mapViewModel.verifySchedule(dateState, timeState)
-//                        if(scheduledAt != null) {
-//                            mapViewModel.applyDonation(displayMarker.id, scheduledAt)
-//                        }
-//                    }
-//                )
             }
 
             if(isModifyMarkerBtnPressed) {
@@ -554,6 +557,22 @@ class MapActivity : AppCompatActivity() {
                 Image(
                     painter = painterResource(R.drawable.marker_create_btn),
                     contentDescription = "Create Marker Button"
+                )
+            }
+        )
+    }
+
+    @Composable
+    fun FilterShortagesBtn(modifier: Modifier, onClick: () -> Unit) {
+        FilledIconButton(
+            onClick = { onClick() },
+            modifier = modifier
+                .padding(start = 15.dp, bottom = 30.dp)
+                .size(60.dp),
+            content = {
+                Image(
+                    painter = painterResource(R.drawable.shortage_filter_btn),
+                    contentDescription = "Shortage Filter Button"
                 )
             }
         )
@@ -711,15 +730,51 @@ class MapActivity : AppCompatActivity() {
     }
 
     @Composable
+    fun FilterShortagesDialog(
+        state: ViewState?,
+        filter: Set<BloodType>,
+        onDismissRequest: () -> Unit,
+        onFilterChange: (Set<BloodType>) -> Unit,
+    ) {
+        var shorts = filter
+
+        Dialog(onDismissRequest = { onDismissRequest() }) {
+            Card(
+                shape = RoundedCornerShape(5.dp),
+                colors = CardDefaults.cardColors()
+            ) {
+                Box() {
+                    Column(modifier = Modifier.padding(15.dp)) {
+                        Text("Choose shortages to filter the markers by")
+                        val typesChunked = BloodType.entries.chunked(4)
+                        for(row in typesChunked) {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                for(type in row) {
+                                    ShortageFilterChip(
+                                        modifier = Modifier.weight(1f),
+                                        shorts = shorts,
+                                        type = type,
+                                        onShortagesChange = { changedShorts -> shorts = changedShorts }
+                                    )
+                                }
+                            }
+                        }
+                        LabelledBtn("Apply") { onFilterChange(shorts) }
+                    }
+                    if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
+                }
+            }
+        }
+    }
+
+    @Composable
     fun ModifyMarkerDialog(
         state: ViewState?,
         marker: Marker,
         onDismissRequest: () -> Unit,
         onModificationSubmit: (String, String, String) -> Unit
     ) {
-        Dialog(
-            onDismissRequest = { onDismissRequest() }
-        ) {
+        Dialog(onDismissRequest = { onDismissRequest() }) {
             Card(
                 shape = RoundedCornerShape(5.dp),
                 colors = CardDefaults.cardColors()
@@ -791,10 +846,6 @@ class MapActivity : AppCompatActivity() {
     ) {
         var shorts by remember { mutableStateOf<Set<BloodType>>(shortages) }
 
-        fun isShort(bloodType: BloodType) : Boolean {
-            return shorts.contains(bloodType)
-        }
-
         Dialog(
             onDismissRequest = { onDismissRequest() },
         ) {
@@ -804,99 +855,18 @@ class MapActivity : AppCompatActivity() {
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            val modifier = Modifier.weight(1f)
-                            FilterChip(
-                                modifier = modifier,
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
-                                border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
-                                selected = isShort(BloodType.A_POS),
-                                onClick = {
-                                    if(isShort(BloodType.A_POS)) shorts = shorts.minus(BloodType.A_POS)
-                                    else shorts = shorts.plus(BloodType.A_POS)
-                                },
-                                label = { Text("A+", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-                            )
-                            FilterChip(
-                                modifier = modifier,
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
-                                border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
-                                selected = isShort(BloodType.B_POS),
-                                onClick = {
-                                    if(isShort(BloodType.B_POS)) shorts = shorts.minus(BloodType.B_POS)
-                                    else shorts = shorts.plus(BloodType.B_POS)
-                                },
-                                label = { Text("B+", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-                            )
-                            FilterChip(
-                                modifier = modifier,
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
-                                border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
-                                selected = isShort(BloodType.AB_POS),
-                                onClick = {
-                                    if(isShort(BloodType.AB_POS)) shorts = shorts.minus(BloodType.AB_POS)
-                                    else shorts = shorts.plus(BloodType.AB_POS)
-                                },
-                                label = { Text("AB+", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-                            )
-                            FilterChip(
-                                modifier = modifier,
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
-                                border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
-                                selected = isShort(BloodType.O_POS),
-                                onClick = {
-                                    if(isShort(BloodType.O_POS)) shorts = shorts.minus(BloodType.O_POS)
-                                    else shorts = shorts.plus(BloodType.O_POS)
-                                },
-                                label = { Text("O+", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-                            )
-                        }
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            val modifier = Modifier.weight(1f)
-                            FilterChip(
-                                modifier = modifier,
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
-                                border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
-                                selected = isShort(BloodType.A_NEG),
-                                onClick = {
-                                    if(isShort(BloodType.A_NEG)) shorts = shorts.minus(BloodType.A_NEG)
-                                    else shorts = shorts.plus(BloodType.A_NEG)
-                                },
-                                label = { Text("A-", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-                            )
-                            FilterChip(
-                                modifier = modifier,
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
-                                border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
-                                selected = isShort(BloodType.B_NEG),
-                                onClick = {
-                                    if(isShort(BloodType.B_NEG)) shorts = shorts.minus(BloodType.B_NEG)
-                                    else shorts = shorts.plus(BloodType.B_NEG)
-                                },
-                                label = { Text("B-", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-                            )
-                            FilterChip(
-                                modifier = modifier,
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
-                                border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
-                                selected = isShort(BloodType.AB_NEG),
-                                onClick = {
-                                    if(isShort(BloodType.AB_NEG)) shorts = shorts.minus(BloodType.AB_NEG)
-                                    else shorts = shorts.plus(BloodType.AB_NEG)
-                                },
-                                label = { Text("AB-", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-                            )
-                            FilterChip(
-                                modifier = modifier,
-                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
-                                border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
-                                selected = isShort(BloodType.O_NEG),
-                                onClick = {
-                                    if(isShort(BloodType.O_NEG)) shorts = shorts.minus(BloodType.O_NEG)
-                                    else shorts = shorts.plus(BloodType.O_NEG)
-                                },
-                                label = { Text("O-", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
-                            )
+                        val typesChunked = BloodType.entries.chunked(4)
+                        for(row in typesChunked) {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                for(type in row) {
+                                    ShortageFilterChip(
+                                        modifier = Modifier.weight(1f),
+                                        shorts = shorts,
+                                        type = type,
+                                        onShortagesChange = { changedShorts -> shorts = changedShorts }
+                                    )
+                                }
+                            }
                         }
                         LabelledBtn("Submit") { onModificationSubmit(shorts) }
                     }
@@ -904,5 +874,31 @@ class MapActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    @Composable
+    fun ShortageFilterChip(
+        modifier: Modifier,
+        shorts: Set<BloodType>,
+        type: BloodType,
+        onShortagesChange: (Set<BloodType>) -> Unit,
+    ) {
+        var shortages = shorts
+        fun isShort(bloodType: BloodType) : Boolean {
+            return shortages.contains(bloodType)
+        }
+
+        FilterChip(
+            modifier = modifier,
+            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
+            border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
+            selected = isShort(type),
+            onClick = {
+                if(isShort(type)) shortages = shortages.minus(type)
+                else shortages = shortages.plus(type)
+                onShortagesChange(shortages)
+            },
+            label = { Text(type.label, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+        )
     }
 }
