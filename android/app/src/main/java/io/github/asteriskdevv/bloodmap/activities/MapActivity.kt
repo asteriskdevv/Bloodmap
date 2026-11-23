@@ -99,11 +99,18 @@ import com.google.maps.android.compose.Marker as MapMarker
 class MapActivity : AppCompatActivity() {
     private val mapViewModel: MapViewModel by viewModels()
     private var isLocationPermissionGranted = mutableStateOf<Boolean>(false)
+    private var isMapLoadable = mutableStateOf<Boolean>(false)
     private val locationPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions: Map<String, Boolean> ->
         isLocationPermissionGranted.value =
             (permissions.get(android.Manifest.permission.ACCESS_FINE_LOCATION) == true &&
                     permissions.get(android.Manifest.permission.ACCESS_COARSE_LOCATION) == true)
-        if(isLocationPermissionGranted.value) getCurrentLocation()
+        if(isLocationPermissionGranted.value) {
+            getCurrentLocation(
+                onComplete = { isMapLoadable.value = true }
+            )
+        } else {
+            isMapLoadable.value = true
+        }
     }
     private var currentLocation = mutableStateOf<LatLng?>(null)
 
@@ -126,7 +133,9 @@ class MapActivity : AppCompatActivity() {
             locationPermissions.launch(input = arrayOf(fineLocation, coarseLocation))
         } else {
             isLocationPermissionGranted.value = true
-            getCurrentLocation()
+            getCurrentLocation(
+                onComplete = { isMapLoadable.value = true }
+            )
         }
 
 
@@ -205,10 +214,15 @@ class MapActivity : AppCompatActivity() {
         })
     }
 
-    fun getCurrentLocation() {
+    fun getCurrentLocation(
+        onComplete: () -> Unit
+    ) {
         val permission = android.Manifest.permission.ACCESS_COARSE_LOCATION
         val result = ContextCompat.checkSelfPermission(this@MapActivity, permission)
-        if(result != PERMISSION_GRANTED) return
+        if(result != PERMISSION_GRANTED) {
+            onComplete()
+            return
+        }
 
         val cancellationToken = CancellationTokenSource().token
         LocationServices.getFusedLocationProviderClient(this@MapActivity)
@@ -219,6 +233,7 @@ class MapActivity : AppCompatActivity() {
                         currentLocation.value = LatLng(location.latitude, location.longitude)
                     }
                 }
+                onComplete()
             }
     }
 
@@ -272,36 +287,50 @@ class MapActivity : AppCompatActivity() {
 
 
         Box(modifier = Modifier.fillMaxSize()) {
-            GoogleMap(
-                modifier = Modifier.fillMaxWidth(),
-                properties = if(isLocationPermissionGranted.value) MapProperties(isMyLocationEnabled = true) else DefaultMapProperties,
-                cameraPositionState = cameraPosition,
-                onMapLongClick = { point ->
-                    if(account?.role == Role.ADMIN) {
-                        isCreateMarkerBtnPressed = true
-                        coordinates = point
+            if(isMapLoadable.value)
+            {
+                GoogleMap(
+                    modifier = Modifier.fillMaxWidth(),
+                    properties = if (isLocationPermissionGranted.value) MapProperties(
+                        isMyLocationEnabled = true
+                    ) else DefaultMapProperties,
+                    cameraPositionState = cameraPosition,
+                    onMapLongClick = { point ->
+                        if (account?.role == Role.ADMIN) {
+                            isCreateMarkerBtnPressed = true
+                            coordinates = point
+                        }
+                    }
+                ) {
+                    if (markers != null && markers.count() > 0) {
+                        for (serverMarker in markers) {
+                            val markerState = rememberUpdatedMarkerState()
+                            markerState.position = LatLng(serverMarker.lat, serverMarker.lng)
+                            MapMarker(
+                                state = markerState,
+                                title = serverMarker.name,
+                                onClick = {
+                                    selectedMarker = serverMarker
+                                    false
+                                }
+                            )
+                        }
                     }
                 }
-            ) {
-                if(markers != null && markers.count() > 0) {
-                    for(serverMarker in markers) {
-                        val markerState = rememberUpdatedMarkerState()
-                        markerState.position = LatLng(serverMarker.lat, serverMarker.lng)
-                        MapMarker(
-                            state = markerState,
-                            title = serverMarker.name,
-                            onClick = {
-                                selectedMarker = serverMarker
-                                false
-                            }
-                        )
-                    }
-                }
+            } else {
+                DisplayLoading()
             }
+
             if(account?.role == Role.ADMIN) {
-                CreateMarkerBtn(modifier = Modifier.align(Alignment.BottomStart)) { isCreateMarkerBtnPressed = true }
+                CreateMarkerBtn(
+                    enabled = isMapLoadable.value,
+                    modifier = Modifier.align(Alignment.BottomStart)
+                ) { isCreateMarkerBtnPressed = true }
             } else if(account?.role == Role.USER) {
-                FilterShortagesBtn(modifier = Modifier.align(Alignment.BottomStart)) { isFilterShortagesBtnPressed = true }
+                FilterShortagesBtn(
+                    enabled = isMapLoadable.value,
+                    modifier = Modifier.align(Alignment.BottomStart)
+                ) { isFilterShortagesBtnPressed = true }
             }
         }
 
@@ -548,9 +577,10 @@ class MapActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun CreateMarkerBtn(modifier: Modifier, onClick: () -> Unit) {
+    fun CreateMarkerBtn(enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
         FilledIconButton(
             onClick = { onClick() },
+            enabled = enabled,
             modifier = modifier
                 .padding(start = 15.dp, bottom = 30.dp)
                 .size(60.dp),
@@ -564,9 +594,10 @@ class MapActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun FilterShortagesBtn(modifier: Modifier, onClick: () -> Unit) {
+    fun FilterShortagesBtn(enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
         FilledIconButton(
             onClick = { onClick() },
+            enabled = enabled,
             modifier = modifier
                 .padding(start = 15.dp, bottom = 30.dp)
                 .size(60.dp),
@@ -604,8 +635,8 @@ class MapActivity : AppCompatActivity() {
                     DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
                     Row(
                         modifier = Modifier
-                        .padding(horizontal = 15.dp)
-                        .fillMaxWidth(),
+                            .padding(horizontal = 15.dp)
+                            .fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         val modifier = Modifier
