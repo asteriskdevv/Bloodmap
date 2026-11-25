@@ -4,6 +4,7 @@ import com.google.gson.GsonBuilder
 import io.github.asteriskdevv.bloodmap.BuildConfig
 import io.github.asteriskdevv.bloodmap.dtos.ProblemDetailResponse
 import io.github.asteriskdevv.bloodmap.services.AuthService
+import io.github.asteriskdevv.bloodmap.services.MainService
 import io.github.asteriskdevv.bloodmap.services.MapService
 import retrofit2.Response
 import retrofit2.Retrofit
@@ -14,6 +15,7 @@ object RetrofitClient {
     var retrofit: Retrofit? = null
     var authService: AuthService? = null
     var mapService: MapService? = null
+    var mainService: MainService? = null
 
     fun getClient() : Retrofit {
         if(retrofit == null) {
@@ -41,6 +43,13 @@ object RetrofitClient {
             mapService = getClient().create(MapService::class.java)
         }
         return requireNotNull(mapService)
+    }
+
+    fun getMainClient() : MainService {
+        if(mainService == null) {
+            mainService = getClient().create(MainService::class.java)
+        }
+        return requireNotNull(mainService)
     }
 
     fun convertToProblemDetailsResponse(response: Response<*>) : ProblemDetailResponse? {

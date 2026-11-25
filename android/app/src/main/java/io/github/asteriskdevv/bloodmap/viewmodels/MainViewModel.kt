@@ -5,12 +5,14 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.stateObjects.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.ViewState
+import io.github.asteriskdevv.bloodmap.repositories.AnnouncementRepository
 import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
 import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val authRepository: AuthRepository,
+    private val announcementRepository: AnnouncementRepository
 ) : ViewModel() {
     private var mainActivityState = MainActivityState()
     val uiState = MutableLiveData<MainActivityState>()
@@ -46,6 +48,30 @@ class MainViewModel @Inject constructor(
                     signedAccount = account.toModels()
                 )
                 uiState.value = mainActivityState
+            }
+        )
+    }
+
+    fun getAnnouncements() {
+        mainActivityState = mainActivityState.transitionToLoading()
+        uiState.value = mainActivityState
+
+        announcementRepository.getAnnouncements(
+            onFailure = { error ->
+                mainActivityState = mainActivityState.copy(
+                    state = ViewState.IDLE,
+                    getAnnouncementsResult = false,
+                    getAnnouncementsError = error,
+                    announcements = null
+                )
+            },
+            onSuccess = { announcements ->
+                mainActivityState = mainActivityState.copy(
+                    state = ViewState.IDLE,
+                    getAnnouncementsResult = true,
+                    getAnnouncementsError = null,
+                    announcements = announcements
+                )
             }
         )
     }

@@ -244,9 +244,7 @@ class MapActivity : AppCompatActivity() {
 
         val account = mapActivityState?.signedAccount
 
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             DisplayMenu(account = account) {
                 Box() {
                     DisplayMap(account)
