@@ -26,7 +26,7 @@ class MapViewModel @Inject constructor(
 ) : ViewModel() {
     private var mapActivityState = MapActivityState()
     var uiState = MutableLiveData<MapActivityState>()
-    private var markers: List<Marker>? = null
+//    private var markers: List<Marker>? = null
 
     fun clearCache() {
         authRepository.clearAllCaches()
@@ -103,12 +103,11 @@ class MapViewModel @Inject constructor(
                 uiState.value = mapActivityState
             },
             onSuccess = { markers ->
-                this.markers = markers
                 mapActivityState = mapActivityState.copy(
                     state = ViewState.IDLE,
                     getAllMarkersResult = true,
                     getAllMarkersError = null,
-                    markers = this.markers
+                    markers = markers
                 )
                 uiState.value = mapActivityState
             }
@@ -183,13 +182,12 @@ class MapViewModel @Inject constructor(
                 )
                 uiState.value = mapActivityState
             },
-            onSuccess = { createdMarker ->
-                markers = markers.orEmpty().plus(createdMarker)
+            onSuccess = { marker ->
                 mapActivityState = mapActivityState.copy(
                     state = ViewState.IDLE,
                     postMarkerResult = true,
                     postMarkerError = null,
-                    markers = markers
+                    markers = mapActivityState.markers.plus(marker)
                 )
                 uiState.value = mapActivityState
             }
@@ -216,7 +214,7 @@ class MapViewModel @Inject constructor(
                 uiState.value = mapActivityState
             },
             onSuccess = { updatedMarker ->
-                markers = markers?.map { marker ->
+                val updatedMarkersList = mapActivityState.markers.map { marker ->
                     if(marker.id == updatedMarker.id) updatedMarker
                     else marker
                 }
@@ -225,7 +223,7 @@ class MapViewModel @Inject constructor(
                     state = ViewState.IDLE,
                     updateMarkerResult = true,
                     updateMarkerError = null,
-                    markers = markers
+                    markers = updatedMarkersList
                 )
                 uiState.value = mapActivityState
             }
@@ -247,13 +245,13 @@ class MapViewModel @Inject constructor(
                 uiState.value = mapActivityState
             },
             onSuccess = {
-                markers = markers?.filterNot { it.id == id }
+                val updatedMarkersList = mapActivityState.markers.filterNot { it.id == id }
 
                 mapActivityState = mapActivityState.copy(
                     state = ViewState.IDLE,
                     deleteMarkerResult = true,
                     deleteMarkerError = null,
-                    markers = markers
+                    markers = updatedMarkersList
                 )
                 uiState.value = mapActivityState
             }
@@ -329,7 +327,7 @@ class MapViewModel @Inject constructor(
                 uiState.value = mapActivityState
             },
             onSuccess = {
-                markers = markers?.map { marker ->
+                val updatedMarkersList = mapActivityState.markers.map { marker ->
                     if(marker.id == id) Marker(marker.id, marker.name, marker.lat, marker.lng, shortages)
                     else marker
                 }
@@ -338,7 +336,7 @@ class MapViewModel @Inject constructor(
                     state = ViewState.IDLE,
                     modifyShortagesResult = true,
                     modifyShortagesError = null,
-                    markers = markers
+                    markers = updatedMarkersList
                 )
                 uiState.value = mapActivityState
             }

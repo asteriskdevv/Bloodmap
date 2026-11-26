@@ -32,7 +32,7 @@ data class MapActivityState(
     val modifyShortagesError: String? = null,
 
     val signedAccount: AccountModels? = null,
-    val markers: List<Marker>? = null
+    val markers: List<Marker> = emptyList()
 ) : ActivityStates {
     override fun transitionToLoading() : MapActivityState {
         return this.copy(state = ViewState.LOADING)

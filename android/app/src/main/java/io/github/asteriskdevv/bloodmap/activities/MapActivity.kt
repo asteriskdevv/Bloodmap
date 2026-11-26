@@ -281,7 +281,7 @@ class MapActivity : AppCompatActivity() {
 
         val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
         val state = mapActivityState?.state
-        val markers = mapActivityState?.markers
+        val markers = mapActivityState?.markers.orEmpty()
 
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -300,7 +300,7 @@ class MapActivity : AppCompatActivity() {
                         }
                     }
                 ) {
-                    if (markers != null && markers.count() > 0) {
+                    if(!markers.isEmpty()) {
                         for (serverMarker in markers) {
                             val markerState = rememberUpdatedMarkerState()
                             markerState.position = LatLng(serverMarker.lat, serverMarker.lng)
@@ -451,7 +451,7 @@ class MapActivity : AppCompatActivity() {
                 LaunchedEffect(updateMarkerResult) {
                     if(updateMarkerResult == true) {
                         isModifyMarkerBtnPressed = false
-                        selectedMarker = markers!!.find { it.id == selectedMarker!!.id }
+                        selectedMarker = markers.find { it.id == selectedMarker!!.id }
                         mapViewModel.resetResults()
                     }
                 }
@@ -492,7 +492,7 @@ class MapActivity : AppCompatActivity() {
                 LaunchedEffect(modifyShortagesResult) {
                     if(modifyShortagesResult == true) {
                         isShortagesBtnPressed = false
-                        selectedMarker = markers!!.find { it.id == selectedMarker!!.id }
+                        selectedMarker = markers.find { it.id == selectedMarker!!.id }
                         mapViewModel.resetResults()
                     }
                 }
