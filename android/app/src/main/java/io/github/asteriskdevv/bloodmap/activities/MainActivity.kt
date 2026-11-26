@@ -361,7 +361,7 @@ class MainActivity : AppCompatActivity() {
         onDismissRequest: () -> Unit,
         onSubmit: (String, String) -> Unit
     ) {
-        Dialog(onDismissRequest = { onDismissRequest() }) {
+        Dialog(onDismissRequest = { if(state != ViewState.LOADING) onDismissRequest() }) {
             Card(
                 shape = RoundedCornerShape(5.dp),
                 colors = CardDefaults.cardColors()

@@ -94,11 +94,12 @@ class MainViewModel @Inject constructor(
                 uiState.value = mainActivityState
             },
             onSuccess = { announcement ->
+                val announcements = listOf(announcement)
                 mainActivityState = mainActivityState.copy(
                     state = ViewState.IDLE,
                     createAnnouncementResult = true,
                     createAnnouncementError = null,
-                    announcements = mainActivityState.announcements.plus(announcement)
+                    announcements = announcements.plus(mainActivityState.announcements)
                 )
                 uiState.value = mainActivityState
             }
