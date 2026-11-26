@@ -62,8 +62,9 @@ class MainViewModel @Inject constructor(
                     state = ViewState.IDLE,
                     getAnnouncementsResult = false,
                     getAnnouncementsError = error,
-                    announcements = null
+                    announcements = mainActivityState.announcements
                 )
+                uiState.value = mainActivityState
             },
             onSuccess = { announcements ->
                 mainActivityState = mainActivityState.copy(
@@ -72,6 +73,34 @@ class MainViewModel @Inject constructor(
                     getAnnouncementsError = null,
                     announcements = announcements
                 )
+                uiState.value = mainActivityState
+            }
+        )
+    }
+
+    fun createAnnouncement(title: String, content: String) {
+        mainActivityState = mainActivityState.transitionToLoading()
+        uiState.value = mainActivityState
+
+        announcementRepository.createAnnouncement(
+            title = title,
+            content = content,
+            onFailure = { error ->
+                mainActivityState = mainActivityState.copy(
+                    state = ViewState.IDLE,
+                    createAnnouncementResult = false,
+                    createAnnouncementError = error
+                )
+                uiState.value = mainActivityState
+            },
+            onSuccess = { announcement ->
+                mainActivityState = mainActivityState.copy(
+                    state = ViewState.IDLE,
+                    createAnnouncementResult = true,
+                    createAnnouncementError = null,
+                    announcements = mainActivityState.announcements.plus(announcement)
+                )
+                uiState.value = mainActivityState
             }
         )
     }

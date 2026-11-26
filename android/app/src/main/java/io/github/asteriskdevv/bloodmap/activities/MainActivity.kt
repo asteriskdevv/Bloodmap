@@ -17,15 +17,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +39,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -97,15 +103,26 @@ class MainActivity : AppCompatActivity() {
         mainViewModel.uiState.observe(this@MainActivity, Observer { mainActivityState ->
             val getMyAccountResult = mainActivityState?.getMyAccountResult
             val getMyAccountError = mainActivityState?.getMyAccountError ?: "An error occurred loading the account from the server"
+            val getAnnouncementResult = mainActivityState?.getAnnouncementsResult
+            val getAnnouncementError = mainActivityState?.getAnnouncementsError ?: "An error occurred loading announcements from the server"
+            val createAnnouncementResult = mainActivityState?.createAnnouncementResult
+            val createAnnouncementError = mainActivityState?.createAnnouncementError ?: "An error occurred creating an announcement"
 
             if(getMyAccountResult == false) {
                 Toast.makeText(this@MainActivity, getMyAccountError, Toast.LENGTH_SHORT).show()
                 mainViewModel.resetResults()
             }
+            if(getAnnouncementResult == false) {
+                Toast.makeText(this@MainActivity, getAnnouncementError, Toast.LENGTH_SHORT).show()
+                mainViewModel.resetResults()
+            }
+            if(createAnnouncementResult == false) {
+                Toast.makeText(this@MainActivity, createAnnouncementError, Toast.LENGTH_SHORT).show()
+                mainViewModel.resetResults()
+            }
         })
     }
 
-    @Preview
     @Composable
     fun MainView() {
         val mainActivityState: MainActivityState? by mainViewModel.uiState.observeAsState()
@@ -114,56 +131,76 @@ class MainActivity : AppCompatActivity() {
         val announcements = mainActivityState?.announcements
 
         var isAnnouncementPressed by remember { mutableStateOf<Boolean>(false) }
+        var isCreateAnnouncementBtnPressed by remember { mutableStateOf<Boolean>(false) }
         var currentAnnouncement by remember { mutableStateOf<Announcement?>(null) }
         val displayAnnouncement = currentAnnouncement
 
         Column(modifier = Modifier.fillMaxSize()) {
             DisplayMenu(account = account) {
                 Box() {
-                    Column(modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 15.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "Announcements",
-                                textAlign = TextAlign.Start,
-                                fontSize = 20.sp,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(start = 15.dp)
-                            )
-                            AddAnnouncementBtn(modifier = Modifier
-                                .weight(1f)
-                                .padding(end = 15.dp)) {  }
-                        }
-                        LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                            if(!announcements.isNullOrEmpty()) {
-                                itemsIndexed(
-                                    items = announcements,
-                                    key = { index: Int, announcement: Announcement -> announcement.id }
-                                ) { index, announcement ->
-                                    Column(modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 15.dp)) {
-                                        val modifier = Modifier.padding(vertical = 5.dp)
-                                        if(index != 0) HorizontalDivider(modifier)
-                                        DisplayAnnouncementBriefly(
-                                            announcement = announcement,
-                                            modifier = modifier,
-                                            onClick = {
-                                                isAnnouncementPressed = true
-                                                currentAnnouncement = announcement
-                                            }
-                                        )
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 15.dp)
+                            .padding(horizontal = 15.dp)
+                            .weight(3f)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(top = 30.dp)
+                            ) {
+                                Text(
+                                    text = "Announcements",
+                                    textAlign = TextAlign.Start,
+                                    fontSize = 20.sp,
+                                    modifier = Modifier.weight(7f)
+                                )
+                                if(account?.role == Role.ADMIN) {
+                                    AddAnnouncementBtn(modifier = Modifier.weight(3f)) {
+                                        isCreateAnnouncementBtnPressed = true
                                     }
                                 }
-                            } else {
-                                item {
-                                    Text("No announcements were found")
+                            }
+                            Card(
+                                shape = RoundedCornerShape(5.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color.LightGray),
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                                    val modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp)
+                                    if(!announcements.isNullOrEmpty()) {
+                                        itemsIndexed(
+                                            items = announcements,
+                                            key = { index: Int, announcement: Announcement -> announcement.id }
+                                        ) { index, announcement ->
+                                            if(index != 0) HorizontalDivider(modifier)
+                                            DisplayAnnouncementBriefly(
+                                                announcement = announcement,
+                                                modifier = modifier,
+                                                onClick = {
+                                                    isAnnouncementPressed = true
+                                                    currentAnnouncement = announcement
+                                                }
+                                            )
+                                        }
+                                    } else {
+                                        item {
+                                            Text(
+                                                text = "No announcements",
+                                                modifier = modifier
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
+                        Column(
+                            modifier = Modifier.weight(7f)
+                        ) { }
                     }
+
 
                     if(isAnnouncementPressed && displayAnnouncement != null) {
                         DisplayAnnouncementDetail(
@@ -171,6 +208,25 @@ class MainActivity : AppCompatActivity() {
                             onDismissRequest = {
                                 isAnnouncementPressed = false
                                 currentAnnouncement = null
+                            }
+                        )
+                    }
+
+                    if(isCreateAnnouncementBtnPressed) {
+                        val createAnnouncementResult = mainActivityState?.createAnnouncementResult
+
+                        LaunchedEffect(createAnnouncementResult) {
+                            if(createAnnouncementResult == true) {
+                                isCreateAnnouncementBtnPressed = false
+                                mainViewModel.resetResults()
+                            }
+                        }
+
+                        CreateAnnouncementDialog(
+                            state = state,
+                            onDismissRequest = { isCreateAnnouncementBtnPressed = false },
+                            onSubmit = { title, content ->
+                                mainViewModel.createAnnouncement(title, content)
                             }
                         )
                     }
@@ -226,7 +282,7 @@ class MainActivity : AppCompatActivity() {
 
     @Composable
     fun AddAnnouncementBtn(modifier: Modifier, onClick: () -> Unit) {
-        FilledIconButton(
+        IconButton(
             onClick = { onClick() },
             modifier = modifier,
             content = {
@@ -294,6 +350,38 @@ class MainActivity : AppCompatActivity() {
                     ) {
                         Text("Close")
                     }
+                }
+            }
+        }
+    }
+
+    @Composable
+    fun CreateAnnouncementDialog(
+        state: ViewState?,
+        onDismissRequest: () -> Unit,
+        onSubmit: (String, String) -> Unit
+    ) {
+        Dialog(onDismissRequest = { onDismissRequest() }) {
+            Card(
+                shape = RoundedCornerShape(5.dp),
+                colors = CardDefaults.cardColors()
+            ) {
+                Box() {
+                    Column(modifier = Modifier.padding(15.dp)) {
+                        val titleField = rememberTextFieldState("")
+                        val contentField = rememberTextFieldState("")
+
+                        val modifier = Modifier.fillMaxWidth()
+                        TextField(state = titleField, placeholder = { Text("Announcement Title", color = Color.LightGray) },
+                            modifier = modifier)
+                        TextField(state = contentField, placeholder = { Text("Announcement Content", color = Color.LightGray) },
+                            modifier = modifier)
+
+                        LabelledBtn("Submit") {
+                            onSubmit(titleField.text.toString(), contentField.text.toString())
+                        }
+                    }
+                    if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
                 }
             }
         }

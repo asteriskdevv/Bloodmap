@@ -12,9 +12,11 @@ data class MainActivityState(
     val getMyAccountError: String? = null,
     val getAnnouncementsResult: Boolean? = null,
     val getAnnouncementsError: String? = null,
+    val createAnnouncementResult: Boolean? = null,
+    val createAnnouncementError: String? = null,
 
     val signedAccount: AccountModels? = null,
-    val announcements: List<Announcement>? = null
+    val announcements: List<Announcement> = emptyList()
 ) : ActivityStates {
     override fun transitionToLoading() : MainActivityState {
         return this.copy(state = ViewState.LOADING)
