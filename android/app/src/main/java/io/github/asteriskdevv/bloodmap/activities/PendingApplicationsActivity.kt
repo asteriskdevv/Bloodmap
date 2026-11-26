@@ -60,14 +60,18 @@ class PendingApplicationsActivity : AppCompatActivity() {
         }
 
         applicationsViewModel.uiState.observe(this@PendingApplicationsActivity, Observer { mainActivityState ->
+            val getApplicationsResult = mainActivityState?.getApplicationsResult
+            val getApplicationsError = mainActivityState?.getApplicationsError ?: "An error occurred getting applications from the server"
             val patchApplicationResult = mainActivityState?.patchApplicationResult
-            val patchApplicationError = mainActivityState?.patchApplicationError
+            val patchApplicationError = mainActivityState?.patchApplicationError ?: "An error occurred updating the application"
 
+            if(getApplicationsResult == false) {
+                Toast.makeText(this@PendingApplicationsActivity, getApplicationsError, Toast.LENGTH_SHORT).show()
+                applicationsViewModel.resetResults()
+            }
             if(patchApplicationResult == false) {
-                if(patchApplicationError != null) {
-                    Toast.makeText(this@PendingApplicationsActivity, patchApplicationError, Toast.LENGTH_LONG).show()
-                    applicationsViewModel.resetResults()
-                }
+                Toast.makeText(this@PendingApplicationsActivity, patchApplicationError, Toast.LENGTH_SHORT).show()
+                applicationsViewModel.resetResults()
             }
         })
     }
@@ -76,7 +80,7 @@ class PendingApplicationsActivity : AppCompatActivity() {
     fun PendingApplicationView() {
         val applicationsActivityState: PendingApplicationsActivityState? by applicationsViewModel.uiState.observeAsState()
         val state = applicationsActivityState?.state
-        val applications = applicationsActivityState?.applications
+        val applications = applicationsActivityState?.applications.orEmpty()
 
         DisplayApplicationList(applications)
         if(state == ViewState.LOADING) DisplayLoading()
@@ -85,7 +89,7 @@ class PendingApplicationsActivity : AppCompatActivity() {
 
 
     @Composable
-    fun DisplayApplicationList(applications: List<User>?) {
+    fun DisplayApplicationList(applications: List<User>) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -97,15 +101,7 @@ class PendingApplicationsActivity : AppCompatActivity() {
                     modifier = Modifier.padding(top = 15.dp)
                 )
             }
-            if(applications == null) {
-                item {
-                    Text(
-                        text = "Failed to retrieve applications from the server",
-                        modifier = Modifier.padding(15.dp),
-                        fontSize = 25.sp
-                    )
-                }
-            } else if(applications.isEmpty()) {
+            if(applications.isEmpty()) {
                 item {
                     Text(
                         text = "No application was found",

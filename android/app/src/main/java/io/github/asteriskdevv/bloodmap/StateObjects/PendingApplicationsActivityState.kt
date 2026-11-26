@@ -10,7 +10,7 @@ data class PendingApplicationsActivityState(
     val patchApplicationResult: Boolean? = null,
     val patchApplicationError: String? = null,
 
-    val applications: List<User>? = null
+    val applications: List<User> = emptyList()
 ) : ActivityStates {
     override fun transitionToLoading() : PendingApplicationsActivityState {
         return this.copy(state = ViewState.LOADING)
