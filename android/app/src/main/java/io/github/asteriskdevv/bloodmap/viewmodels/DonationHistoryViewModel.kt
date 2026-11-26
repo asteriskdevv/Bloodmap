@@ -12,8 +12,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class DonationHistoryViewModel @Inject constructor(
-    private val authRepository: AuthRepository,
-    private val mapRepository: MapRepository
+    private val authRepository: AuthRepository
 ) : ViewModel() {
     private var donationActivityState = DonationHistoryActivityState()
     var uiState = MutableLiveData<DonationHistoryActivityState>()
@@ -33,7 +32,7 @@ class DonationHistoryViewModel @Inject constructor(
                     state = ViewState.IDLE,
                     getMyDonationResult = false,
                     getMyDonationError = error,
-                    donations = null
+                    donations = donationActivityState.donations
                 )
                 uiState.value = donationActivityState
             },
@@ -68,7 +67,7 @@ class DonationHistoryViewModel @Inject constructor(
                     state = ViewState.IDLE,
                     cancelDonationResult = true,
                     cancelDonationError = null,
-                    donations = donationActivityState.donations?.map { donation ->
+                    donations = donationActivityState.donations.map { donation ->
                         if(donation.id == id) donation.copy(donationStatus = DonationStatus.CANCELLED)
                         else donation
                     }

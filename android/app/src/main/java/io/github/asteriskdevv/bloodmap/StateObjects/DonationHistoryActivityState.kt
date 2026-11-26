@@ -10,7 +10,7 @@ data class DonationHistoryActivityState(
     val cancelDonationResult: Boolean? = null,
     val cancelDonationError: String? = null,
 
-    val donations: List<Donation>? = null
+    val donations: List<Donation> = emptyList()
 ) : ActivityStates {
     override fun transitionToLoading() : DonationHistoryActivityState {
         return this.copy(state = ViewState.LOADING)

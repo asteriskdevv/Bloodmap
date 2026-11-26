@@ -76,7 +76,7 @@ class DonationHistoryActivity : AppCompatActivity() {
     fun DonationHistoryView() {
         val donationActivityState: DonationHistoryActivityState? by donationViewModel.uiState.observeAsState()
         val state = donationActivityState?.state
-        val donations = donationActivityState?.donations
+        val donations = donationActivityState?.donations.orEmpty()
 
         Box() {
             DisplayDonationHistory(donations)
@@ -86,27 +86,19 @@ class DonationHistoryActivity : AppCompatActivity() {
 
     @Composable
     fun DisplayDonationHistory(
-        donations: List<Donation>?
+        donations: List<Donation>
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize()
         ) {
-            if(donations == null) {
+            if(donations.isEmpty()) {
                 item {
                     Text(
-                        text = "An error occurred acquiring the donations",
+                        text = "No donation was found",
                         modifier = Modifier.padding(15.dp)
                     )
                 }
             } else {
-                if(donations.isEmpty()) {
-                    item {
-                        Text(
-                            text = "No donation was found",
-                            modifier = Modifier.padding(15.dp)
-                        )
-                    }
-                }
                 itemsIndexed(
                     items = donations,
                     key = { index: Int, donation: Donation -> donation.id }
