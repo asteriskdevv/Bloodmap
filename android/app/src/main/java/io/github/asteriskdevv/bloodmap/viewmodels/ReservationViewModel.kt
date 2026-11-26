@@ -22,7 +22,6 @@ class ReservationViewModel @Inject constructor(
 ) : ViewModel() {
     private var reservationActivityState = ReservationActivityState()
     var uiState = MutableLiveData<ReservationActivityState>()
-    private var reservations: List<Donation>? = null
 
     fun resetResults() {
         reservationActivityState = reservationActivityState.resetResults()
@@ -55,8 +54,7 @@ class ReservationViewModel @Inject constructor(
                 )
                 uiState.value = reservationActivityState
             },
-            onSuccess = { donations ->
-                reservations = donations
+            onSuccess = { reservations ->
 
                 reservationActivityState = reservationActivityState.copy(
                     state = ViewState.IDLE,
@@ -127,15 +125,14 @@ class ReservationViewModel @Inject constructor(
                 uiState.value = reservationActivityState
             },
             onSuccess = { reservation ->
-                reservations = reservations?.map {
-                    if(it.id == reservation.id) reservation
-                    else it
-                }
                 reservationActivityState = reservationActivityState.copy(
                     state = ViewState.IDLE,
                     modifyReservationResult = true,
                     modifyReservationError = null,
-                    reservations = reservations
+                    reservations = reservationActivityState.reservations.map {
+                        if(it.id == reservation.id) reservation
+                        else it
+                    }
                 )
                 uiState.value = reservationActivityState
             }

@@ -105,15 +105,14 @@ class ReservationActivity : AppCompatActivity() {
     fun ReservationView() {
         val reservationActivityState: ReservationActivityState? by reservationViewModel.uiState.observeAsState()
         val state = reservationActivityState?.state
-        val reservations = reservationActivityState?.reservations
+        val reservations = reservationActivityState?.reservations.orEmpty()
         var selectedReservation by remember { mutableStateOf<Donation?>(null) }
         val currentReservation = selectedReservation
-        val modifyReservationResult = reservationActivityState?.modifyReservationResult
 
         LazyColumn(modifier = Modifier
             .fillMaxWidth()
             .padding(top = 15.dp)) {
-            if(!reservations.isNullOrEmpty()) {
+            if(!reservations.isEmpty()) {
                 itemsIndexed(
                     items = reservations,
                     key = { index: Int, reservation: Donation -> reservation.id }

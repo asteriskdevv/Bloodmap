@@ -10,7 +10,7 @@ data class ReservationActivityState(
     val modifyReservationResult: Boolean? = null,
     val modifyReservationError: String? = null,
 
-    val reservations: List<Donation>? = null
+    val reservations: List<Donation> = emptyList()
 ) : ActivityStates {
     override fun transitionToLoading() : ReservationActivityState {
         return this.copy(state = ViewState.LOADING)
