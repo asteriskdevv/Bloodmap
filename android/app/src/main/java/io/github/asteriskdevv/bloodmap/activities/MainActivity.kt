@@ -128,7 +128,7 @@ class MainActivity : AppCompatActivity() {
         val mainActivityState: MainActivityState? by mainViewModel.uiState.observeAsState()
         val state = mainActivityState?.state
         val account = mainActivityState?.signedAccount
-        val announcements = mainActivityState?.announcements
+        val announcements = mainActivityState?.announcements.orEmpty()
 
         var isAnnouncementPressed by remember { mutableStateOf<Boolean>(false) }
         var isCreateAnnouncementBtnPressed by remember { mutableStateOf<Boolean>(false) }
@@ -170,7 +170,7 @@ class MainActivity : AppCompatActivity() {
                             ) {
                                 LazyColumn(modifier = Modifier.fillMaxWidth()) {
                                     val modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp)
-                                    if(!announcements.isNullOrEmpty()) {
+                                    if(!announcements.isEmpty()) {
                                         itemsIndexed(
                                             items = announcements,
                                             key = { index: Int, announcement: Announcement -> announcement.id }
