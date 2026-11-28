@@ -137,11 +137,21 @@ class MapViewModel @Inject constructor(
 
         var hour = hourField.toIntOrNull()
         var minute = minuteField.toIntOrNull()
-        if(hour == null || minute == null || hour > 11 || minute > 59 || hour < 0 || minute < 0) {
+        if(hour == null || minute == null) {
             mapActivityState = mapActivityState.copy(
                 state = ViewState.IDLE,
                 scheduleVerificationResult = false,
                 scheduleVerificationError = "Invalid time is provided"
+            )
+            uiState.value = mapActivityState
+            return
+        }
+
+        if(hour > 11 || minute > 59 || hour < 0 || minute < 0) {
+            mapActivityState = mapActivityState.copy(
+                state = ViewState.IDLE,
+                scheduleVerificationResult = false,
+                scheduleVerificationError = "Hour must be between 0~11 and minute must be 0~59"
             )
             uiState.value = mapActivityState
             return
@@ -152,6 +162,16 @@ class MapViewModel @Inject constructor(
         val instantDate = Instant.ofEpochMilli(dateMillis)
         val localDate = instantDate.atZone(ZoneOffset.UTC).toLocalDate()
         scheduledAt = localDate.atTime(hour, minute).atZone(ZoneId.systemDefault()).toInstant()
+
+        if(scheduledAt < Instant.now()) {
+            mapActivityState = mapActivityState.copy(
+                state = ViewState.IDLE,
+                scheduleVerificationResult = false,
+                scheduleVerificationError = "Scheduled time must be future than current time"
+            )
+            uiState.value = mapActivityState
+            return
+        }
 
         mapRepository.applyDonation(
             id = id,

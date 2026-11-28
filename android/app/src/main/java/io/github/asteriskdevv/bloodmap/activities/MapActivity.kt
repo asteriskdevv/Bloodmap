@@ -1,5 +1,6 @@
 package io.github.asteriskdevv.bloodmap.activities
 
+import android.Manifest
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -16,9 +17,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
@@ -42,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -103,8 +107,8 @@ class MapActivity : AppCompatActivity() {
     private var isMapLoadable = mutableStateOf<Boolean>(false)
     private val locationPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions: Map<String, Boolean> ->
         isLocationPermissionGranted.value =
-            (permissions.get(android.Manifest.permission.ACCESS_FINE_LOCATION) == true &&
-                    permissions.get(android.Manifest.permission.ACCESS_COARSE_LOCATION) == true)
+            (permissions.get(Manifest.permission.ACCESS_FINE_LOCATION) == true &&
+                    permissions.get(Manifest.permission.ACCESS_COARSE_LOCATION) == true)
         if(isLocationPermissionGranted.value) {
             getCurrentLocation(
                 onComplete = { isMapLoadable.value = true }
@@ -125,8 +129,8 @@ class MapActivity : AppCompatActivity() {
 
         mapViewModel.getMyAccount()
         mapViewModel.getAllMarkers()
-        val fineLocation = android.Manifest.permission.ACCESS_FINE_LOCATION
-        val coarseLocation = android.Manifest.permission.ACCESS_COARSE_LOCATION
+        val fineLocation = Manifest.permission.ACCESS_FINE_LOCATION
+        val coarseLocation = Manifest.permission.ACCESS_COARSE_LOCATION
         val checkFineLocation = ContextCompat.checkSelfPermission(this@MapActivity, fineLocation)
         val checkCoarseLocation = ContextCompat.checkSelfPermission(this@MapActivity, coarseLocation)
 
@@ -218,7 +222,7 @@ class MapActivity : AppCompatActivity() {
     fun getCurrentLocation(
         onComplete: () -> Unit
     ) {
-        val permission = android.Manifest.permission.ACCESS_COARSE_LOCATION
+        val permission = Manifest.permission.ACCESS_COARSE_LOCATION
         val result = ContextCompat.checkSelfPermission(this@MapActivity, permission)
         if(result != PERMISSION_GRANTED) {
             onComplete()
@@ -700,21 +704,19 @@ class MapActivity : AppCompatActivity() {
 
             }
         } else {
-            var hour = "00"
-            var minute = "00"
-            var period = PeriodType.AM
-            var hourField = rememberTextFieldState(hour)
-            var minuteField = rememberTextFieldState(minute)
-            var periodField = rememberTextFieldState(period.toString())
-            var selectedPeriod by remember { mutableStateOf<PeriodType>(period) }
+            val hourField = rememberTextFieldState("00")
+            val minuteField = rememberTextFieldState("00")
+            val periodField = rememberTextFieldState(PeriodType.AM.toString())
+            var selectedPeriod by remember { mutableStateOf<PeriodType>(PeriodType.AM) }
+
             Dialog(onDismissRequest = { onDismissRequest() }) {
                 Card(
                     shape = RoundedCornerShape(5.dp),
                     colors = CardDefaults.cardColors()
                 ) {
                     Box() {
-                        Column(modifier = Modifier.padding(vertical = 15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                 TextField(
                                     state = hourField,
                                     modifier = Modifier.weight(1f),

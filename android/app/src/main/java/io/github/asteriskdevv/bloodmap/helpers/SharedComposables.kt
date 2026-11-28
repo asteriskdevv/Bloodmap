@@ -291,12 +291,13 @@ fun DisplayRows(
 }
 
 @Composable
-fun LabelledBtn(label: String, modifier: Modifier = Modifier,  onClick: () -> Unit) {
+fun LabelledBtn(label: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     Button(
         onClick = { onClick() },
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 15.dp)
+            .padding(top = 15.dp),
+        enabled = enabled
     ) {
         Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
     }

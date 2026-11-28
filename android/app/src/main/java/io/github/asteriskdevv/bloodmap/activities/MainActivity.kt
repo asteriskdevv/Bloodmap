@@ -177,10 +177,10 @@ class MainActivity : AppCompatActivity() {
                             Card(
                                 shape = RoundedCornerShape(5.dp),
                                 colors = CardDefaults.cardColors(containerColor = Color.LightGray),
-                                modifier = Modifier.fillMaxSize()
+                                modifier = Modifier.fillMaxSize().padding(top = 5.dp)
                             ) {
                                 LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                                    val modifier = Modifier.padding(vertical = 1.dp, horizontal = 8.dp)
+                                    val modifier = Modifier.padding(vertical = (0.5).dp, horizontal = 8.dp)
                                     if(!announcements.isEmpty()) {
                                         itemsIndexed(
                                             items = announcements,
