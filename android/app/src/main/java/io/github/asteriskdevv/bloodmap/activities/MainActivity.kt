@@ -8,12 +8,14 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +29,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -107,6 +110,8 @@ class MainActivity : AppCompatActivity() {
             val getAnnouncementError = mainActivityState?.getAnnouncementsError ?: "An error occurred loading announcements from the server"
             val createAnnouncementResult = mainActivityState?.createAnnouncementResult
             val createAnnouncementError = mainActivityState?.createAnnouncementError ?: "An error occurred creating an announcement"
+            val deleteAnnouncementResult = mainActivityState?.deleteAnnouncementResult
+            val deleteAnnouncementError = mainActivityState?.deleteAnnouncementError ?: "An error deleting the announcement from the server"
 
             if(getMyAccountResult == false) {
                 Toast.makeText(this@MainActivity, getMyAccountError, Toast.LENGTH_SHORT).show()
@@ -118,6 +123,10 @@ class MainActivity : AppCompatActivity() {
             }
             if(createAnnouncementResult == false) {
                 Toast.makeText(this@MainActivity, createAnnouncementError, Toast.LENGTH_SHORT).show()
+                mainViewModel.resetResults()
+            }
+            if(deleteAnnouncementResult == false) {
+                Toast.makeText(this@MainActivity, deleteAnnouncementError, Toast.LENGTH_SHORT).show()
                 mainViewModel.resetResults()
             }
         })
@@ -158,8 +167,10 @@ class MainActivity : AppCompatActivity() {
                                     modifier = Modifier.weight(7f)
                                 )
                                 if(account?.role == Role.ADMIN) {
-                                    AddAnnouncementBtn(modifier = Modifier.weight(3f)) {
-                                        isCreateAnnouncementBtnPressed = true
+                                    Box(modifier = Modifier.weight(3f), contentAlignment = Alignment.CenterEnd) {
+                                        AddAnnouncementBtn() {
+                                            isCreateAnnouncementBtnPressed = true
+                                        }
                                     }
                                 }
                             }
@@ -169,7 +180,7 @@ class MainActivity : AppCompatActivity() {
                                 modifier = Modifier.fillMaxSize()
                             ) {
                                 LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                                    val modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp)
+                                    val modifier = Modifier.padding(vertical = 1.dp, horizontal = 8.dp)
                                     if(!announcements.isEmpty()) {
                                         itemsIndexed(
                                             items = announcements,
@@ -201,9 +212,21 @@ class MainActivity : AppCompatActivity() {
                         ) { }
                     }
 
-
                     if(isAnnouncementPressed && displayAnnouncement != null) {
+                        val state = mainActivityState?.state
+                        val deleteAnnouncementResult = mainActivityState?.deleteAnnouncementResult
+
+                        LaunchedEffect(deleteAnnouncementResult) {
+                            if(deleteAnnouncementResult == true) {
+                                isAnnouncementPressed = false
+                                currentAnnouncement = null
+                                mainViewModel.resetResults()
+                            }
+                        }
+
                         DisplayAnnouncementDetail(
+                            state = state,
+                            role = account?.role,
                             announcement = displayAnnouncement,
                             onDismissRequest = {
                                 isAnnouncementPressed = false
@@ -281,10 +304,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun AddAnnouncementBtn(modifier: Modifier, onClick: () -> Unit) {
+    fun AddAnnouncementBtn(onClick: () -> Unit) {
         IconButton(
             onClick = { onClick() },
-            modifier = modifier,
+            modifier = Modifier.requiredWidth(50.dp),
             content = {
                 Image(
                     painter = painterResource(R.drawable.announcement_create_btn),
@@ -300,7 +323,7 @@ class MainActivity : AppCompatActivity() {
         modifier: Modifier,
         onClick: () -> Unit
     ) {
-        Button(
+        TextButton(
             onClick = { onClick() },
             modifier = modifier
         ) {
@@ -313,43 +336,51 @@ class MainActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun DisplayAnnouncementDetail(announcement: Announcement, onDismissRequest:() -> Unit) {
-        Dialog(onDismissRequest = { onDismissRequest() }) {
+    fun DisplayAnnouncementDetail(
+        state: ViewState?,
+        role: Role?,
+        announcement: Announcement,
+        onDismissRequest:() -> Unit
+    ) {
+        Dialog(onDismissRequest = { if(state != ViewState.LOADING) onDismissRequest() }) {
             Card(
                 shape = RoundedCornerShape(5.dp),
                 colors = CardDefaults.cardColors()
             ) {
-                Column(modifier = Modifier.padding(15.dp)) {
-                    val modifier = Modifier.padding(vertical = 5.dp)
-                    Text(
-                        text = announcement.title,
-                        textAlign = TextAlign.Start,
-                        fontSize = 20.sp,
-                        modifier = modifier
-                    )
-                    Text(
-                        text = announcement.createdBy,
-                        textAlign = TextAlign.Start,
-                        fontSize = 14.sp,
-                        modifier = modifier
-                    )
-                    HorizontalDivider(modifier = modifier)
-                    LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                        item {
-                            Text(
-                                text = announcement.content,
-                                textAlign = TextAlign.Start,
-                                fontSize = 16.sp,
-                                modifier = modifier
-                            )
+                Box() {
+                    Column(modifier = Modifier.padding(15.dp)) {
+                        val modifier = Modifier.padding(vertical = 5.dp)
+                        Text(
+                            text = announcement.title,
+                            textAlign = TextAlign.Start,
+                            fontSize = 20.sp,
+                            modifier = modifier
+                        )
+                        Text(
+                            text = announcement.createdBy,
+                            textAlign = TextAlign.Start,
+                            fontSize = 12.sp,
+                            modifier = modifier
+                        )
+                        HorizontalDivider(modifier = modifier)
+                        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                            item {
+                                Text(
+                                    text = announcement.content,
+                                    textAlign = TextAlign.Start,
+                                    fontSize = 16.sp,
+                                    modifier = modifier
+                                )
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            if(role == Role.ADMIN) {
+                                LabelledBtn("Delete", Modifier.weight(1f)) { mainViewModel.deleteAnnouncement(announcement.id) }
+                            }
+                            LabelledBtn("Close", Modifier.weight(1f)) { onDismissRequest() }
                         }
                     }
-                    Button(
-                        onClick = { onDismissRequest() },
-                        modifier = Modifier.fillMaxWidth().buttonModifiers()
-                    ) {
-                        Text("Close")
-                    }
+                    if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
                 }
             }
         }
@@ -372,9 +403,9 @@ class MainActivity : AppCompatActivity() {
                         val contentField = rememberTextFieldState("")
 
                         val modifier = Modifier.fillMaxWidth()
-                        TextField(state = titleField, placeholder = { Text("Announcement Title", color = Color.LightGray) },
+                        TextField(state = titleField, placeholder = { Text("Announcement Title", color = Color.Gray) },
                             modifier = modifier)
-                        TextField(state = contentField, placeholder = { Text("Announcement Content", color = Color.LightGray) },
+                        TextField(state = contentField, placeholder = { Text("Announcement Content", color = Color.Gray) },
                             modifier = modifier)
 
                         LabelledBtn("Submit") {

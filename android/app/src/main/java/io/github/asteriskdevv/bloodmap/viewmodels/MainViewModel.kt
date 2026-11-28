@@ -8,6 +8,7 @@ import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.repositories.AnnouncementRepository
 import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
 import javax.inject.Inject
+import kotlin.collections.plus
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
@@ -100,6 +101,32 @@ class MainViewModel @Inject constructor(
                     createAnnouncementResult = true,
                     createAnnouncementError = null,
                     announcements = announcements.plus(mainActivityState.announcements)
+                )
+                uiState.value = mainActivityState
+            }
+        )
+    }
+
+    fun deleteAnnouncement(id: Long) {
+        mainActivityState = mainActivityState.transitionToLoading()
+        uiState.value = mainActivityState
+
+        announcementRepository.deleteAnnouncement(
+            id = id,
+            onFailure = { error ->
+                mainActivityState = mainActivityState.copy(
+                    state = ViewState.IDLE,
+                    deleteAnnouncementResult = false,
+                    deleteAnnouncementError = error
+                )
+                uiState.value = mainActivityState
+            },
+            onSuccess = {
+                mainActivityState = mainActivityState.copy(
+                    state = ViewState.IDLE,
+                    deleteAnnouncementResult = true,
+                    deleteAnnouncementError = null,
+                    announcements = mainActivityState.announcements.filterNot { it.id == id }
                 )
                 uiState.value = mainActivityState
             }

@@ -14,6 +14,8 @@ data class MainActivityState(
     val getAnnouncementsError: String? = null,
     val createAnnouncementResult: Boolean? = null,
     val createAnnouncementError: String? = null,
+    val deleteAnnouncementResult: Boolean? = null,
+    val deleteAnnouncementError: String? = null,
 
     val signedAccount: AccountModels? = null,
     val announcements: List<Announcement> = emptyList()
