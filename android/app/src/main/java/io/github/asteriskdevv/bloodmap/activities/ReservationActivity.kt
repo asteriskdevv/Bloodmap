@@ -51,6 +51,8 @@ import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.PeriodType
 import io.github.asteriskdevv.bloodmap.enums.ViewState
+import io.github.asteriskdevv.bloodmap.helpers.DialogDropdownItems
+import io.github.asteriskdevv.bloodmap.helpers.DialogDropdownMenu
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.stateObjects.ReservationActivityState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
@@ -196,11 +198,11 @@ class ReservationActivity : AppCompatActivity() {
                                 text = "Status",
                                 modifier = modifier.padding(start = 15.dp)
                             )
-                            ReservationDropdownMenu(
+                            DialogDropdownMenu(
                                 modifier = modifier,
                                 textFieldState = statusField
                             ) { onItemSelected ->
-                                ReservationDropdownItems<DonationStatus>(
+                                DialogDropdownItems<DonationStatus>(
                                     selected = selectedStatus,
                                     textFieldState = statusField,
                                     onItemSelected = { selected ->
@@ -217,11 +219,11 @@ class ReservationActivity : AppCompatActivity() {
                                     text = "Blood type",
                                     modifier = modifier.padding(start = 15.dp)
                                 )
-                                ReservationDropdownMenu(
+                                DialogDropdownMenu(
                                     modifier = modifier,
                                     textFieldState = bloodTypeField
                                 ) { onItemSelected ->
-                                    ReservationDropdownItems<BloodType>(
+                                    DialogDropdownItems<BloodType>(
                                         selected = selectedType,
                                         textFieldState = bloodTypeField,
                                         onItemSelected = { selected ->
@@ -250,11 +252,11 @@ class ReservationActivity : AppCompatActivity() {
                                         modifier = Modifier.weight(1f),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                                     )
-                                    ReservationDropdownMenu(
+                                    DialogDropdownMenu(
                                         modifier = Modifier.weight(1f),
                                         textFieldState = periodField
                                     ) { onItemSelected ->
-                                        ReservationDropdownItems<PeriodType>(
+                                        DialogDropdownItems<PeriodType>(
                                             selected = selectedPeriod,
                                             textFieldState = periodField,
                                             onItemSelected = { selected ->
@@ -274,56 +276,6 @@ class ReservationActivity : AppCompatActivity() {
                     if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
                 }
             }
-        }
-    }
-
-    @OptIn(ExperimentalMaterial3Api::class)
-    @Composable
-    fun ReservationDropdownMenu(
-        modifier: Modifier,
-        textFieldState: TextFieldState,
-        content: @Composable (onItemSelected: () -> Unit) -> Unit
-    ) {
-        var dropdownState by remember { mutableStateOf<Boolean>(false) }
-
-        ExposedDropdownMenuBox(
-            modifier = modifier.padding(end = 15.dp),
-            expanded = dropdownState,
-            onExpandedChange = { isClicked -> dropdownState = isClicked }
-        ) {
-            TextField(
-                state = textFieldState,
-                modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                readOnly = true
-            )
-            ExposedDropdownMenu(
-                expanded = dropdownState,
-                onDismissRequest = { dropdownState = false }
-            ) {
-                content { dropdownState = false }
-            }
-        }
-    }
-
-    @Composable
-    inline fun <reified T: Enum<T>>ReservationDropdownItems(
-        selected: T,
-        textFieldState: TextFieldState,
-        crossinline onItemSelected: (T) -> Unit,
-    ) {
-        val candidates = enumEntries<T>().filterNot {
-            if(T::class == DonationStatus::class) it == selected || it == DonationStatus.PENDING
-            else it == selected
-        }
-
-        for(candidate in candidates) {
-            DropdownMenuItem(
-                text = { Text(candidate.toString()) },
-                onClick = {
-                    textFieldState.setTextAndPlaceCursorAtEnd(candidate.toString())
-                    onItemSelected(candidate)
-                }
-            )
         }
     }
 }

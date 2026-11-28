@@ -1,13 +1,12 @@
 package io.github.asteriskdevv.bloodmap.viewmodels
 
 import androidx.compose.material3.DatePickerState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TimePickerState
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.stateObjects.MapActivityState
 import io.github.asteriskdevv.bloodmap.enums.BloodType
+import io.github.asteriskdevv.bloodmap.enums.PeriodType
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.isValidLatitude
 import io.github.asteriskdevv.bloodmap.helpers.isValidLongitude
@@ -37,29 +36,29 @@ class MapViewModel @Inject constructor(
         uiState.value = mapActivityState
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
-    fun verifySchedule(date: DatePickerState, time: TimePickerState) : Instant? {
-        val dateMillis = date.selectedDateMillis
-        if(dateMillis == null) {
-            mapActivityState = mapActivityState.copy(
-                scheduleVerificationResult = false,
-                scheduledVerificationError = "Date is not provided."
-            )
-            uiState.value = mapActivityState
-            return null
-        } else {
-            val instantDate = Instant.ofEpochMilli(dateMillis)
-            val localDate = instantDate.atZone(ZoneOffset.UTC).toLocalDate()
-            val scheduledAt = localDate.atTime(time.hour, time.minute).atZone(ZoneId.systemDefault()).toInstant()
-
-            mapActivityState = mapActivityState.copy(
-                scheduleVerificationResult = true,
-                scheduledVerificationError = null
-            )
-            uiState.value = mapActivityState
-            return scheduledAt
-        }
-    }
+//    @OptIn(ExperimentalMaterial3Api::class)
+//    fun verifySchedule(date: DatePickerState, time: TimePickerState) : Instant? {
+//        val dateMillis = date.selectedDateMillis
+//        if(dateMillis == null) {
+//            mapActivityState = mapActivityState.copy(
+//                scheduleVerificationResult = false,
+//                scheduledVerificationError = "Date is not provided."
+//            )
+//            uiState.value = mapActivityState
+//            return null
+//        } else {
+//            val instantDate = Instant.ofEpochMilli(dateMillis)
+//            val localDate = instantDate.atZone(ZoneOffset.UTC).toLocalDate()
+//            val scheduledAt = localDate.atTime(time.hour, time.minute).atZone(ZoneId.systemDefault()).toInstant()
+//
+//            mapActivityState = mapActivityState.copy(
+//                scheduleVerificationResult = true,
+//                scheduledVerificationError = null
+//            )
+//            uiState.value = mapActivityState
+//            return scheduledAt
+//        }
+//    }
 
     fun getMyAccount() {
         mapActivityState = mapActivityState.transitionToLoading()
@@ -114,9 +113,45 @@ class MapViewModel @Inject constructor(
         )
     }
 
-    fun applyDonation(id: Long, scheduledAt: Instant) {
+    fun applyDonation(
+        id: Long,
+        date: DatePickerState,
+        hourField: String,
+        minuteField: String,
+        period: PeriodType
+    ) {
         mapActivityState = mapActivityState.transitionToLoading()
         uiState.value = mapActivityState
+
+        var scheduledAt: Instant? = null
+        val dateMillis = date.selectedDateMillis
+        if(dateMillis == null) {
+            mapActivityState = mapActivityState.copy(
+                state = ViewState.IDLE,
+                scheduleVerificationResult = false,
+                scheduleVerificationError = "Invalid date is provided"
+            )
+            uiState.value = mapActivityState
+            return
+        }
+
+        var hour = hourField.toIntOrNull()
+        var minute = minuteField.toIntOrNull()
+        if(hour == null || minute == null || hour > 11 || minute > 59 || hour < 0 || minute < 0) {
+            mapActivityState = mapActivityState.copy(
+                state = ViewState.IDLE,
+                scheduleVerificationResult = false,
+                scheduleVerificationError = "Invalid time is provided"
+            )
+            uiState.value = mapActivityState
+            return
+        }
+
+        if(period == PeriodType.PM) hour += 12
+
+        val instantDate = Instant.ofEpochMilli(dateMillis)
+        val localDate = instantDate.atZone(ZoneOffset.UTC).toLocalDate()
+        scheduledAt = localDate.atTime(hour, minute).atZone(ZoneId.systemDefault()).toInstant()
 
         mapRepository.applyDonation(
             id = id,

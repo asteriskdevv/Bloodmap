@@ -34,9 +34,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TimePickerDialog
-import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -56,6 +53,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker.PERMISSION_GRANTED
@@ -78,8 +76,11 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.R
 import io.github.asteriskdevv.bloodmap.stateObjects.MapActivityState
 import io.github.asteriskdevv.bloodmap.enums.BloodType
+import io.github.asteriskdevv.bloodmap.enums.PeriodType
 import io.github.asteriskdevv.bloodmap.enums.Role
 import io.github.asteriskdevv.bloodmap.enums.ViewState
+import io.github.asteriskdevv.bloodmap.helpers.DialogDropdownItems
+import io.github.asteriskdevv.bloodmap.helpers.DialogDropdownMenu
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.LabelledBtn
@@ -151,7 +152,7 @@ class MapActivity : AppCompatActivity() {
             val postDonationResult = mapActivityState?.postDonationResult
             val postDonationError = mapActivityState?.postDonationError ?: "An error occurred creating a donation"
             val scheduleVerificationResult = mapActivityState?.scheduleVerificationResult
-            val scheduleVerificationError = mapActivityState?.scheduledVerificationError ?: "An error occurred validating the schedule time"
+            val scheduleVerificationError = mapActivityState?.scheduleVerificationError ?: "An error occurred validating the schedule time"
             val updateMarkerResult = mapActivityState?.updateMarkerResult
             val updateMarkerError = mapActivityState?.updateMarkerError ?: "An error occurred updating the marker detail"
             val latLngValidationResult = mapActivityState?.latLngValidationResult
@@ -438,9 +439,8 @@ class MapActivity : AppCompatActivity() {
                 DateTimeSelectionDialog(
                     state = state,
                     onDismissRequest = { if(state != ViewState.LOADING) isDonationApplicationBtnPressed = false },
-                    onSubmit = { date, time ->
-                        val scheduledAt = mapViewModel.verifySchedule(date, time)
-                        if(scheduledAt != null) mapViewModel.applyDonation(displayMarker.id, scheduledAt)
+                    onSubmit = { date, hour, minute, period ->
+                        mapViewModel.applyDonation(displayMarker.id, date, hour, minute, period)
                     }
                 )
             }
@@ -675,7 +675,7 @@ class MapActivity : AppCompatActivity() {
     fun DateTimeSelectionDialog(
         state: ViewState?,
         onDismissRequest: () -> Unit,
-        onSubmit: (DatePickerState, TimePickerState) -> Unit,
+        onSubmit: (DatePickerState, String, String, PeriodType) -> Unit,
     ) {
         var phase by remember { mutableStateOf(false) }
         val dateState = rememberDatePickerState()
@@ -700,18 +700,51 @@ class MapActivity : AppCompatActivity() {
 
             }
         } else {
-            TimePickerDialog(
-                onDismissRequest = { onDismissRequest() },
-                confirmButton = {
-                    LabelledBtn("Submit", modifier) {
-                        if(state == ViewState.IDLE) onSubmit(dateState, timeState)
+            var hour = "00"
+            var minute = "00"
+            var period = PeriodType.AM
+            var hourField = rememberTextFieldState(hour)
+            var minuteField = rememberTextFieldState(minute)
+            var periodField = rememberTextFieldState(period.toString())
+            var selectedPeriod by remember { mutableStateOf<PeriodType>(period) }
+            Dialog(onDismissRequest = { onDismissRequest() }) {
+                Card(
+                    shape = RoundedCornerShape(5.dp),
+                    colors = CardDefaults.cardColors()
+                ) {
+                    Box() {
+                        Column(modifier = Modifier.padding(vertical = 15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TextField(
+                                    state = hourField,
+                                    modifier = Modifier.weight(1f),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                )
+                                Text(":", fontSize = 16.sp)
+                                TextField(
+                                    state = minuteField,
+                                    modifier = Modifier.weight(1f),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                )
+                                DialogDropdownMenu(
+                                    modifier = Modifier.weight(1f),
+                                    textFieldState = periodField
+                                ) { onItemSelected ->
+                                    DialogDropdownItems<PeriodType>(
+                                        selected = selectedPeriod,
+                                        textFieldState = periodField,
+                                        onItemSelected = { selected ->
+                                            selectedPeriod = selected
+                                            onItemSelected()
+                                        }
+                                    )
+                                }
+                            }
+                            LabelledBtn("Submit") { onSubmit(dateState, hourField.text.toString(), minuteField.text.toString(),
+                                selectedPeriod) }
+                        }
+                        if(state == ViewState.LOADING) DisplayLoading(Modifier.matchParentSize())
                     }
-                },
-                title = { Text("Select a time for schedule") }
-            ) {
-                Box() {
-                    TimePicker(timeState)
-                    if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
                 }
             }
         }

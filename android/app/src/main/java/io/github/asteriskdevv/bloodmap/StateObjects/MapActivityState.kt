@@ -7,7 +7,7 @@ import io.github.asteriskdevv.bloodmap.models.Marker
 data class MapActivityState(
     val state: ViewState = ViewState.IDLE,
     val scheduleVerificationResult: Boolean? = null,
-    val scheduledVerificationError: String? = null,
+    val scheduleVerificationError: String? = null,
     val getMyAccountResult: Boolean? = null,
     val getMyAccountError: String? = null,
     val getAllMarkersResult: Boolean? = null,

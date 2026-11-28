@@ -13,18 +13,24 @@ import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DismissibleDrawerSheet
 import androidx.compose.material3.DismissibleNavigationDrawer
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,8 +47,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.asteriskdevv.bloodmap.R
+import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.Role
 import kotlinx.coroutines.launch
+import kotlin.enums.enumEntries
 
 @Composable
 fun DisplayLogo() {
@@ -301,6 +309,56 @@ fun LabelledWeightBtn(label: String, modifier: Modifier, onClick: () -> Unit) {
         modifier = modifier.bottomSheetButtonsModifiers()
     ) {
         Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DialogDropdownMenu(
+    modifier: Modifier,
+    textFieldState: TextFieldState,
+    content: @Composable (onItemSelected: () -> Unit) -> Unit
+) {
+    var dropdownState by remember { mutableStateOf<Boolean>(false) }
+
+    ExposedDropdownMenuBox(
+        modifier = modifier.padding(end = 15.dp),
+        expanded = dropdownState,
+        onExpandedChange = { isClicked -> dropdownState = isClicked }
+    ) {
+        TextField(
+            state = textFieldState,
+            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+            readOnly = true
+        )
+        ExposedDropdownMenu(
+            expanded = dropdownState,
+            onDismissRequest = { dropdownState = false }
+        ) {
+            content { dropdownState = false }
+        }
+    }
+}
+
+@Composable
+inline fun <reified T: Enum<T>>DialogDropdownItems(
+    selected: T,
+    textFieldState: TextFieldState,
+    crossinline onItemSelected: (T) -> Unit,
+) {
+    val candidates = enumEntries<T>().filterNot {
+        if(T::class == DonationStatus::class) it == selected || it == DonationStatus.PENDING
+        else it == selected
+    }
+
+    for(candidate in candidates) {
+        DropdownMenuItem(
+            text = { Text(candidate.toString()) },
+            onClick = {
+                textFieldState.setTextAndPlaceCursorAtEnd(candidate.toString())
+                onItemSelected(candidate)
+            }
+        )
     }
 }
 
