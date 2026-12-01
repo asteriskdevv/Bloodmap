@@ -69,6 +69,7 @@ import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Announcement
 import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -138,6 +139,9 @@ class MainActivity : AppCompatActivity() {
         val state = mainActivityState?.state
         val account = mainActivityState?.signedAccount
         val announcements = mainActivityState?.announcements.orEmpty()
+        val getAnnouncementResult = mainActivityState?.getAnnouncementsResult
+        var isAnnouncementLoaded by remember { mutableStateOf(false) }
+        if(getAnnouncementResult != null) isAnnouncementLoaded = true
 
         var isAnnouncementPressed by remember { mutableStateOf<Boolean>(false) }
         var isCreateAnnouncementBtnPressed by remember { mutableStateOf<Boolean>(false) }
@@ -177,31 +181,37 @@ class MainActivity : AppCompatActivity() {
                             Card(
                                 shape = RoundedCornerShape(5.dp),
                                 colors = CardDefaults.cardColors(containerColor = Color.LightGray),
-                                modifier = Modifier.fillMaxSize().padding(top = 5.dp)
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(top = 5.dp)
                             ) {
                                 LazyColumn(modifier = Modifier.fillMaxWidth()) {
                                     val modifier = Modifier.padding(vertical = (0.5).dp, horizontal = 8.dp)
-                                    if(!announcements.isEmpty()) {
-                                        itemsIndexed(
-                                            items = announcements,
-                                            key = { index: Int, announcement: Announcement -> announcement.id }
-                                        ) { index, announcement ->
-                                            if(index != 0) HorizontalDivider(modifier)
-                                            DisplayAnnouncementBriefly(
-                                                announcement = announcement,
-                                                modifier = modifier,
-                                                onClick = {
-                                                    isAnnouncementPressed = true
-                                                    currentAnnouncement = announcement
-                                                }
-                                            )
-                                        }
+                                    if(!isAnnouncementLoaded) {
+                                        item() { DisplayLoading(modifier = Modifier.fillParentMaxSize()) }
                                     } else {
-                                        item {
-                                            Text(
-                                                text = "No announcements",
-                                                modifier = modifier
-                                            )
+                                        if (!announcements.isEmpty()) {
+                                            itemsIndexed(
+                                                items = announcements,
+                                                key = { index: Int, announcement: Announcement -> announcement.id }
+                                            ) { index, announcement ->
+                                                if (index != 0) HorizontalDivider(modifier)
+                                                DisplayAnnouncementBriefly(
+                                                    announcement = announcement,
+                                                    modifier = modifier,
+                                                    onClick = {
+                                                        isAnnouncementPressed = true
+                                                        currentAnnouncement = announcement
+                                                    }
+                                                )
+                                            }
+                                        } else {
+                                            item {
+                                                Text(
+                                                    text = "No announcements",
+                                                    modifier = modifier
+                                                )
+                                            }
                                         }
                                     }
                                 }
