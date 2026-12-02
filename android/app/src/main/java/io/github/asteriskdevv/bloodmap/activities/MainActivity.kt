@@ -188,31 +188,43 @@ class MainActivity : AppCompatActivity() {
                                 LazyColumn(modifier = Modifier.fillMaxWidth()) {
                                     val modifier = Modifier.padding(vertical = (0.5).dp, horizontal = 8.dp)
                                     if(!isAnnouncementLoaded) {
-                                        item() { DisplayLoading(modifier = Modifier.fillParentMaxSize()) }
+                                        item { DisplayLoading(modifier = Modifier.fillParentMaxSize()) }
                                     } else {
-                                        if (!announcements.isEmpty()) {
-                                            itemsIndexed(
-                                                items = announcements,
-                                                key = { index: Int, announcement: Announcement -> announcement.id }
-                                            ) { index, announcement ->
-                                                if (index != 0) HorizontalDivider(modifier)
-                                                DisplayAnnouncementBriefly(
-                                                    announcement = announcement,
-                                                    modifier = modifier,
-                                                    onClick = {
-                                                        isAnnouncementPressed = true
-                                                        currentAnnouncement = announcement
-                                                    }
-                                                )
-                                            }
-                                        } else {
-                                            item {
+                                        item {
+                                            Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
                                                 Text(
                                                     text = "No announcements",
-                                                    modifier = modifier
+                                                    textAlign = TextAlign.Center,
+                                                    fontSize = 20.sp,
+                                                    color = Color.DarkGray
+
                                                 )
                                             }
                                         }
+//                                        if (!announcements.isEmpty()) {
+//                                            itemsIndexed(
+//                                                items = announcements,
+//                                                key = { index: Int, announcement: Announcement -> announcement.id }
+//                                            ) { index, announcement ->
+//                                                if (index != 0) HorizontalDivider(modifier)
+//                                                DisplayAnnouncementBriefly(
+//                                                    announcement = announcement,
+//                                                    modifier = modifier,
+//                                                    onClick = {
+//                                                        isAnnouncementPressed = true
+//                                                        currentAnnouncement = announcement
+//                                                    }
+//                                                )
+//                                            }
+//                                        } else {
+//                                            item {
+//                                                Text(
+//                                                    text = "No announcements",
+//                                                    modifier = modifier.fillParentMaxSize(),
+//                                                    textAlign = TextAlign.Center
+//                                                )
+//                                            }
+//                                        }
                                     }
                                 }
                             }

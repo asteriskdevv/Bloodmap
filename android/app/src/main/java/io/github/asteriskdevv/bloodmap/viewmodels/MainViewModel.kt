@@ -60,51 +60,26 @@ class MainViewModel @Inject constructor(
         mainActivityState = mainActivityState.transitionToLoading()
         uiState.value = mainActivityState
 
-        viewModelScope.launch {
-            delay(3000)
-
-            announcementRepository.getAnnouncements(
-                onFailure = { error ->
-                    mainActivityState = mainActivityState.copy(
-                        state = ViewState.IDLE,
-                        getAnnouncementsResult = false,
-                        getAnnouncementsError = error,
-                        announcements = mainActivityState.announcements
-                    )
-                    uiState.value = mainActivityState
-                },
-                onSuccess = { announcements ->
-                    mainActivityState = mainActivityState.copy(
-                        state = ViewState.IDLE,
-                        getAnnouncementsResult = true,
-                        getAnnouncementsError = null,
-                        announcements = announcements
-                    )
-                    uiState.value = mainActivityState
-                }
-            )
-        }
-
-//        announcementRepository.getAnnouncements(
-//            onFailure = { error ->
-//                mainActivityState = mainActivityState.copy(
-//                    state = ViewState.IDLE,
-//                    getAnnouncementsResult = false,
-//                    getAnnouncementsError = error,
-//                    announcements = mainActivityState.announcements
-//                )
-//                uiState.value = mainActivityState
-//            },
-//            onSuccess = { announcements ->
-//                mainActivityState = mainActivityState.copy(
-//                    state = ViewState.IDLE,
-//                    getAnnouncementsResult = true,
-//                    getAnnouncementsError = null,
-//                    announcements = announcements
-//                )
-//                uiState.value = mainActivityState
-//            }
-//        )
+        announcementRepository.getAnnouncements(
+            onFailure = { error ->
+                mainActivityState = mainActivityState.copy(
+                    state = ViewState.IDLE,
+                    getAnnouncementsResult = false,
+                    getAnnouncementsError = error,
+                    announcements = mainActivityState.announcements
+                )
+                uiState.value = mainActivityState
+            },
+            onSuccess = { announcements ->
+                mainActivityState = mainActivityState.copy(
+                    state = ViewState.IDLE,
+                    getAnnouncementsResult = true,
+                    getAnnouncementsError = null,
+                    announcements = announcements
+                )
+                uiState.value = mainActivityState
+            }
+        )
     }
 
     fun createAnnouncement(title: String, content: String) {
