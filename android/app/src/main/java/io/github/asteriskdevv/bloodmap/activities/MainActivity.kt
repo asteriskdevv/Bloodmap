@@ -190,41 +190,30 @@ class MainActivity : AppCompatActivity() {
                                     if(!isAnnouncementLoaded) {
                                         item { DisplayLoading(modifier = Modifier.fillParentMaxSize()) }
                                     } else {
-                                        item {
-                                            Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                                        if (!announcements.isEmpty()) {
+                                            itemsIndexed(
+                                                items = announcements,
+                                                key = { index: Int, announcement: Announcement -> announcement.id }
+                                            ) { index, announcement ->
+                                                if (index != 0) HorizontalDivider(modifier)
+                                                DisplayAnnouncementBriefly(
+                                                    announcement = announcement,
+                                                    modifier = modifier,
+                                                    onClick = {
+                                                        isAnnouncementPressed = true
+                                                        currentAnnouncement = announcement
+                                                    }
+                                                )
+                                            }
+                                        } else {
+                                            item {
                                                 Text(
                                                     text = "No announcements",
-                                                    textAlign = TextAlign.Center,
-                                                    fontSize = 20.sp,
-                                                    color = Color.DarkGray
-
+                                                    modifier = modifier.fillParentMaxSize(),
+                                                    textAlign = TextAlign.Center
                                                 )
                                             }
                                         }
-//                                        if (!announcements.isEmpty()) {
-//                                            itemsIndexed(
-//                                                items = announcements,
-//                                                key = { index: Int, announcement: Announcement -> announcement.id }
-//                                            ) { index, announcement ->
-//                                                if (index != 0) HorizontalDivider(modifier)
-//                                                DisplayAnnouncementBriefly(
-//                                                    announcement = announcement,
-//                                                    modifier = modifier,
-//                                                    onClick = {
-//                                                        isAnnouncementPressed = true
-//                                                        currentAnnouncement = announcement
-//                                                    }
-//                                                )
-//                                            }
-//                                        } else {
-//                                            item {
-//                                                Text(
-//                                                    text = "No announcements",
-//                                                    modifier = modifier.fillParentMaxSize(),
-//                                                    textAlign = TextAlign.Center
-//                                                )
-//                                            }
-//                                        }
                                     }
                                 }
                             }

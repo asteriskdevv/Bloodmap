@@ -35,6 +35,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberDatePickerState
@@ -272,7 +273,6 @@ class MapActivity : AppCompatActivity() {
         var isFilterShortagesBtnPressed by remember { mutableStateOf(false) }
         var isDeleteMarkerBtnPressed by remember { mutableStateOf(false) }
         var isShortagesBtnPressed by remember { mutableStateOf(false) }
-        val sheetState = rememberModalBottomSheetState()
         val location = currentLocation.value
         val cameraPosition = if(isLocationPermissionGranted.value && location != null) {
             rememberCameraPositionState(init = {
@@ -287,6 +287,9 @@ class MapActivity : AppCompatActivity() {
         val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
         val state = mapActivityState?.state
         val markers = mapActivityState?.markers.orEmpty()
+        val sheetState = rememberModalBottomSheetState(confirmValueChange = { sheetValue ->
+            if(state == ViewState.LOADING && sheetValue == SheetValue.Hidden) false else true
+        })
 
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -630,7 +633,8 @@ class MapActivity : AppCompatActivity() {
     ) {
         ModalBottomSheet(
             onDismissRequest = { if(state != ViewState.LOADING) onDismissRequest() },
-            sheetState = sheetState
+            sheetState = sheetState,
+
         ) {
             Box() {
                 Column(modifier = Modifier.fillMaxWidth()) {
