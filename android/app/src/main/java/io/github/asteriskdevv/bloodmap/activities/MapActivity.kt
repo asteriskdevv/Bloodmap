@@ -634,10 +634,10 @@ class MapActivity : AppCompatActivity() {
         ModalBottomSheet(
             onDismissRequest = { if(state != ViewState.LOADING) onDismissRequest() },
             sheetState = sheetState,
-
+            dragHandle = null
         ) {
             Box() {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth().padding(top = 15.dp)) {
                     DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
                     Row(
                         modifier = Modifier

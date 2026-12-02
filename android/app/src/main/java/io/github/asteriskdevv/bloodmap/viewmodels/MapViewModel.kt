@@ -3,6 +3,7 @@ package io.github.asteriskdevv.bloodmap.viewmodels
 import androidx.compose.material3.DatePickerState
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.stateObjects.MapActivityState
 import io.github.asteriskdevv.bloodmap.enums.BloodType
@@ -13,6 +14,8 @@ import io.github.asteriskdevv.bloodmap.helpers.isValidLongitude
 import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
 import io.github.asteriskdevv.bloodmap.repositories.MapRepository
 import io.github.asteriskdevv.bloodmap.models.Marker
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
