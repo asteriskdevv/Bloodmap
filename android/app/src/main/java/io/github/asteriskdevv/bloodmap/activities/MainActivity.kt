@@ -7,15 +7,22 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +35,7 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -43,7 +51,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -65,6 +75,7 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.LabelledBtn
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
+import io.github.asteriskdevv.bloodmap.helpers.Theme
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Announcement
@@ -79,10 +90,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         this.enableEdgeToEdge()
-        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
-            controller.hide(WindowInsetsCompat.Type.statusBars())
-            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+
+//        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
+//            controller.hide(WindowInsetsCompat.Type.statusBars())
+//            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+//        }
 
         val user: FirebaseUser? = Firebase.auth.currentUser
         if(user == null) {
@@ -101,7 +113,9 @@ class MainActivity : AppCompatActivity() {
         mainViewModel.getAnnouncements()
 
         setContent {
-            MainView()
+            Theme.GetTheme {
+                MainView()
+            }
         }
 
         mainViewModel.uiState.observe(this@MainActivity, Observer { mainActivityState ->
@@ -148,7 +162,11 @@ class MainActivity : AppCompatActivity() {
         var currentAnnouncement by remember { mutableStateOf<Announcement?>(null) }
         val displayAnnouncement = currentAnnouncement
 
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .statusBarsPadding()
+        ) {
             DisplayMenu(account = account) {
                 Box() {
                     Column(
@@ -158,17 +176,18 @@ class MainActivity : AppCompatActivity() {
                             .fillMaxWidth()
                             .padding(top = 15.dp)
                             .padding(horizontal = 15.dp)
-                            .weight(3f)
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(top = 30.dp)
+                                modifier = Modifier.padding(top = 40.dp, bottom = 15.dp)
                             ) {
                                 Text(
                                     text = "Announcements",
                                     textAlign = TextAlign.Start,
-                                    fontSize = 20.sp,
-                                    modifier = Modifier.weight(7f)
+                                    fontSize = 25.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(7f),
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 if(account?.role == Role.ADMIN) {
                                     Box(modifier = Modifier.weight(3f), contentAlignment = Alignment.CenterEnd) {
@@ -179,14 +198,20 @@ class MainActivity : AppCompatActivity() {
                                 }
                             }
                             Card(
-                                shape = RoundedCornerShape(5.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color.LightGray),
+                                shape = RoundedCornerShape(8.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surface,),
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(top = 5.dp)
+                                    .fillMaxWidth()
+                                    .padding(top = 5.dp),
+                                border = BorderStroke(width = 1.dp, brush = SolidColor(MaterialTheme.colorScheme.outline))
                             ) {
-                                LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                                    val modifier = Modifier.padding(vertical = (0.5).dp, horizontal = 8.dp)
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxWidth().heightIn(max = 200.dp),
+                                    contentPadding = PaddingValues(horizontal = 5.dp)
+                                ) {
+                                    val modifier = Modifier
+                                        .padding(vertical = 2.dp)
                                     if(!isAnnouncementLoaded) {
                                         item { DisplayLoading(modifier = Modifier.fillParentMaxSize()) }
                                     } else {
@@ -195,7 +220,7 @@ class MainActivity : AppCompatActivity() {
                                                 items = announcements,
                                                 key = { index: Int, announcement: Announcement -> announcement.id }
                                             ) { index, announcement ->
-                                                if (index != 0) HorizontalDivider(modifier)
+                                                if (index != 0) HorizontalDivider(modifier = Modifier.padding(horizontal = 5.dp), color = MaterialTheme.colorScheme.outline)
                                                 DisplayAnnouncementBriefly(
                                                     announcement = announcement,
                                                     modifier = modifier,
@@ -210,7 +235,8 @@ class MainActivity : AppCompatActivity() {
                                                 Text(
                                                     text = "No announcements",
                                                     modifier = modifier.fillParentMaxSize(),
-                                                    textAlign = TextAlign.Center
+                                                    textAlign = TextAlign.Center,
+                                                    color = MaterialTheme.colorScheme.onSurface
                                                 )
                                             }
                                         }
@@ -219,7 +245,7 @@ class MainActivity : AppCompatActivity() {
                             }
                         }
                         Column(
-                            modifier = Modifier.weight(7f)
+
                         ) { }
                     }
 
@@ -341,7 +367,9 @@ class MainActivity : AppCompatActivity() {
             Text(
                 text = announcement.title,
                 overflow = TextOverflow.Ellipsis,
-                maxLines = 1
+                maxLines = 1,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 18.sp
             )
         }
     }

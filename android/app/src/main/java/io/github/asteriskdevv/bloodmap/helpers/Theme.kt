@@ -12,6 +12,7 @@ object Theme {
         // -- Light theme colors --
         val lightBackground = Color(0xFFF6F5FA)
         val lightCardBackground = Color(0xFFFFFFFF)
+        val lightCardOutline = Color(0xFFE0E0E0)
         val lightPrimary = Color(0xFF6954A3)
         val lightFontColor = Color.Black
 
@@ -25,7 +26,8 @@ object Theme {
         background = ThemeColor.lightBackground,
         onBackground = ThemeColor.lightFontColor,
         surface = ThemeColor.lightCardBackground,
-        onSurface = ThemeColor.lightFontColor
+        onSurface = ThemeColor.lightFontColor,
+        outline = ThemeColor.lightCardOutline
     )
 
     private val darkTheme = darkColorScheme(
