@@ -89,7 +89,7 @@ class UserService(
     }
 
     @Transactional(readOnly = false)
-    fun patchStaffApplication(jwt: Jwt, id: Long, userUpdateRequest: UserUpdateRequest) : UserResponse {
+    fun patchStaffApplication(jwt: Jwt, id: Long, userUpdateRequest: UserUpdateRequest) {
         roleChecker.requireAdmin(jwt)
 
         val user = userRepository.findByIdAndDeletedAtIsNull(id) ?: throw UserNotFoundException()
@@ -99,7 +99,6 @@ class UserService(
                 if(user.role == Role.USER) {
                     user.staffApplication = decision
                     if(decision == StaffApplication.APPROVED) user.role = Role.STAFF
-                    return UserResponse.convertFrom(user)
                 }
                 else throw UserAlreadyStaffORAdminException()
             }

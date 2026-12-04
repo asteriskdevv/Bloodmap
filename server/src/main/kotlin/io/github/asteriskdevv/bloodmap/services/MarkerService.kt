@@ -51,7 +51,7 @@ class MarkerService(
         val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
 
         user.assignedMarker ?: throw UserNotAssignedException()
-        if(user.assignedMarker?.id == id) marker.shortages = shortageRequest.fromListToSet()
+        if(user.assignedMarker?.id == id) marker.shortages = shortageRequest.shortages
         else throw MarkerIncorrectReferenceException(marker.id)
     }
 

@@ -8,11 +8,11 @@ data class MarkerResponse(
     val name: String,
     val lat: Double,
     val lng: Double,
-    val shortages: List<BloodType>
+    val shortages: Set<BloodType>
 ) {
     companion object {
         fun convertFrom(marker: Marker) : MarkerResponse {
-            return MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng, marker.shortages.toList())
+            return MarkerResponse(requireNotNull(marker.id), marker.name, marker.lat, marker.lng, marker.shortages)
         }
     }
 }

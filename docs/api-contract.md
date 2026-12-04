@@ -9,7 +9,7 @@
 | PUT | `/me/assigned-marker` | `AssignedMarkerRequest` | 204 |
 | DELETE | `/me/assigned-marker` | | 204 |
 | GET | `/users?staffApplication={StaffApplication}` | | `UserResponse[]`, 200 |
-| PATCH | `/users/{id}` | `UserUpdateRequest` | `UserResponse`, 200 |
+| PATCH | `/users/{id}` | `UserUpdateRequest` | 204 |
 
 ### Markers
 
@@ -41,7 +41,7 @@
 
 ### DTO User
 - `UserUpdateRequest`: applicationDecision
-- `UserResponse`: User.id, User.name, User.role, User.staffApplication, User.assignedMarker
+- `UserResponse`: User.id, User.name, User.role, User.staffApplication, User.assignedMarker.name
 - `AssignedMarkerRequest`: Marker.id
 
 ### DTO Marker

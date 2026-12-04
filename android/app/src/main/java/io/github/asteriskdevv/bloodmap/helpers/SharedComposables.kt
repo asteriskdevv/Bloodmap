@@ -1,0 +1,367 @@
+package io.github.asteriskdevv.bloodmap.helpers
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.visible
+import androidx.compose.foundation.text.BasicSecureTextField
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DismissibleDrawerSheet
+import androidx.compose.material3.DismissibleNavigationDrawer
+import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.asteriskdevv.bloodmap.R
+import io.github.asteriskdevv.bloodmap.enums.DonationStatus
+import io.github.asteriskdevv.bloodmap.enums.Role
+import kotlinx.coroutines.launch
+import kotlin.enums.enumEntries
+
+@Composable
+fun DisplayLogo() {
+    Text(
+        text = "Bloodmap",
+        modifier = Modifier,
+        color = Color.DarkGray,
+        fontSize = 32.sp,
+        fontWeight = FontWeight(500)
+    )
+}
+
+@Composable
+fun textFieldEmail(field: TextFieldState, errorMessage: String?) : String {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        OutlinedTextField(
+            state = field,
+            placeholder = { Text(text = "Email address") },
+            modifier = Modifier.textFieldModifiers()
+        )
+    }
+    Text(
+        text = errorMessage ?: "Email is invalid",
+        color = Color.Red,
+        modifier = Modifier
+            .visible(errorMessage != null)
+            .padding(horizontal = 15.dp)
+    )
+    return field.text.toString()
+}
+
+@Composable
+fun textFieldPassword(field: TextFieldState, placeholder: String, errorMessage: String?) : String {
+    var showPassword by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        BasicSecureTextField(
+            state = field,
+            textObfuscationMode =
+                if(showPassword) TextObfuscationMode.Visible
+                else TextObfuscationMode.RevealLastTyped,
+            interactionSource = interactionSource,
+            decorator = { innerTextField ->
+                OutlinedTextFieldDefaults.DecorationBox(
+                    value = field.text.toString(),
+                    innerTextField = innerTextField,
+                    enabled = true,
+                    singleLine = true,
+                    visualTransformation = VisualTransformation.None,
+                    interactionSource = interactionSource,
+                    placeholder = { Text(text = placeholder) },
+                    trailingIcon = { VisibilityBtn(showPassword) { showPassword = !showPassword } }
+                )
+            },
+            modifier = Modifier.textFieldModifiers()
+        )
+    }
+    Text(
+        text = errorMessage ?: "Password is invalid",
+        color = Color.Red,
+        modifier = Modifier
+            .visible(errorMessage != null)
+            .padding(horizontal = 15.dp)
+    )
+    return field.text.toString()
+}
+
+@Composable
+fun textFieldName(field: TextFieldState, errorMessage: String?) : String {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        OutlinedTextField(
+            state = field,
+            placeholder = { Text(text = "Name") },
+            modifier = Modifier.textFieldModifiers()
+        )
+    }
+    Text(
+        text = errorMessage ?: "Name is invalid",
+        color = Color.Red,
+        modifier = Modifier
+            .visible(errorMessage != null)
+            .padding(horizontal = 15.dp)
+    )
+    return field.text.toString()
+}
+
+@Composable
+fun VisibilityBtn(visibility: Boolean, onClick: () -> Unit) {
+    IconButton(
+        onClick = { onClick() },
+        content = { Image(painter =
+            if(visibility) painterResource(R.drawable.password_visibility_on)
+            else painterResource(R.drawable.password_visibility_off),
+            contentDescription = "password visibility button"
+        ) }
+    )
+}
+
+@Composable
+fun MenuDrawer(
+    drawerState: DrawerState,
+    role: Role,
+    onMenuBtnClick: () -> Unit,
+    onViewMenuBtnClick: () -> Unit,
+    onMyAccountClick: () -> Unit,
+    onHomeClick: () -> Unit,
+    onApplicationsClick: () -> Unit,
+    onMapClick: () -> Unit,
+    onSignOutClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    DismissibleNavigationDrawer(
+        drawerContent = {
+            DismissibleDrawerSheet {
+                MenuButton(
+                    drawerState = drawerState,
+                    onClick = { onMenuBtnClick() }
+                )
+                NavigationDrawerItem(
+                    label = { Text("My account") },
+                    modifier = Modifier.padding(vertical = 5.dp),
+                    selected = false,
+                    onClick = { onMyAccountClick() }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Home") },
+                    modifier = Modifier.padding(vertical = 5.dp),
+                    selected = false,
+                    onClick = { onHomeClick() }
+                )
+                if(role == Role.ADMIN) {
+                    NavigationDrawerItem(
+                        label = { Text("Pending applications") },
+                        modifier = Modifier.padding(vertical = 5.dp),
+                        selected = false,
+                        onClick = { onApplicationsClick() }
+                    )
+                }
+                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
+                NavigationDrawerItem(
+                    label = { Text("Map") },
+                    modifier = Modifier.padding(vertical = 5.dp),
+                    selected = false,
+                    onClick = { onMapClick() }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
+                NavigationDrawerItem(
+                    label = { Text("Sign out") },
+                    modifier = Modifier.padding(vertical = 5.dp),
+                    selected = false,
+                    onClick = { onSignOutClick() }
+                )
+            }
+        },
+        drawerState = drawerState,
+        gesturesEnabled = false
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            content()
+            ViewMenuButton(
+                drawerState = drawerState,
+                onClick = { onViewMenuBtnClick() }
+            )
+        }
+
+    }
+}
+
+@Composable
+fun MenuButton(drawerState: DrawerState, onClick: () -> Unit) {
+    val state: Boolean = if(drawerState.targetValue == DrawerValue.Open) true else false
+    IconButton(
+        onClick = { onClick() },
+        modifier = Modifier.visible(state)
+    ) {
+        Image(
+            painter = painterResource(R.drawable.menu_btn),
+            contentDescription = "Menu button"
+        )
+    }
+}
+
+@Composable
+fun ViewMenuButton(drawerState: DrawerState, onClick: () -> Unit) {
+    val state: Boolean = if(drawerState.targetValue != DrawerValue.Open) true else false
+    IconButton(
+        onClick = { onClick() },
+        modifier = Modifier.visible(state)
+    ) {
+        Image(
+            painter = painterResource(R.drawable.menu_btn),
+            contentDescription = "Menu button"
+        )
+    }
+}
+
+@Composable
+fun DisplayLoading(modifier: Modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .background(Color.Black.copy(alpha = 0.5f))
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        event.changes.forEach { change -> change.consume() }
+                    }
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        CircularProgressIndicator()
+    }
+}
+
+@Composable
+fun DisplayRows(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 15.dp),
+            textAlign = TextAlign.Start
+        )
+        Text(
+            text = value,
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 15.dp),
+            textAlign = TextAlign.End
+        )
+    }
+}
+
+@Composable
+fun LabelledBtn(label: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    Button(
+        onClick = { onClick() },
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 15.dp),
+        enabled = enabled
+    ) {
+        Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
+    }
+}
+
+@Composable
+fun LabelledWeightBtn(label: String, modifier: Modifier, onClick: () -> Unit) {
+    Button(
+        onClick = { onClick() },
+        modifier = modifier.bottomSheetButtonsModifiers()
+    ) {
+        Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DialogDropdownMenu(
+    modifier: Modifier,
+    textFieldState: TextFieldState,
+    content: @Composable (onItemSelected: () -> Unit) -> Unit
+) {
+    var dropdownState by remember { mutableStateOf<Boolean>(false) }
+
+    ExposedDropdownMenuBox(
+        modifier = modifier.padding(end = 15.dp),
+        expanded = dropdownState,
+        onExpandedChange = { isClicked -> dropdownState = isClicked }
+    ) {
+        TextField(
+            state = textFieldState,
+            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+            readOnly = true
+        )
+        ExposedDropdownMenu(
+            expanded = dropdownState,
+            onDismissRequest = { dropdownState = false }
+        ) {
+            content { dropdownState = false }
+        }
+    }
+}
+
+@Composable
+inline fun <reified T: Enum<T>>DialogDropdownItems(
+    selected: T,
+    textFieldState: TextFieldState,
+    crossinline onItemSelected: (T) -> Unit,
+) {
+    val candidates = enumEntries<T>().filterNot {
+        if(T::class == DonationStatus::class) it == selected || it == DonationStatus.PENDING
+        else it == selected
+    }
+
+    for(candidate in candidates) {
+        DropdownMenuItem(
+            text = { Text(candidate.toString()) },
+            onClick = {
+                textFieldState.setTextAndPlaceCursorAtEnd(candidate.toString())
+                onItemSelected(candidate)
+            }
+        )
+    }
+}
+
+class AuthComposableFunctions {
+}
