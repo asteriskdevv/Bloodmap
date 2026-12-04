@@ -362,6 +362,3 @@ inline fun <reified T: Enum<T>>DialogDropdownItems(
         )
     }
 }
-
-class AuthComposableFunctions {
-}

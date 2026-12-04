@@ -17,6 +17,3 @@ fun Double.isValidLatitude() : Boolean {
 fun Double.isValidLongitude() : Boolean {
     return (this >= -180 && this <= 180)
 }
-
-class Extensions {
-}

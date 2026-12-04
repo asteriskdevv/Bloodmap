@@ -20,6 +20,3 @@ fun Modifier.buttonModifiers() : Modifier {
 fun Modifier.bottomSheetButtonsModifiers() : Modifier {
     return this.requiredHeight(60.dp)
 }
-
-class ModifierExtensions {
-}
