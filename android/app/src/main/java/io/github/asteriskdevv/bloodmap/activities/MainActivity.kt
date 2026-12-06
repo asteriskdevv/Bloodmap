@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
@@ -172,11 +173,12 @@ class MainActivity : AppCompatActivity() {
                     Column(
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier
+                        val columnModifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 15.dp)
                             .padding(horizontal = 15.dp)
-                        ) {
+
+                        Column(modifier = columnModifier) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(top = 40.dp, bottom = 15.dp)
@@ -200,7 +202,7 @@ class MainActivity : AppCompatActivity() {
                             Card(
                                 shape = RoundedCornerShape(8.dp),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surface,),
+                                    containerColor = MaterialTheme.colorScheme.surface),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(top = 5.dp),
@@ -244,9 +246,37 @@ class MainActivity : AppCompatActivity() {
                                 }
                             }
                         }
-                        Column(
-
-                        ) { }
+                        Column(modifier = columnModifier) {
+                            Text(
+                                text = "Shortcuts",
+                                textAlign = TextAlign.Start,
+                                fontSize = 25.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.fillMaxWidth(),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+//                            if(account?.role == Role.USER) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    ShortcutCard(
+                                        label = "Upcoming Reservation",
+                                        modifier = Modifier.weight(1f),
+                                        onClick = {
+                                            val intent = Intent(this@MainActivity,MyAccountActivity::class.java)
+                                            startActivity(intent)
+                                        }
+                                    )
+                                    ShortcutCard(
+                                        label = "Find Donation Site",
+                                        modifier = Modifier.weight(1f),
+                                        onClick = {
+                                            val intent = Intent(this@MainActivity, MapActivity::class.java)
+                                            intent.putExtra("isRedirected", true)
+                                            startActivity(intent)
+                                        }
+                                    )
+                                }
+//                            }
+                        }
                     }
 
                     if(isAnnouncementPressed && displayAnnouncement != null) {
@@ -454,6 +484,28 @@ class MainActivity : AppCompatActivity() {
                     if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
                 }
             }
+        }
+    }
+
+    @Composable
+    fun ShortcutCard(
+        label: String,
+        onClick: () -> Unit,
+        modifier: Modifier
+    ) {
+        Card(
+            shape = RoundedCornerShape(8.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface),
+            modifier = modifier.fillMaxWidth(),
+            border = BorderStroke(width = 1.dp, brush = SolidColor(MaterialTheme.colorScheme.outline)),
+            onClick = { onClick() }
+        ) {
+            Text(
+                text = label,
+                modifier = Modifier.padding(5.dp),
+                fontSize = 14.sp
+            )
         }
     }
 }
