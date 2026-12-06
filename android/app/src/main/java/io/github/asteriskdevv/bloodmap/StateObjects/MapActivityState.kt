@@ -34,11 +34,14 @@ data class MapActivityState(
     val modifyShortagesError: String? = null,
     val getMyDonationResult: Boolean? = null,
     val getMyDonationError: String? = null,
+    val getAssignedMarkerResult: Boolean? = null,
+    val getAssignedMarkerError: String? = null,
 
     val signedAccount: AccountModels? = null,
     val markers: List<Marker> = emptyList(),
     val appliedMarker: Marker? = null,
     val location: LatLng? = null,
+    val assignedMarker: Marker? = null,
     val isMapLoadable: Boolean = false
 ) : ActivityStates {
     override fun transitionToLoading() : MapActivityState {
@@ -52,6 +55,7 @@ data class MapActivityState(
             markers = markers,
             appliedMarker = appliedMarker,
             location = location,
+            assignedMarker = assignedMarker,
             isMapLoadable = isMapLoadable
         )
     }

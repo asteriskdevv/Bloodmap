@@ -13,13 +13,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentSize
@@ -252,11 +255,15 @@ class MainActivity : AppCompatActivity() {
                                 textAlign = TextAlign.Start,
                                 fontSize = 25.sp,
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().padding(top = 15.dp, bottom = 15.dp),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             if(account?.role == Role.USER) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(15.dp),
+                                    modifier = Modifier.height(IntrinsicSize.Min)
+                                ) {
                                     ShortcutCard(
                                         label = "Upcoming Reservation",
                                         modifier = Modifier.weight(1f),
@@ -272,6 +279,30 @@ class MainActivity : AppCompatActivity() {
                                             val intent = Intent(this@MainActivity, MapActivity::class.java)
                                             intent.putExtra("isRedirected", true)
                                             startActivity(intent)
+                                        }
+                                    )
+                                }
+                            }
+                            else if(account?.role == Role.STAFF) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(15.dp),
+                                    modifier = Modifier.height(IntrinsicSize.Min)
+                                ) {
+                                    ShortcutCard(
+                                        label = "Find Assigned Site",
+                                        modifier = Modifier.weight(1f),
+                                        onClick = {
+                                            val intent = Intent(this@MainActivity, MapActivity::class.java)
+                                            intent.putExtra("isRedirected", true)
+                                            startActivity(intent)
+                                        }
+                                    )
+                                    ShortcutCard(
+                                        label = "Today's Reservations",
+                                        modifier = Modifier.weight(1f),
+                                        onClick = {
+
                                         }
                                     )
                                 }
@@ -497,15 +528,18 @@ class MainActivity : AppCompatActivity() {
             shape = RoundedCornerShape(8.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface),
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxHeight(),
             border = BorderStroke(width = 1.dp, brush = SolidColor(MaterialTheme.colorScheme.outline)),
             onClick = { onClick() }
         ) {
-            Text(
-                text = label,
-                modifier = Modifier.padding(5.dp),
-                fontSize = 14.sp
-            )
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                Text(
+                    text = label,
+                    modifier = Modifier.padding(5.dp),
+                    fontSize = 18.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
