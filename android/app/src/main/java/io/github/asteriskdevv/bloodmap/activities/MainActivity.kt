@@ -1,6 +1,7 @@
 package io.github.asteriskdevv.bloodmap.activities
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
@@ -10,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredWidth
@@ -40,6 +43,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -59,6 +63,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -86,6 +91,7 @@ import io.github.asteriskdevv.bloodmap.models.Announcement
 import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.core.net.toUri
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -172,193 +178,222 @@ class MainActivity : AppCompatActivity() {
                 .statusBarsPadding()
         ) {
             DisplayMenu(account = account) {
-                Box() {
-                    Column(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        val columnModifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 15.dp)
-                            .padding(horizontal = 15.dp)
-
-                        Column(modifier = columnModifier) {
+                Scaffold(
+                    bottomBar = {
+                        Column(modifier = Modifier.navigationBarsPadding()) {
+                            HorizontalDivider(modifier = Modifier.padding(5.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(top = 40.dp, bottom = 15.dp)
+                                horizontalArrangement = Arrangement.spacedBy(15.dp, alignment = Alignment.CenterHorizontally),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "Announcements",
+                                    text = "Made by Minwoo Tak",
+                                    textAlign = TextAlign.Center
+                                )
+                                Text(
+                                    text = "View on Github",
+                                    textDecoration = TextDecoration.Underline,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.clickable(onClick = {
+                                        val githubLink = "https://github.com/asteriskdevv/Bloodmap".toUri()
+                                        val intent = Intent(Intent.ACTION_VIEW, githubLink)
+                                        startActivity(intent)
+                                    })
+                                )
+                            }
+                        }
+
+                    }
+                ) { innerPadding ->
+                    Box(modifier = Modifier.padding(innerPadding)) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            val columnModifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 15.dp)
+                                .padding(horizontal = 15.dp)
+
+                            Column(modifier = columnModifier) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(top = 40.dp, bottom = 15.dp)
+                                ) {
+                                    Text(
+                                        text = "Announcements",
+                                        textAlign = TextAlign.Start,
+                                        fontSize = 25.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.weight(7f),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    if(account?.role == Role.ADMIN) {
+                                        Box(modifier = Modifier.weight(3f), contentAlignment = Alignment.CenterEnd) {
+                                            AddAnnouncementBtn() {
+                                                isCreateAnnouncementBtnPressed = true
+                                            }
+                                        }
+                                    }
+                                }
+                                Card(
+                                    shape = RoundedCornerShape(8.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.surface),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 5.dp),
+                                    border = BorderStroke(width = 1.dp, brush = SolidColor(MaterialTheme.colorScheme.outline))
+                                ) {
+                                    LazyColumn(
+                                        modifier = Modifier.fillMaxWidth().heightIn(max = 200.dp),
+                                        contentPadding = PaddingValues(horizontal = 5.dp)
+                                    ) {
+                                        val modifier = Modifier
+                                            .padding(vertical = 2.dp)
+                                        if(!isAnnouncementLoaded) {
+                                            item { DisplayLoading(modifier = Modifier.fillParentMaxSize()) }
+                                        } else {
+                                            if (!announcements.isEmpty()) {
+                                                itemsIndexed(
+                                                    items = announcements,
+                                                    key = { index: Int, announcement: Announcement -> announcement.id }
+                                                ) { index, announcement ->
+                                                    if (index != 0) HorizontalDivider(modifier = Modifier.padding(horizontal = 5.dp), color = MaterialTheme.colorScheme.outline)
+                                                    DisplayAnnouncementBriefly(
+                                                        announcement = announcement,
+                                                        modifier = modifier,
+                                                        onClick = {
+                                                            isAnnouncementPressed = true
+                                                            currentAnnouncement = announcement
+                                                        }
+                                                    )
+                                                }
+                                            } else {
+                                                item {
+                                                    Text(
+                                                        text = "No announcements",
+                                                        modifier = modifier.fillParentMaxSize(),
+                                                        textAlign = TextAlign.Center,
+                                                        color = MaterialTheme.colorScheme.onSurface
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Column(modifier = columnModifier) {
+                                Text(
+                                    text = "Shortcuts",
                                     textAlign = TextAlign.Start,
                                     fontSize = 25.sp,
                                     fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.weight(7f),
+                                    modifier = Modifier.fillMaxWidth().padding(top = 15.dp, bottom = 15.dp),
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
-                                if(account?.role == Role.ADMIN) {
-                                    Box(modifier = Modifier.weight(3f), contentAlignment = Alignment.CenterEnd) {
-                                        AddAnnouncementBtn() {
-                                            isCreateAnnouncementBtnPressed = true
-                                        }
+                                if(account?.role == Role.USER) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(15.dp),
+                                        modifier = Modifier.height(IntrinsicSize.Min)
+                                    ) {
+                                        ShortcutCard(
+                                            label = "Upcoming Reservation",
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                val intent = Intent(this@MainActivity,MyAccountActivity::class.java)
+                                                startActivity(intent)
+                                            }
+                                        )
+                                        ShortcutCard(
+                                            label = "Find reserved Blood Bank",
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                val intent = Intent(this@MainActivity, MapActivity::class.java)
+                                                intent.putExtra("isRedirected", true)
+                                                startActivity(intent)
+                                            }
+                                        )
                                     }
                                 }
-                            }
-                            Card(
-                                shape = RoundedCornerShape(8.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surface),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 5.dp),
-                                border = BorderStroke(width = 1.dp, brush = SolidColor(MaterialTheme.colorScheme.outline))
-                            ) {
-                                LazyColumn(
-                                    modifier = Modifier.fillMaxWidth().heightIn(max = 200.dp),
-                                    contentPadding = PaddingValues(horizontal = 5.dp)
-                                ) {
-                                    val modifier = Modifier
-                                        .padding(vertical = 2.dp)
-                                    if(!isAnnouncementLoaded) {
-                                        item { DisplayLoading(modifier = Modifier.fillParentMaxSize()) }
-                                    } else {
-                                        if (!announcements.isEmpty()) {
-                                            itemsIndexed(
-                                                items = announcements,
-                                                key = { index: Int, announcement: Announcement -> announcement.id }
-                                            ) { index, announcement ->
-                                                if (index != 0) HorizontalDivider(modifier = Modifier.padding(horizontal = 5.dp), color = MaterialTheme.colorScheme.outline)
-                                                DisplayAnnouncementBriefly(
-                                                    announcement = announcement,
-                                                    modifier = modifier,
-                                                    onClick = {
-                                                        isAnnouncementPressed = true
-                                                        currentAnnouncement = announcement
-                                                    }
-                                                )
+                                else if(account?.role == Role.STAFF) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(15.dp),
+                                        modifier = Modifier.height(IntrinsicSize.Min)
+                                    ) {
+                                        ShortcutCard(
+                                            label = "Find Assigned Blood Bank",
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                val intent = Intent(this@MainActivity, MapActivity::class.java)
+                                                intent.putExtra("isRedirected", true)
+                                                startActivity(intent)
                                             }
-                                        } else {
-                                            item {
-                                                Text(
-                                                    text = "No announcements",
-                                                    modifier = modifier.fillParentMaxSize(),
-                                                    textAlign = TextAlign.Center,
-                                                    color = MaterialTheme.colorScheme.onSurface
-                                                )
+                                        )
+                                    }
+                                } else if(account?.role == Role.ADMIN) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(15.dp),
+                                        modifier = Modifier.height(IntrinsicSize.Min)
+                                    ) {
+                                        ShortcutCard(
+                                            label = "Review Staff Applications",
+                                            modifier = Modifier.weight(1f),
+                                            onClick = {
+                                                val intent = Intent(this@MainActivity,
+                                                    PendingApplicationsActivity::class.java)
+                                                startActivity(intent)
                                             }
-                                        }
+                                        )
                                     }
                                 }
                             }
                         }
-                        Column(modifier = columnModifier) {
-                            Text(
-                                text = "Shortcuts",
-                                textAlign = TextAlign.Start,
-                                fontSize = 25.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.fillMaxWidth().padding(top = 15.dp, bottom = 15.dp),
-                                color = MaterialTheme.colorScheme.onSurface
+
+                        if(isAnnouncementPressed && displayAnnouncement != null) {
+                            val state = mainActivityState?.state
+                            val deleteAnnouncementResult = mainActivityState?.deleteAnnouncementResult
+
+                            LaunchedEffect(deleteAnnouncementResult) {
+                                if(deleteAnnouncementResult == true) {
+                                    isAnnouncementPressed = false
+                                    currentAnnouncement = null
+                                    mainViewModel.resetResults()
+                                }
+                            }
+
+                            DisplayAnnouncementDetail(
+                                state = state,
+                                role = account?.role,
+                                announcement = displayAnnouncement,
+                                onDismissRequest = {
+                                    isAnnouncementPressed = false
+                                    currentAnnouncement = null
+                                }
                             )
-                            if(account?.role == Role.USER) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(15.dp),
-                                    modifier = Modifier.height(IntrinsicSize.Min)
-                                ) {
-                                    ShortcutCard(
-                                        label = "Upcoming Reservation",
-                                        modifier = Modifier.weight(1f),
-                                        onClick = {
-                                            val intent = Intent(this@MainActivity,MyAccountActivity::class.java)
-                                            startActivity(intent)
-                                        }
-                                    )
-                                    ShortcutCard(
-                                        label = "Find reserved Blood Bank",
-                                        modifier = Modifier.weight(1f),
-                                        onClick = {
-                                            val intent = Intent(this@MainActivity, MapActivity::class.java)
-                                            intent.putExtra("isRedirected", true)
-                                            startActivity(intent)
-                                        }
-                                    )
-                                }
-                            }
-                            else if(account?.role == Role.STAFF) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(15.dp),
-                                    modifier = Modifier.height(IntrinsicSize.Min)
-                                ) {
-                                    ShortcutCard(
-                                        label = "Find Assigned Blood Bank",
-                                        modifier = Modifier.weight(1f),
-                                        onClick = {
-                                            val intent = Intent(this@MainActivity, MapActivity::class.java)
-                                            intent.putExtra("isRedirected", true)
-                                            startActivity(intent)
-                                        }
-                                    )
-                                }
-                            } else if(account?.role == Role.ADMIN) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(15.dp),
-                                    modifier = Modifier.height(IntrinsicSize.Min)
-                                ) {
-                                    ShortcutCard(
-                                        label = "Review Staff Applications",
-                                        modifier = Modifier.weight(1f),
-                                        onClick = {
-                                            val intent = Intent(this@MainActivity,
-                                                PendingApplicationsActivity::class.java)
-                                            startActivity(intent)
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    if(isAnnouncementPressed && displayAnnouncement != null) {
-                        val state = mainActivityState?.state
-                        val deleteAnnouncementResult = mainActivityState?.deleteAnnouncementResult
-
-                        LaunchedEffect(deleteAnnouncementResult) {
-                            if(deleteAnnouncementResult == true) {
-                                isAnnouncementPressed = false
-                                currentAnnouncement = null
-                                mainViewModel.resetResults()
-                            }
                         }
 
-                        DisplayAnnouncementDetail(
-                            state = state,
-                            role = account?.role,
-                            announcement = displayAnnouncement,
-                            onDismissRequest = {
-                                isAnnouncementPressed = false
-                                currentAnnouncement = null
-                            }
-                        )
-                    }
+                        if(isCreateAnnouncementBtnPressed) {
+                            val createAnnouncementResult = mainActivityState?.createAnnouncementResult
 
-                    if(isCreateAnnouncementBtnPressed) {
-                        val createAnnouncementResult = mainActivityState?.createAnnouncementResult
-
-                        LaunchedEffect(createAnnouncementResult) {
-                            if(createAnnouncementResult == true) {
-                                isCreateAnnouncementBtnPressed = false
-                                mainViewModel.resetResults()
+                            LaunchedEffect(createAnnouncementResult) {
+                                if(createAnnouncementResult == true) {
+                                    isCreateAnnouncementBtnPressed = false
+                                    mainViewModel.resetResults()
+                                }
                             }
+
+                            CreateAnnouncementDialog(
+                                state = state,
+                                onDismissRequest = { isCreateAnnouncementBtnPressed = false },
+                                onSubmit = { title, content ->
+                                    mainViewModel.createAnnouncement(title, content)
+                                }
+                            )
                         }
-
-                        CreateAnnouncementDialog(
-                            state = state,
-                            onDismissRequest = { isCreateAnnouncementBtnPressed = false },
-                            onSubmit = { title, content ->
-                                mainViewModel.createAnnouncement(title, content)
-                            }
-                        )
                     }
                 }
             }
