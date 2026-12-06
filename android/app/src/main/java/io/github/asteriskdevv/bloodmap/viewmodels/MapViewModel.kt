@@ -439,13 +439,14 @@ class MapViewModel @Inject constructor(
                     donation.donationStatus == DonationStatus.PENDING &&
                             donation.scheduledAt > Instant.now()
                 }
+                val appliedMarker = mapActivityState.markers.firstOrNull() {
+                    it.id == upcomingDonation?.markerId
+                }
                 mapActivityState = mapActivityState.copy(
                     state = ViewState.IDLE,
-                    getMyDonationResult = true,
-                    getMyDonationError = null,
-                    appliedMarker = mapActivityState.markers.firstOrNull() {
-                        it.id == upcomingDonation?.markerId
-                    }
+                    getMyDonationResult = if(appliedMarker != null) true else false,
+                    getMyDonationError = if(appliedMarker != null) null else "No reservation was found",
+                    appliedMarker = appliedMarker
                 )
                 uiState.value = mapActivityState
                 onComplete()
