@@ -251,7 +251,7 @@ fun ViewMenuButton(drawerState: DrawerState, onClick: () -> Unit) {
 fun DisplayLoading(modifier: Modifier = Modifier.fillMaxSize()) {
     Box(
         modifier = modifier
-            .background(Color.Black.copy(alpha = 0.5f))
+            .background(Color.Black.copy(alpha = 0.3f))
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {

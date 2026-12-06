@@ -298,11 +298,20 @@ class MainActivity : AppCompatActivity() {
                                             startActivity(intent)
                                         }
                                     )
+                                }
+                            } else if(account?.role == Role.ADMIN) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(15.dp),
+                                    modifier = Modifier.height(IntrinsicSize.Min)
+                                ) {
                                     ShortcutCard(
-                                        label = "Today's Reservations",
+                                        label = "Review Staff Applications",
                                         modifier = Modifier.weight(1f),
                                         onClick = {
-
+                                            val intent = Intent(this@MainActivity,
+                                                PendingApplicationsActivity::class.java)
+                                            startActivity(intent)
                                         }
                                     )
                                 }
