@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -72,6 +73,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.DefaultMapProperties
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
@@ -105,31 +107,24 @@ import com.google.maps.android.compose.Marker as MapMarker
 class MapActivity : AppCompatActivity() {
     private val mapViewModel: MapViewModel by viewModels()
     private var isLocationPermissionGranted = mutableStateOf<Boolean>(false)
-    private var isMapLoadable = mutableStateOf<Boolean>(false)
+//    private var isMapLoadable = mutableStateOf<Boolean>(false)
     private val locationPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions: Map<String, Boolean> ->
-        isLocationPermissionGranted.value =
-            (permissions.get(Manifest.permission.ACCESS_FINE_LOCATION) == true &&
-                    permissions.get(Manifest.permission.ACCESS_COARSE_LOCATION) == true)
-        if(isLocationPermissionGranted.value) {
-            getCurrentLocation(
-                onComplete = { isMapLoadable.value = true }
-            )
-        } else {
-            isMapLoadable.value = true
-        }
+        isLocationPermissionGranted.value = (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true &&
+                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true)
+        mapViewModel.prepareMap(isRedirected.value)
     }
-    private var currentLocation = mutableStateOf<LatLng?>(null)
+//    private var currentLocation = mutableStateOf<LatLng?>(null)
+    private var isRedirected = mutableStateOf<Boolean>(false)
+//    private var appliedMarker = mutableStateOf<Marker?>(null)
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
-            controller.hide(WindowInsetsCompat.Type.statusBars())
-            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        this.enableEdgeToEdge()
 
-        mapViewModel.getMyAccount()
-        mapViewModel.getAllMarkers()
+        isRedirected.value = intent.getBooleanExtra("isRedirected", false)
+//        mapViewModel.prepareMap(isRedirected.value)
+
         val fineLocation = Manifest.permission.ACCESS_FINE_LOCATION
         val coarseLocation = Manifest.permission.ACCESS_COARSE_LOCATION
         val checkFineLocation = ContextCompat.checkSelfPermission(this@MapActivity, fineLocation)
@@ -139,14 +134,7 @@ class MapActivity : AppCompatActivity() {
             locationPermissions.launch(input = arrayOf(fineLocation, coarseLocation))
         } else {
             isLocationPermissionGranted.value = true
-            getCurrentLocation(
-                onComplete = { isMapLoadable.value = true }
-            )
-        }
-
-
-        setContent {
-            MapView()
+            mapViewModel.prepareMap(isRedirected.value)
         }
 
         mapViewModel.uiState.observe(this@MapActivity, Observer { mapActivityState ->
@@ -172,6 +160,14 @@ class MapActivity : AppCompatActivity() {
             val unassignMarkerError = mapActivityState?.unassignMarkerError ?: "An error occurred removing assigned marker"
             val modifyShortagesResult = mapActivityState?.modifyShortagesResult
             val modifyShortagesError = mapActivityState?.modifyShortagesError ?: "An error occurred modifying the shortages list"
+            val getMyDonationResult = mapActivityState?.getMyDonationResult
+            val getMyDonationError = mapActivityState?.getMyDonationError ?: "An error occurred fetching reservations from the server"
+
+//            val markers = mapActivityState?.markers
+//            val upcomingReservation = mapActivityState?.upcomingReservation
+//            if(!markers.isNullOrEmpty() && upcomingReservation != null) {
+//                appliedMarker.value = markers.firstOrNull { it.id == upcomingReservation.markerId }
+//            }
 
             if(accountResult == false) {
                 Toast.makeText(this@MapActivity, accountError, Toast.LENGTH_SHORT).show()
@@ -217,44 +213,97 @@ class MapActivity : AppCompatActivity() {
                 Toast.makeText(this@MapActivity, modifyShortagesError, Toast.LENGTH_SHORT).show()
                 mapViewModel.resetResults()
             }
-        })
-    }
-
-    fun getCurrentLocation(
-        onComplete: () -> Unit
-    ) {
-        val permission = Manifest.permission.ACCESS_COARSE_LOCATION
-        val result = ContextCompat.checkSelfPermission(this@MapActivity, permission)
-        if(result != PERMISSION_GRANTED) {
-            onComplete()
-            return
-        }
-
-        val cancellationToken = CancellationTokenSource().token
-        LocationServices.getFusedLocationProviderClient(this@MapActivity)
-            .getCurrentLocation(PRIORITY_HIGH_ACCURACY, cancellationToken).addOnCompleteListener { task ->
-                if(task.isSuccessful) {
-                    if(task.result != null) {
-                        val location = task.result
-                        currentLocation.value = LatLng(location.latitude, location.longitude)
-                    }
-                }
-                onComplete()
+            if(getMyDonationResult == false) {
+                Toast.makeText(this@MapActivity, getMyDonationError, Toast.LENGTH_SHORT).show()
+                mapViewModel.resetResults()
             }
+        })
+
+        setContent {
+            MapView()
+        }
     }
+
+//    fun getCurrentLocation(
+//        onComplete: () -> Unit
+//    ) {
+//        val permission = Manifest.permission.ACCESS_COARSE_LOCATION
+//        val result = ContextCompat.checkSelfPermission(this@MapActivity, permission)
+//        if(result != PERMISSION_GRANTED) {
+//            onComplete()
+//            return
+//        }
+//
+//        val cancellationToken = CancellationTokenSource().token
+//        LocationServices.getFusedLocationProviderClient(this@MapActivity)
+//            .getCurrentLocation(PRIORITY_HIGH_ACCURACY, cancellationToken).addOnCompleteListener { task ->
+//                if(task.isSuccessful) {
+//                    if(task.result != null) {
+//                        val location = task.result
+//                        currentLocation.value = LatLng(location.latitude, location.longitude)
+//                    }
+//                }
+//                onComplete()
+//            }
+//    }
+
+//    fun prepareCameraPosition() {
+//        getCurrentLocation(
+//            onComplete = {
+//                if(!isRedirected.value) isMapLoadable.value = true
+//                return@getCurrentLocation
+//            }
+//        )
+//
+//        mapViewModel.uiState.observe(this@MapActivity, Observer { mapActivityState ->
+//            val getAllMarkersResult = mapActivityState?.getAllMarkersResult
+//            val getMyDonationResult = mapActivityState?.getMyDonationResult
+//            val markers = mapActivityState?.markers
+//            val upcomingReservation = mapActivityState?.upcomingReservation
+//            val reservedMarker = markers?.firstOrNull { it.id == upcomingReservation?.markerId }
+//
+//            if(!isMapLoadable.value) {
+//                if(isRedirected.value) {
+//                    if(getAllMarkersResult != null && getMyDonationResult != null) {
+//                        if(getAllMarkersResult && getMyDonationResult && reservedMarker != null) {
+//                            appliedMarker.value = reservedMarker
+//                            isMapLoadable.value = true
+//                        }
+//                        else if(!getMyDonationResult && currentLocation.value != null) isMapLoadable.value = true
+//
+//                    }
+//                }
+//            }
+//        })
+//    }
 
     @Composable
     fun MapView() {
         val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
-        val state = mapActivityState?.state
-
         val account = mapActivityState?.signedAccount
+        val location = mapActivityState?.location
+        val appliedMarker = mapActivityState?.appliedMarker
+        val isMapLoadable = mapActivityState?.isMapLoadable
+        val state = mapActivityState?.state
 
         Column(modifier = Modifier.fillMaxWidth()) {
             DisplayMenu(account = account) {
                 Box() {
-                    DisplayMap(account)
-                    if(state == ViewState.LOADING) DisplayLoading()
+                    if(isMapLoadable == true) {
+                        val cameraPosition =
+                            rememberCameraPositionState(init = {
+                                if(appliedMarker != null) {
+                                    position = CameraPosition.fromLatLngZoom(appliedMarker.toLatLng(), 10f)
+                                } else {
+                                    if(location != null) {
+                                        position = CameraPosition.fromLatLngZoom(location, 10f)
+                                    }
+                                }
+                            })
+                        DisplayMap(account, cameraPosition)
+                        if(state == ViewState.LOADING) DisplayLoading()
+                    }
+                    else DisplayLoading()
                 }
             }
         }
@@ -263,7 +312,8 @@ class MapActivity : AppCompatActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun DisplayMap(
-        account: AccountModels?
+        account: AccountModels?,
+        cameraPosition: CameraPositionState
     ) {
         var selectedMarker by remember { mutableStateOf<Marker?>(null) }
         val displayMarker = selectedMarker
@@ -273,14 +323,6 @@ class MapActivity : AppCompatActivity() {
         var isFilterShortagesBtnPressed by remember { mutableStateOf(false) }
         var isDeleteMarkerBtnPressed by remember { mutableStateOf(false) }
         var isShortagesBtnPressed by remember { mutableStateOf(false) }
-        val location = currentLocation.value
-        val cameraPosition = if(isLocationPermissionGranted.value && location != null) {
-            rememberCameraPositionState(init = {
-                position = CameraPosition.fromLatLngZoom(location, 10f)
-            })
-        } else {
-            rememberCameraPositionState()
-        }
         var coordinates by remember { mutableStateOf<LatLng?>(null) }
         var filter by remember { mutableStateOf<Set<BloodType>>(setOf()) }
 
@@ -290,51 +332,46 @@ class MapActivity : AppCompatActivity() {
         val sheetState = rememberModalBottomSheetState(confirmValueChange = { sheetValue ->
             if(state == ViewState.LOADING && sheetValue == SheetValue.Hidden) false else true
         })
-
+        val isMapLoadable = mapActivityState?.isMapLoadable
 
         Box(modifier = Modifier.fillMaxSize()) {
-            if(isMapLoadable.value)
-            {
-                GoogleMap(
-                    modifier = Modifier.fillMaxWidth(),
-                    properties = if (isLocationPermissionGranted.value) MapProperties(
-                        isMyLocationEnabled = true
-                    ) else DefaultMapProperties,
-                    cameraPositionState = cameraPosition,
-                    onMapLongClick = { point ->
-                        if (account?.role == Role.ADMIN) {
-                            isCreateMarkerBtnPressed = true
-                            coordinates = point
-                        }
-                    }
-                ) {
-                    if(!markers.isEmpty()) {
-                        for (serverMarker in markers) {
-                            val markerState = rememberUpdatedMarkerState()
-                            markerState.position = LatLng(serverMarker.lat, serverMarker.lng)
-                            MapMarker(
-                                state = markerState,
-                                title = serverMarker.name,
-                                onClick = {
-                                    selectedMarker = serverMarker
-                                    false
-                                }
-                            )
-                        }
+            GoogleMap(
+                modifier = Modifier.fillMaxWidth(),
+                properties =
+                    if(isLocationPermissionGranted.value) MapProperties(isMyLocationEnabled = true)
+                    else DefaultMapProperties,
+                cameraPositionState = cameraPosition,
+                onMapLongClick = { point ->
+                    if (account?.role == Role.ADMIN) {
+                        isCreateMarkerBtnPressed = true
+                        coordinates = point
                     }
                 }
-            } else {
-                DisplayLoading()
+            ) {
+                if(!markers.isEmpty()) {
+                    for (serverMarker in markers) {
+                        val markerState = rememberUpdatedMarkerState()
+                        markerState.position = LatLng(serverMarker.lat, serverMarker.lng)
+                        MapMarker(
+                            state = markerState,
+                            title = serverMarker.name,
+                            onClick = {
+                                selectedMarker = serverMarker
+                                false
+                            }
+                        )
+                    }
+                }
             }
 
             if(account?.role == Role.ADMIN) {
                 CreateMarkerBtn(
-                    enabled = isMapLoadable.value,
+                    enabled = isMapLoadable == true,
                     modifier = Modifier.align(Alignment.BottomStart)
                 ) { isCreateMarkerBtnPressed = true }
             } else if(account?.role == Role.USER) {
                 FilterShortagesBtn(
-                    enabled = isMapLoadable.value,
+                    enabled = isMapLoadable == true,
                     modifier = Modifier.align(Alignment.BottomStart)
                 ) { isFilterShortagesBtnPressed = true }
             }
@@ -637,7 +674,9 @@ class MapActivity : AppCompatActivity() {
             dragHandle = null
         ) {
             Box() {
-                Column(modifier = Modifier.fillMaxWidth().padding(top = 15.dp)) {
+                Column(modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 15.dp)) {
                     DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
                     Row(
                         modifier = Modifier
