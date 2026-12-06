@@ -273,7 +273,7 @@ class MainActivity : AppCompatActivity() {
                                         }
                                     )
                                     ShortcutCard(
-                                        label = "Find Donation Site",
+                                        label = "Find reserved Blood Bank",
                                         modifier = Modifier.weight(1f),
                                         onClick = {
                                             val intent = Intent(this@MainActivity, MapActivity::class.java)
@@ -290,7 +290,7 @@ class MainActivity : AppCompatActivity() {
                                     modifier = Modifier.height(IntrinsicSize.Min)
                                 ) {
                                     ShortcutCard(
-                                        label = "Find Assigned Site",
+                                        label = "Find Assigned Blood Bank",
                                         modifier = Modifier.weight(1f),
                                         onClick = {
                                             val intent = Intent(this@MainActivity, MapActivity::class.java)

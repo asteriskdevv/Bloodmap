@@ -158,6 +158,8 @@ class MapActivity : AppCompatActivity() {
             val modifyShortagesError = mapActivityState?.modifyShortagesError ?: "An error occurred modifying the shortages list"
             val getMyDonationResult = mapActivityState?.getMyDonationResult
             val getMyDonationError = mapActivityState?.getMyDonationError ?: "An error occurred fetching reservations from the server"
+            val getAppliedMarkerResult = mapActivityState?.getAppliedMarkerResult
+            val getAppliedMarkerError = mapActivityState?.getAppliedMarkerError ?: "An error occurred fetching applied marker from the server"
             val getAssignedMarkerResult = mapActivityState?.getAssignedMarkerResult
             val getAssignedMarkerError = mapActivityState?.getAssignedMarkerError ?: "An error occurred fetching assigned marker from the server"
 
@@ -207,6 +209,10 @@ class MapActivity : AppCompatActivity() {
             }
             if(getMyDonationResult == false) {
                 Toast.makeText(this@MapActivity, getMyDonationError, Toast.LENGTH_SHORT).show()
+                mapViewModel.resetResults()
+            }
+            if(getAppliedMarkerResult == false) {
+                Toast.makeText(this@MapActivity, getAppliedMarkerError, Toast.LENGTH_SHORT).show()
                 mapViewModel.resetResults()
             }
             if(getAssignedMarkerResult == false) {

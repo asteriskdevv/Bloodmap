@@ -34,6 +34,8 @@ data class MapActivityState(
     val modifyShortagesError: String? = null,
     val getMyDonationResult: Boolean? = null,
     val getMyDonationError: String? = null,
+    val getAppliedMarkerResult: Boolean? = null,
+    val getAppliedMarkerError: String? = null,
     val getAssignedMarkerResult: Boolean? = null,
     val getAssignedMarkerError: String? = null,
 

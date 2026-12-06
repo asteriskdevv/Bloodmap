@@ -56,16 +56,26 @@ class MapViewModel @Inject constructor(
                     val account = mapActivityState.signedAccount
                     when(account) {
                         is User -> {
-                            if(isRedirected) getMyDonation { appliedMarker ->
-                                mapActivityState = mapActivityState.copy(
-                                    state = ViewState.IDLE,
-                                    location = location,
-                                    getMyDonationResult = if(appliedMarker != null) true else false,
-                                    getMyDonationError = if(appliedMarker != null) null else "No reservation was found",
-                                    isMapLoadable = true
-                                )
-                                uiState.value = mapActivityState
-                            } else {
+                            if(isRedirected) getMyDonation(
+                                onFailure = {
+                                    mapActivityState = mapActivityState.copy(
+                                        state = ViewState.IDLE,
+                                        location = location,
+                                        isMapLoadable = true
+                                    )
+                                    uiState.value = mapActivityState
+                                },
+                                onResponse = { appliedMarker ->
+                                    mapActivityState = mapActivityState.copy(
+                                        state = ViewState.IDLE,
+                                        location = location,
+                                        getAppliedMarkerResult = if(appliedMarker != null) true else false,
+                                        getAppliedMarkerError = if(appliedMarker != null) null else "No reservation was found",
+                                        isMapLoadable = true
+                                    )
+                                    uiState.value = mapActivityState
+                                }
+                            )else {
                                 mapActivityState = mapActivityState.copy(
                                     state = ViewState.IDLE,
                                     location = location,
@@ -452,7 +462,10 @@ class MapViewModel @Inject constructor(
         )
     }
 
-    fun getMyDonation(onComplete: (Marker?) -> Unit) {
+    fun getMyDonation(
+        onFailure: () -> Unit,
+        onResponse: (Marker?) -> Unit
+    ) {
         mapActivityState = mapActivityState.transitionToLoading()
         uiState.value = mapActivityState
 
@@ -465,7 +478,7 @@ class MapViewModel @Inject constructor(
                     appliedMarker = null
                 )
                 uiState.value = mapActivityState
-                onComplete(null)
+                onFailure()
             },
             onSuccess = { donations ->
                 val upcomingDonation = donations.firstOrNull() { donation ->
@@ -477,10 +490,12 @@ class MapViewModel @Inject constructor(
                 }
                 mapActivityState = mapActivityState.copy(
                     state = ViewState.IDLE,
+                    getMyDonationResult = true,
+                    getMyDonationError = null,
                     appliedMarker = appliedMarker
                 )
                 uiState.value = mapActivityState
-                onComplete(appliedMarker)
+                onResponse(appliedMarker)
             }
         )
     }
