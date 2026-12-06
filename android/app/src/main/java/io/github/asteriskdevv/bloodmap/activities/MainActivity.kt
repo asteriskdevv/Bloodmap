@@ -255,7 +255,7 @@ class MainActivity : AppCompatActivity() {
                                 modifier = Modifier.fillMaxWidth(),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
-//                            if(account?.role == Role.USER) {
+                            if(account?.role == Role.USER) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     ShortcutCard(
                                         label = "Upcoming Reservation",
@@ -275,7 +275,7 @@ class MainActivity : AppCompatActivity() {
                                         }
                                     )
                                 }
-//                            }
+                            }
                         }
                     }
 

@@ -476,6 +476,7 @@ class MapActivity : AppCompatActivity() {
                 LaunchedEffect(postDonationResult) {
                     if(postDonationResult == true) {
                         isDonationApplicationBtnPressed = false
+                        selectedMarker = null
                         mapViewModel.resetResults()
                     }
                 }
