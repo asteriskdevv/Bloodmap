@@ -225,10 +225,10 @@ class MyAccountActivity : AppCompatActivity() {
             when(account) {
                 is User -> {
                     Column(
-                        modifier = Modifier.padding(vertical = 15.dp),
-                        verticalArrangement = Arrangement.spacedBy(15.dp),
+                        modifier = Modifier.padding(vertical = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(20.dp),
                     ) {
-                        Column(modifier = Modifier.padding(horizontal = 15.dp)) {
+                        Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                             val dateFormatter = DateTimeFormatter
                                 .ofPattern("dd MMM yyyy")
                                 .withZone(ZoneId.systemDefault())
@@ -238,7 +238,7 @@ class MyAccountActivity : AppCompatActivity() {
 
                             Text(text = "Upcoming reservation")
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Image(
@@ -342,11 +342,12 @@ class MyAccountActivity : AppCompatActivity() {
         staffApplication: StaffApplication? = null,
         assignedMarker: String? = null
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
-            DisplayRows("Name", name)
-            DisplayRows("Role", role.toString())
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            DisplayRows("Name", name, fontSize = 18.sp)
+            DisplayRows("Role", role.toString(), fontSize = 18.sp)
             if(role == Role.USER) {
-                DisplayRows("Staff Application", staffApplication?.label ?: "Not applied")
+                DisplayRows("Staff Application", staffApplication?.label ?: "Not applied",
+                    fontSize = 20.sp)
                 if(staffApplication == null || staffApplication == StaffApplication.REJECTED) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         Btn(
@@ -357,7 +358,8 @@ class MyAccountActivity : AppCompatActivity() {
                     }
                 }
             } else if (role == Role.STAFF) {
-                DisplayRows("Assigned Blood Bank", assignedMarker ?: "Not assigned")
+                DisplayRows("Assigned Blood Bank", assignedMarker ?: "Not assigned",
+                    fontSize = 18.sp)
             }
         }
     }

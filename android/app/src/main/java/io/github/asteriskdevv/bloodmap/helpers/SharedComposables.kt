@@ -51,6 +51,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.asteriskdevv.bloodmap.R
@@ -303,7 +304,8 @@ fun DisplayLoading(modifier: Modifier = Modifier.fillMaxSize()) {
 fun DisplayRows(
     label: String,
     value: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fontSize: TextUnit = 16.sp
 ) {
     Row(modifier = modifier.fillMaxWidth()) {
         Text(
@@ -311,14 +313,16 @@ fun DisplayRows(
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 15.dp),
-            textAlign = TextAlign.Start
+            textAlign = TextAlign.Start,
+            fontSize = fontSize
         )
         Text(
             text = value,
             modifier = Modifier
                 .weight(1f)
                 .padding(end = 15.dp),
-            textAlign = TextAlign.End
+            textAlign = TextAlign.End,
+            fontSize = fontSize
         )
     }
 }
