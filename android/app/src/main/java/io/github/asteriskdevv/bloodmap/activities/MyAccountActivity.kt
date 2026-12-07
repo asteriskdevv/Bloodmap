@@ -2,23 +2,33 @@ package io.github.asteriskdevv.bloodmap.activities
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.RoundedCorner
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -28,14 +38,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Observer
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.asteriskdevv.bloodmap.R
 import io.github.asteriskdevv.bloodmap.stateObjects.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.ViewState
@@ -57,6 +73,7 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @AndroidEntryPoint
 class MyAccountActivity : AppCompatActivity() {
@@ -89,41 +106,55 @@ class MyAccountActivity : AppCompatActivity() {
                 MyAccountView()
             }
         }
+
+        myAccountViewModel.uiState.observe(this@MyAccountActivity, Observer { myAccountActivityState ->
+            val accountResult = myAccountActivityState?.getMyAccountResult
+            val donationResult = myAccountActivityState?.getMyDonationResult
+            val applicationResult = myAccountActivityState?.postApplicationResult
+            val accountError = myAccountActivityState?.getMyAccountError ?: "An error occurred fetching account information"
+            val donationError = myAccountActivityState?.getMyDonationError ?: "An error occurred during fetching donation information"
+            val applicationError = myAccountActivityState?.postApplicationError ?: "An error occurred during applying for staff"
+
+            if(accountResult == false) {
+                Toast.makeText(this@MyAccountActivity, accountError, Toast.LENGTH_SHORT).show()
+                myAccountViewModel.resetResults()
+            }
+            if(donationResult == false) {
+                Toast.makeText(this@MyAccountActivity, donationError, Toast.LENGTH_SHORT).show()
+                myAccountViewModel.resetResults()
+            }
+            if(applicationResult == false) {
+                Toast.makeText(this@MyAccountActivity, applicationError, Toast.LENGTH_SHORT).show()
+                myAccountViewModel.resetResults()
+            }
+        })
     }
 
     @Composable
     fun MyAccountView() {
         val myAccountActivityState: MyAccountActivityState? by myAccountViewModel.uiState.observeAsState()
         val state = myAccountActivityState?.state
-        val accountResult = myAccountActivityState?.getMyAccountResult
-        val donationResult = myAccountActivityState?.getMyDonationResult
-        val applicationResult = myAccountActivityState?.postApplicationResult
-        val accountError = myAccountActivityState?.getMyAccountError ?: "An error occurred fetching account information"
-        val donationError = myAccountActivityState?.getMyDonationError ?: "An error occurred during fetching donation information"
-        val applicationError = myAccountActivityState?.postApplicationError ?: "An error occurred during applying for staff"
         val account = myAccountActivityState?.signedAccount
         val upcomingDonation = myAccountActivityState?.upcomingDonation
 
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
             DisplayMenu(account = account) {
                 Box() {
-                    Column() {
-                        if(accountResult == false) {
-                            Text(
-                                text = accountError,
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
-                            )
-                        }
-                        if(donationResult == false) {
-                            Text(
-                                text = donationError,
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)
-                            )
-                        }
-
-                        if(accountResult != false && donationResult != false) {
-                            DisplayAccountDetails(account, upcomingDonation, applicationResult, applicationError)
-                        }
+                    Column(modifier = Modifier.padding(horizontal = 15.dp)) {
+                        Text(
+                            text = "Account information",
+                            fontSize = 25.sp,
+                            modifier = Modifier.padding(top = 55.dp, bottom = 15.dp),
+                            fontWeight = FontWeight.Bold
+                        )
+                        DisplayAccountDetails(state, account)
+                        Text(
+                            text = "Donations",
+                            fontSize = 25.sp,
+                            modifier = Modifier.padding(top = 40.dp, bottom = 15.dp),
+                            fontWeight = FontWeight.Bold
+                        )
+                        DisplayDonations(state, account, upcomingDonation)
                     }
                     if(state == ViewState.LOADING) DisplayLoading()
                 }
@@ -178,110 +209,84 @@ class MyAccountActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun DisplayAccountDetails(
+    fun DisplayDonations(
+        state: ViewState?,
         account: AccountModels?,
-        upcomingDonation: Donation?,
-        applicationResult: Boolean?,
-        applicationError: String?
+        donation: Donation?
+    ) {
+        Card(
+            shape = RoundedCornerShape(10.dp),
+            border = BorderStroke(1.dp, SolidColor(MaterialTheme.colorScheme.outline)),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            )
         ) {
-        val name: String
-        val role: Role
-        val staffApplication: StaffApplication?
-        val assignedMarker: String?
-
-        if(account != null) {
             when(account) {
                 is User -> {
-                    name = account.name
-                    role = account.role
-                    staffApplication = account.staffApplication
-                    DisplayTextFields(
-                        name = name,
-                        role = role,
-                        staffApplication = staffApplication,
-                        donation = upcomingDonation,
-                        applicationResult = applicationResult,
-                        applicationError = applicationError
-                    )
-                }
-                is Staff -> {
-                    name = account.name
-                    role = account.role
-                    assignedMarker = account.assignedMarkerName
-                    DisplayTextFields(name, role, assignedMarker = assignedMarker, donation = upcomingDonation)
-                }
-                is Admin -> {
-                    name = account.name
-                    role = account.role
-                    DisplayTextFields(name, role)
-                }
-            }
-        }
-    }
-
-    @Composable
-    fun DisplayTextFields(
-        name: String,
-        role: Role,
-        staffApplication: StaffApplication? = null,
-        assignedMarker: String? = null,
-        donation: Donation? = null,
-        applicationResult: Boolean? = null,
-        applicationError: String? = null
-    ) {
-
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = "Account information",
-                modifier = Modifier.padding(top = 50.dp, start = 15.dp, bottom = 10.dp),
-                fontSize = 20.sp
-            )
-            DisplayRows("Name", name, Modifier.padding(vertical = 15.dp))
-            DisplayRows("Role", role.toString(), Modifier.padding(vertical = 15.dp))
-            if(role == Role.USER) {
-                DisplayRows("Staff Application", staffApplication?.toString() ?: "NOT APPLIED",
-                    Modifier.padding(vertical = 15.dp))
-                if(staffApplication == null || staffApplication == StaffApplication.REJECTED) {
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.End
+                        modifier = Modifier.padding(vertical = 15.dp),
+                        verticalArrangement = Arrangement.spacedBy(15.dp),
                     ) {
-                        ApplicationBtn {
-                            myAccountViewModel.applyStaffApplication()
+                        Column(modifier = Modifier.padding(horizontal = 15.dp)) {
+                            val dateFormatter = DateTimeFormatter
+                                .ofPattern("dd MMM yyyy")
+                                .withZone(ZoneId.systemDefault())
+                            val timeFormatter = DateTimeFormatter
+                                .ofPattern("HH:mm a", Locale.ENGLISH)
+                                .withZone(ZoneId.systemDefault())
+
+                            Text(text = "Upcoming reservation")
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.upcoming_reservation_icon),
+                                    contentDescription = "Schedule Icon",
+                                    modifier = Modifier.size(35.dp)
+                                )
+                                Column(
+                                    modifier = Modifier.padding(start = 15.dp)
+                                ) {
+                                    val date = donation?.scheduledAt?.let(dateFormatter::format)
+                                    val time = donation?.scheduledAt?.let(timeFormatter::format)
+                                    Text(
+                                        text = date ?: "Not reserved",
+                                        fontSize = 22.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    if(date != null) {
+                                        Text(
+                                            text = time ?: "",
+                                            fontSize = 18.sp
+                                        )
+                                    }
+                                }
+                            }
                         }
-                        if(applicationResult != null) {
-                            Text(
-                                text = if(applicationResult) "Application successfully submitted"
-                                else requireNotNull(applicationError)
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            Btn(
+                                label = "Previous donations",
+                                enabled = state != ViewState.LOADING,
+                                onClick = {
+                                    val intent = Intent(this@MyAccountActivity, DonationHistoryActivity::class.java)
+                                    onReturn.launch(intent)
+                                }
                             )
                         }
                     }
                 }
-            }
-            if(role == Role.STAFF) {
-                HorizontalDivider(modifier = Modifier.padding(5.dp))
-                DisplayRows("Assigned Marker", assignedMarker ?: "NOT ASSIGNED", Modifier.padding(vertical = 15.dp))
-            }
-            if(role != Role.ADMIN) {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 15.dp))
-                Text(
-                    text = "Donations",
-                    modifier = Modifier.padding(top = 10.dp, start = 15.dp, bottom = 10.dp),
-                    fontSize = 20.sp
-                )
-                val formatter = DateTimeFormatter
-                    .ofPattern("yyyy-MM-dd HH:mm")
-                    .withZone(ZoneId.systemDefault())
-                val upcomingSchedule = donation?.scheduledAt?.let(formatter::format) ?: "None"
-                DisplayRows("Upcoming donation", upcomingSchedule, Modifier.padding(vertical = 15.dp))
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.End
-                ) {
-                    DonationsBtn {
-                        val intent = Intent(this@MyAccountActivity, DonationHistoryActivity::class.java)
-//                        startActivity(intent)
-                        onReturn.launch(intent)
+                is Staff -> {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        Btn(
+                            label = "Previous donations",
+                            enabled = state != ViewState.LOADING,
+                            onClick = {
+                                val intent = Intent(this@MyAccountActivity, DonationHistoryActivity::class.java)
+                                onReturn.launch(intent)
+                            }
+                        )
                     }
                 }
             }
@@ -289,45 +294,169 @@ class MyAccountActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun DonationsBtn(onClick: () -> Unit) {
-        Button(
-            colors = ButtonColors(
-                containerColor = Color(0xFF3F51B5),
-                contentColor = Color.White,
-                disabledContainerColor = Color.Gray,
-                disabledContentColor = Color.White
-            ),
-            shape = RoundedCornerShape(5.dp),
-            modifier = Modifier
-                .requiredHeight(35.dp)
-                .padding(end = 15.dp),
-            onClick = { onClick() }
-        ) {
-            Text(
-                text = "Donation history",
-                fontSize = 15.sp
+    fun DisplayAccountDetails(
+        state: ViewState?,
+        account: AccountModels?
+    ) {
+        Card(
+            shape = RoundedCornerShape(10.dp),
+            border = BorderStroke(1.dp, SolidColor(MaterialTheme.colorScheme.outline)),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface
             )
+        ) {
+            when(account) {
+                is User -> {
+                    DisplayAccountInfo(
+                        state = state,
+                        name = account.name,
+                        role = account.role,
+                        staffApplication = account.staffApplication
+                    )
+                }
+                is Staff -> {
+                    DisplayAccountInfo(
+                        state = state,
+                        name = account.name,
+                        role = account.role,
+                        assignedMarker = account.assignedMarkerName
+                    )
+                }
+                is Admin -> {
+                    DisplayAccountInfo(
+                        state = state,
+                        name = account.name,
+                        role = account.role
+                    )
+                }
+            }
         }
     }
 
     @Composable
-    fun ApplicationBtn(onClick: () -> Unit) {
+    fun DisplayAccountInfo(
+        state: ViewState?,
+        name: String,
+        role: Role,
+        staffApplication: StaffApplication? = null,
+        assignedMarker: String? = null
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
+            DisplayRows("Name", name)
+            DisplayRows("Role", role.toString())
+            if(role == Role.USER) {
+                DisplayRows("Staff Application", staffApplication?.label ?: "Not applied")
+                if(staffApplication == null || staffApplication == StaffApplication.REJECTED) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        Btn(
+                            label = "Apply for staff",
+                            enabled = state != ViewState.LOADING,
+                            onClick = { myAccountViewModel.applyStaffApplication() }
+                        )
+                    }
+                }
+            } else if (role == Role.STAFF) {
+                DisplayRows("Assigned Blood Bank", assignedMarker ?: "Not assigned")
+            }
+        }
+    }
+
+//    @Composable
+//    fun DisplayTextFields(
+//        state: ViewState?,
+//        name: String,
+//        role: Role,
+//        staffApplication: StaffApplication? = null,
+//        assignedMarker: String? = null,
+//        donation: Donation? = null,
+//        applicationResult: Boolean? = null,
+//        applicationError: String? = null
+//    ) {
+//
+//        Column(modifier = Modifier.fillMaxWidth()) {
+//            Text(
+//                text = "Account information",
+//                modifier = Modifier.padding(top = 50.dp, start = 15.dp, bottom = 10.dp),
+//                fontSize = 20.sp
+//            )
+//            DisplayRows("Name", name, Modifier.padding(vertical = 15.dp))
+//            DisplayRows("Role", role.toString(), Modifier.padding(vertical = 15.dp))
+//            if(role == Role.USER) {
+//                DisplayRows("Staff Application", staffApplication?.toString() ?: "NOT APPLIED",
+//                    Modifier.padding(vertical = 15.dp))
+//                if(staffApplication == null || staffApplication == StaffApplication.REJECTED) {
+//                    Column(
+//                        modifier = Modifier.fillMaxWidth(),
+//                        horizontalAlignment = Alignment.End
+//                    ) {
+//                        ApplicationBtn(
+//                            enabled = state != ViewState.LOADING,
+//                            onClick = { myAccountViewModel.applyStaffApplication() }
+//                        )
+//                        if(applicationResult != null) {
+//                            Text(
+//                                text = if(applicationResult) "Application successfully submitted"
+//                                else requireNotNull(applicationError)
+//                            )
+//                        }
+//                    }
+//                }
+//            }
+//            if(role == Role.STAFF) {
+//                HorizontalDivider(modifier = Modifier.padding(5.dp))
+//                DisplayRows("Assigned Marker", assignedMarker ?: "NOT ASSIGNED", Modifier.padding(vertical = 15.dp))
+//            }
+//            if(role != Role.ADMIN) {
+//                HorizontalDivider(modifier = Modifier.padding(vertical = 15.dp))
+//                Text(
+//                    text = "Donations",
+//                    modifier = Modifier.padding(top = 10.dp, start = 15.dp, bottom = 10.dp),
+//                    fontSize = 20.sp
+//                )
+//                val formatter = DateTimeFormatter
+//                    .ofPattern("yyyy-MM-dd HH:mm")
+//                    .withZone(ZoneId.systemDefault())
+//                val upcomingSchedule = donation?.scheduledAt?.let(formatter::format) ?: "None"
+//                DisplayRows("Upcoming donation", upcomingSchedule, Modifier.padding(vertical = 15.dp))
+//                Column(
+//                    modifier = Modifier.fillMaxWidth(),
+//                    horizontalAlignment = Alignment.End
+//                ) {
+//                    DonationsBtn {
+//                        val intent = Intent(this@MyAccountActivity, DonationHistoryActivity::class.java)
+////                        startActivity(intent)
+//                        onReturn.launch(intent)
+//                    }
+//                }
+//            }
+//        }
+//    }
+
+    @Composable
+    fun Btn(
+        label: String,
+        onClick: () -> Unit,
+        enabled: Boolean
+    ) {
         Button(
             colors = ButtonColors(
-                containerColor = Color(0xFF3F51B5),
-                contentColor = Color.White,
-                disabledContainerColor = Color.Gray,
-                disabledContentColor = Color.White
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary,
+                disabledContainerColor = MaterialTheme.colorScheme.surface,
+                disabledContentColor = Color.Gray
             ),
-            shape = RoundedCornerShape(5.dp),
-            modifier = Modifier
-                .requiredHeight(35.dp)
-                .padding(end = 15.dp),
+            enabled = enabled,
+            shape = RoundedCornerShape(10.dp),
+            border = BorderStroke(2.dp, SolidColor(MaterialTheme.colorScheme.primary)),
+            modifier = Modifier.fillMaxWidth()
+                .requiredHeight(40.dp)
+                .padding(horizontal = 15.dp),
             onClick = { onClick() }
         ) {
             Text(
-                text = "Apply",
-                fontSize = 15.sp
+                text = label,
+                fontSize = 18.sp
             )
         }
     }
