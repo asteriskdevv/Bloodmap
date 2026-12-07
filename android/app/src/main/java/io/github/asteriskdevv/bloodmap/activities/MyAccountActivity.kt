@@ -43,6 +43,7 @@ import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
+import io.github.asteriskdevv.bloodmap.helpers.Theme
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Admin
 import io.github.asteriskdevv.bloodmap.models.Donation
@@ -87,7 +88,9 @@ class MyAccountActivity : AppCompatActivity() {
         myAccountViewModel.getMyDetails()
 
         setContent {
-            MyAccountView()
+            Theme.GetTheme {
+                MyAccountView()
+            }
         }
     }
 
@@ -136,6 +139,7 @@ class MyAccountActivity : AppCompatActivity() {
         val drawerState = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
         MenuDrawer(
+            activity = this@MyAccountActivity::class,
             drawerState = drawerState,
             role = account?.role ?: Role.USER,
             onMyAccountClick = {
@@ -236,7 +240,6 @@ class MyAccountActivity : AppCompatActivity() {
                 fontSize = 20.sp
             )
             DisplayRows("Name", name, Modifier.padding(vertical = 15.dp))
-            HorizontalDivider(modifier = Modifier.padding(5.dp))
             DisplayRows("Role", role.toString(), Modifier.padding(vertical = 15.dp))
             if(role == Role.USER) {
                 DisplayRows("Staff Application", staffApplication?.toString() ?: "NOT APPLIED",

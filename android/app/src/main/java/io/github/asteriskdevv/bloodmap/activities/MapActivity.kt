@@ -93,6 +93,7 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.LabelledBtn
 import io.github.asteriskdevv.bloodmap.helpers.LabelledWeightBtn
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
+import io.github.asteriskdevv.bloodmap.helpers.Theme
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Admin
 import io.github.asteriskdevv.bloodmap.models.Marker
@@ -222,7 +223,9 @@ class MapActivity : AppCompatActivity() {
         })
 
         setContent {
-            MapView()
+            Theme.GetTheme {
+                MapView()
+            }
         }
     }
 
@@ -543,6 +546,7 @@ class MapActivity : AppCompatActivity() {
         val drawerState = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
         MenuDrawer(
+            activity = this@MapActivity::class,
             drawerState = drawerState,
             role = account?.role ?: Role.USER,
             onMyAccountClick = {

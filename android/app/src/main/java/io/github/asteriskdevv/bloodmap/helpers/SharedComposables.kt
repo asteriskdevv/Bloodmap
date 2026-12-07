@@ -1,7 +1,10 @@
 package io.github.asteriskdevv.bloodmap.helpers
 
+import android.app.Activity
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.visible
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
@@ -26,7 +30,9 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -39,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -47,10 +54,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.asteriskdevv.bloodmap.R
+import io.github.asteriskdevv.bloodmap.activities.MainActivity
+import io.github.asteriskdevv.bloodmap.activities.MapActivity
+import io.github.asteriskdevv.bloodmap.activities.MyAccountActivity
+import io.github.asteriskdevv.bloodmap.activities.PendingApplicationsActivity
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.Role
 import kotlinx.coroutines.launch
 import kotlin.enums.enumEntries
+import kotlin.reflect.KClass
 
 @Composable
 fun DisplayLogo() {
@@ -151,6 +163,7 @@ fun VisibilityBtn(visibility: Boolean, onClick: () -> Unit) {
 
 @Composable
 fun MenuDrawer(
+    activity: KClass<out Activity>,
     drawerState: DrawerState,
     role: Role,
     onMenuBtnClick: () -> Unit,
@@ -164,7 +177,11 @@ fun MenuDrawer(
 ) {
     DismissibleNavigationDrawer(
         drawerContent = {
-            DismissibleDrawerSheet {
+            DismissibleDrawerSheet(
+                drawerShape = RoundedCornerShape(10.dp),
+                modifier = Modifier.border(BorderStroke(1.dp, SolidColor(MaterialTheme.colorScheme.outline)),
+                    shape = RoundedCornerShape(10.dp))
+            ) {
                 MenuButton(
                     drawerState = drawerState,
                     onClick = { onMenuBtnClick() }
@@ -172,31 +189,47 @@ fun MenuDrawer(
                 NavigationDrawerItem(
                     label = { Text("My account") },
                     modifier = Modifier.padding(vertical = 5.dp),
-                    selected = false,
+                    selected = activity == MyAccountActivity::class,
+                    colors = NavigationDrawerItemDefaults.colors(
+                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ),
                     onClick = { onMyAccountClick() }
                 )
                 NavigationDrawerItem(
                     label = { Text("Home") },
                     modifier = Modifier.padding(vertical = 5.dp),
-                    selected = false,
+                    selected = activity == MainActivity::class,
+                    colors = NavigationDrawerItemDefaults.colors(
+                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ),
                     onClick = { onHomeClick() }
                 )
                 if(role == Role.ADMIN) {
                     NavigationDrawerItem(
                         label = { Text("Pending applications") },
                         modifier = Modifier.padding(vertical = 5.dp),
-                        selected = false,
+                        selected = activity == PendingApplicationsActivity::class,
+                        colors = NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        ),
                         onClick = { onApplicationsClick() }
                     )
                 }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp, horizontal = 15.dp))
                 NavigationDrawerItem(
                     label = { Text("Map") },
                     modifier = Modifier.padding(vertical = 5.dp),
-                    selected = false,
+                    selected = activity == MapActivity::class,
+                    colors = NavigationDrawerItemDefaults.colors(
+                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ),
                     onClick = { onMapClick() }
                 )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp, horizontal = 15.dp))
                 NavigationDrawerItem(
                     label = { Text("Sign out") },
                     modifier = Modifier.padding(vertical = 5.dp),
@@ -251,7 +284,7 @@ fun ViewMenuButton(drawerState: DrawerState, onClick: () -> Unit) {
 fun DisplayLoading(modifier: Modifier = Modifier.fillMaxSize()) {
     Box(
         modifier = modifier
-            .background(Color.Black.copy(alpha = 0.3f))
+            .background(Color.Black.copy(alpha = 0.15f))
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {

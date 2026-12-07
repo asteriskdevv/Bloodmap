@@ -101,11 +101,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         this.enableEdgeToEdge()
 
-//        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
-//            controller.hide(WindowInsetsCompat.Type.statusBars())
-//            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-//        }
-
         val user: FirebaseUser? = Firebase.auth.currentUser
         if(user == null) {
             val intent = Intent(this@MainActivity, LoginActivity::class.java)
@@ -405,6 +400,7 @@ class MainActivity : AppCompatActivity() {
         val drawerState = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
         MenuDrawer(
+            activity = this@MainActivity::class,
             drawerState = drawerState,
             role = account?.role ?: Role.USER,
             onMyAccountClick = {
@@ -431,9 +427,7 @@ class MainActivity : AppCompatActivity() {
                 finish()
             },
             onMenuBtnClick = {
-                scope.launch {
-                    drawerState.close()
-                }
+                scope.launch { drawerState.close() }
             },
             onViewMenuBtnClick = {
                 scope.launch {
