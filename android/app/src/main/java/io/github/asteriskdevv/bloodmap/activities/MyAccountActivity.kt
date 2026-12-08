@@ -150,13 +150,15 @@ class MyAccountActivity : AppCompatActivity() {
                             fontWeight = FontWeight.Bold
                         )
                         DisplayAccountDetails(state, account)
-                        Text(
-                            text = "Donations",
-                            fontSize = 25.sp,
-                            modifier = Modifier.padding(top = 40.dp, bottom = 15.dp),
-                            fontWeight = FontWeight.Bold
-                        )
-                        DisplayDonations(state, account, upcomingDonation)
+                        if(account?.role != Role.ADMIN) {
+                            Text(
+                                text = "Donations",
+                                fontSize = 25.sp,
+                                modifier = Modifier.padding(top = 40.dp, bottom = 15.dp),
+                                fontWeight = FontWeight.Bold
+                            )
+                            DisplayDonations(state, account, upcomingDonation)
+                        }
                     }
                     if(state == ViewState.LOADING) DisplayLoading()
                 }
