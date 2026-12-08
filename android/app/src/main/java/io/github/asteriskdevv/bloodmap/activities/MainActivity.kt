@@ -175,7 +175,7 @@ class MainActivity : AppCompatActivity() {
             DisplayMenu(account = account) {
                 Scaffold(
                     bottomBar = {
-                        Column(modifier = Modifier.navigationBarsPadding()) {
+                        Column(modifier = Modifier.padding(vertical = 5.dp).navigationBarsPadding()) {
                             HorizontalDivider(modifier = Modifier.padding(5.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -241,11 +241,11 @@ class MainActivity : AppCompatActivity() {
                                     border = BorderStroke(width = 1.dp, brush = SolidColor(MaterialTheme.colorScheme.outline))
                                 ) {
                                     LazyColumn(
-                                        modifier = Modifier.fillMaxWidth().heightIn(max = 200.dp),
+                                        modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
                                         contentPadding = PaddingValues(horizontal = 5.dp)
                                     ) {
                                         val modifier = Modifier
-                                            .padding(vertical = 2.dp)
+                                            .padding(vertical = 3.dp)
                                         if(!isAnnouncementLoaded) {
                                             item { DisplayLoading(modifier = Modifier.fillParentMaxSize()) }
                                         } else {
@@ -302,7 +302,7 @@ class MainActivity : AppCompatActivity() {
                                             }
                                         )
                                         ShortcutCard(
-                                            label = "Find reserved Blood Bank",
+                                            label = "Find Reserved Bloodbank",
                                             modifier = Modifier.weight(1f),
                                             onClick = {
                                                 val intent = Intent(this@MainActivity, MapActivity::class.java)
@@ -563,7 +563,7 @@ class MainActivity : AppCompatActivity() {
         modifier: Modifier
     ) {
         Card(
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(10.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface),
             modifier = modifier.fillMaxHeight(),
@@ -573,8 +573,8 @@ class MainActivity : AppCompatActivity() {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                 Text(
                     text = label,
-                    modifier = Modifier.padding(5.dp),
-                    fontSize = 18.sp,
+                    modifier = Modifier.padding(8.dp),
+                    fontSize = 16.sp,
                     textAlign = TextAlign.Center
                 )
             }

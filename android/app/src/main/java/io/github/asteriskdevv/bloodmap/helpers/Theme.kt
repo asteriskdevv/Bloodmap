@@ -16,10 +16,13 @@ object Theme {
         val lightPrimary = Color(0xFF6954A3)
         val lightFontColor = Color.Black
         val lightMenuBackground = Color(0xFFEEE9F7)
-        val lightMenuBackgroundHighlight = Color(0xFF6954A3)
+
 
         // -- Dark theme colors --
 
+
+        // -- Common theme colors --
+        val rejectBtn = Color(0xFFB34949)
     }
 
     private val lightTheme = lightColorScheme(
@@ -31,7 +34,8 @@ object Theme {
         onSurface = ThemeColor.lightFontColor,
         outline = ThemeColor.lightCardOutline,
         secondaryContainer = ThemeColor.lightMenuBackground,
-        onSecondaryContainer = ThemeColor.lightMenuBackgroundHighlight
+        onSecondaryContainer = ThemeColor.lightPrimary,
+        error = ThemeColor.rejectBtn
     )
 
     private val darkTheme = darkColorScheme(

@@ -233,7 +233,7 @@ class MyAccountActivity : AppCompatActivity() {
                                 .ofPattern("dd MMM yyyy")
                                 .withZone(ZoneId.systemDefault())
                             val timeFormatter = DateTimeFormatter
-                                .ofPattern("HH:mm a", Locale.ENGLISH)
+                                .ofPattern("hh:mm a", Locale.ENGLISH)
                                 .withZone(ZoneId.systemDefault())
 
                             Text(text = "Upcoming reservation")
@@ -363,77 +363,6 @@ class MyAccountActivity : AppCompatActivity() {
             }
         }
     }
-
-//    @Composable
-//    fun DisplayTextFields(
-//        state: ViewState?,
-//        name: String,
-//        role: Role,
-//        staffApplication: StaffApplication? = null,
-//        assignedMarker: String? = null,
-//        donation: Donation? = null,
-//        applicationResult: Boolean? = null,
-//        applicationError: String? = null
-//    ) {
-//
-//        Column(modifier = Modifier.fillMaxWidth()) {
-//            Text(
-//                text = "Account information",
-//                modifier = Modifier.padding(top = 50.dp, start = 15.dp, bottom = 10.dp),
-//                fontSize = 20.sp
-//            )
-//            DisplayRows("Name", name, Modifier.padding(vertical = 15.dp))
-//            DisplayRows("Role", role.toString(), Modifier.padding(vertical = 15.dp))
-//            if(role == Role.USER) {
-//                DisplayRows("Staff Application", staffApplication?.toString() ?: "NOT APPLIED",
-//                    Modifier.padding(vertical = 15.dp))
-//                if(staffApplication == null || staffApplication == StaffApplication.REJECTED) {
-//                    Column(
-//                        modifier = Modifier.fillMaxWidth(),
-//                        horizontalAlignment = Alignment.End
-//                    ) {
-//                        ApplicationBtn(
-//                            enabled = state != ViewState.LOADING,
-//                            onClick = { myAccountViewModel.applyStaffApplication() }
-//                        )
-//                        if(applicationResult != null) {
-//                            Text(
-//                                text = if(applicationResult) "Application successfully submitted"
-//                                else requireNotNull(applicationError)
-//                            )
-//                        }
-//                    }
-//                }
-//            }
-//            if(role == Role.STAFF) {
-//                HorizontalDivider(modifier = Modifier.padding(5.dp))
-//                DisplayRows("Assigned Marker", assignedMarker ?: "NOT ASSIGNED", Modifier.padding(vertical = 15.dp))
-//            }
-//            if(role != Role.ADMIN) {
-//                HorizontalDivider(modifier = Modifier.padding(vertical = 15.dp))
-//                Text(
-//                    text = "Donations",
-//                    modifier = Modifier.padding(top = 10.dp, start = 15.dp, bottom = 10.dp),
-//                    fontSize = 20.sp
-//                )
-//                val formatter = DateTimeFormatter
-//                    .ofPattern("yyyy-MM-dd HH:mm")
-//                    .withZone(ZoneId.systemDefault())
-//                val upcomingSchedule = donation?.scheduledAt?.let(formatter::format) ?: "None"
-//                DisplayRows("Upcoming donation", upcomingSchedule, Modifier.padding(vertical = 15.dp))
-//                Column(
-//                    modifier = Modifier.fillMaxWidth(),
-//                    horizontalAlignment = Alignment.End
-//                ) {
-//                    DonationsBtn {
-//                        val intent = Intent(this@MyAccountActivity, DonationHistoryActivity::class.java)
-////                        startActivity(intent)
-//                        onReturn.launch(intent)
-//                    }
-//                }
-//            }
-//        }
-//    }
 
     @Composable
     fun Btn(
