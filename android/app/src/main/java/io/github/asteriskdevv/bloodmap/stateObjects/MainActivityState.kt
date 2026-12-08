@@ -18,7 +18,8 @@ data class MainActivityState(
     val deleteAnnouncementError: String? = null,
 
     val signedAccount: AccountModels? = null,
-    val announcements: List<Announcement> = emptyList()
+    val announcements: List<Announcement> = emptyList(),
+    val isAnnouncementLoadable: Boolean = false
 ) : ActivityStates {
     override fun transitionToLoading() : MainActivityState {
         return this.copy(state = ViewState.LOADING)
@@ -28,7 +29,8 @@ data class MainActivityState(
         return MainActivityState(
             state = state,
             signedAccount = signedAccount,
-            announcements = announcements
+            announcements = announcements,
+            isAnnouncementLoadable = isAnnouncementLoadable
         )
     }
 }

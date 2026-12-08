@@ -158,9 +158,7 @@ class MainActivity : AppCompatActivity() {
         val state = mainActivityState?.state
         val account = mainActivityState?.signedAccount
         val announcements = mainActivityState?.announcements.orEmpty()
-        val getAnnouncementResult = mainActivityState?.getAnnouncementsResult
-        var isAnnouncementLoaded by remember { mutableStateOf(false) }
-        if(getAnnouncementResult != null) isAnnouncementLoaded = true
+        val isAnnouncementLoadable = mainActivityState?.isAnnouncementLoadable
 
         var isAnnouncementPressed by remember { mutableStateOf<Boolean>(false) }
         var isCreateAnnouncementBtnPressed by remember { mutableStateOf<Boolean>(false) }
@@ -170,12 +168,12 @@ class MainActivity : AppCompatActivity() {
         Column(
             modifier = Modifier.fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .statusBarsPadding()
+                .statusBarsPadding().navigationBarsPadding()
         ) {
             DisplayMenu(account = account) {
                 Scaffold(
                     bottomBar = {
-                        Column(modifier = Modifier.padding(vertical = 5.dp).navigationBarsPadding()) {
+                        Column(modifier = Modifier.padding(vertical = 5.dp)) {
                             HorizontalDivider(modifier = Modifier.padding(5.dp))
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -246,9 +244,9 @@ class MainActivity : AppCompatActivity() {
                                     ) {
                                         val modifier = Modifier
                                             .padding(vertical = 3.dp)
-                                        if(!isAnnouncementLoaded) {
+                                        if(isAnnouncementLoadable == false) {
                                             item { DisplayLoading(modifier = Modifier.fillParentMaxSize()) }
-                                        } else {
+                                        } else if(isAnnouncementLoadable == true) {
                                             if (!announcements.isEmpty()) {
                                                 itemsIndexed(
                                                     items = announcements,

@@ -66,7 +66,8 @@ class MainViewModel @Inject constructor(
                     state = ViewState.IDLE,
                     getAnnouncementsResult = false,
                     getAnnouncementsError = error,
-                    announcements = mainActivityState.announcements
+                    announcements = mainActivityState.announcements,
+                    isAnnouncementLoadable = true
                 )
                 uiState.value = mainActivityState
             },
@@ -75,7 +76,8 @@ class MainViewModel @Inject constructor(
                     state = ViewState.IDLE,
                     getAnnouncementsResult = true,
                     getAnnouncementsError = null,
-                    announcements = announcements
+                    announcements = announcements,
+                    isAnnouncementLoadable = true
                 )
                 uiState.value = mainActivityState
             }
