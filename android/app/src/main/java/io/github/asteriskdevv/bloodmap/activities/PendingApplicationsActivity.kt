@@ -52,6 +52,7 @@ import io.github.asteriskdevv.bloodmap.stateObjects.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
+import io.github.asteriskdevv.bloodmap.helpers.GoBackButton
 import io.github.asteriskdevv.bloodmap.helpers.Theme
 import io.github.asteriskdevv.bloodmap.models.User
 import io.github.asteriskdevv.bloodmap.stateObjects.PendingApplicationsActivityState
@@ -98,10 +99,10 @@ class PendingApplicationsActivity : AppCompatActivity() {
         val state = applicationsActivityState?.state
         val applications = applicationsActivityState?.applications.orEmpty()
 
-        Box(modifier = Modifier.statusBarsPadding().navigationBarsPadding()
-            .background(
-            MaterialTheme.colorScheme.background
-        )) {
+        Box(
+            modifier = Modifier.statusBarsPadding().navigationBarsPadding()
+            .background(MaterialTheme.colorScheme.background)
+        ) {
             GoBackButton { finish() }
             DisplayApplicationList(applications)
             if(state == ViewState.LOADING) DisplayLoading()
@@ -109,22 +110,10 @@ class PendingApplicationsActivity : AppCompatActivity() {
     }
 
     @Composable
-    fun GoBackButton(onClick: () -> Unit) {
-        IconButton(
-            onClick = { onClick() }
-        ) {
-            Image(
-                painter = painterResource(R.drawable.go_back_button),
-                contentDescription = "Go to previous activity"
-            )
-        }
-    }
-
-    @Composable
     fun DisplayApplicationList(applications: List<User>) {
-        Column(modifier = Modifier.fillMaxSize()
-            .padding(top = 40.dp)
-            .padding(horizontal = 15.dp)
+        Column(
+            modifier = Modifier.fillMaxSize()
+            .padding(top = 40.dp).padding(horizontal = 15.dp)
         ) {
             Text(
                 text = "Pending applications",

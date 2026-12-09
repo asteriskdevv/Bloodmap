@@ -979,7 +979,7 @@ class MapActivity : AppCompatActivity() {
                 else shortages = shortages.plus(type)
                 onShortagesChange(shortages)
             },
-            label = { Text(type.label, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+            label = { Text(text = type.label, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
         )
     }
 }

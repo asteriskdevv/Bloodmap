@@ -399,3 +399,15 @@ inline fun <reified T: Enum<T>>DialogDropdownItems(
         )
     }
 }
+
+@Composable
+fun GoBackButton(onClick: () -> Unit) {
+    IconButton(
+        onClick = { onClick() }
+    ) {
+        Image(
+            painter = painterResource(R.drawable.go_back_button),
+            contentDescription = "Go to previous activity"
+        )
+    }
+}
