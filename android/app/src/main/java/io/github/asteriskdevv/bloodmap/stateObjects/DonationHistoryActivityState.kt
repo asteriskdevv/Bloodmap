@@ -7,8 +7,6 @@ data class DonationHistoryActivityState(
     val state: ViewState = ViewState.LOADING,
     val getMyDonationResult: Boolean? = null,
     val getMyDonationError: String? = null,
-    val cancelDonationResult: Boolean? = null,
-    val cancelDonationError: String? = null,
 
     val donations: List<Donation> = emptyList()
 ) : ActivityStates {

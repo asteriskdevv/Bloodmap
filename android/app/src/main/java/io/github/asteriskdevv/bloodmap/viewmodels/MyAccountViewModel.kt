@@ -116,4 +116,41 @@ class MyAccountViewModel @Inject constructor(
             }
         )
     }
+
+    fun cancelDonation() {
+        myAccountActivityState = myAccountActivityState.transitionToLoading()
+        uiState.value = myAccountActivityState
+
+        val upcomingDonation = myAccountActivityState.upcomingDonation
+        if(upcomingDonation == null) {
+            myAccountActivityState = myAccountActivityState.copy(
+                state = ViewState.IDLE,
+                cancelDonationResult = false,
+                cancelDonationError = "There is no upcoming donation"
+            )
+            uiState.value = myAccountActivityState
+            return
+        }
+
+        authRepository.cancelDonation(
+            id = upcomingDonation.id,
+            onFailure = { error ->
+                myAccountActivityState = myAccountActivityState.copy(
+                    state = ViewState.IDLE,
+                    cancelDonationResult = false,
+                    cancelDonationError = error
+                )
+                uiState.value = myAccountActivityState
+            },
+            onSuccess = {
+                myAccountActivityState = myAccountActivityState.copy(
+                    state = ViewState.IDLE,
+                    cancelDonationResult = true,
+                    cancelDonationError = null,
+                    upcomingDonation = null
+                )
+                uiState.value = myAccountActivityState
+            }
+        )
+    }
 }

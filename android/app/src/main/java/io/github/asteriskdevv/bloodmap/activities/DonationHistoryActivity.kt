@@ -77,15 +77,9 @@ class DonationHistoryActivity : AppCompatActivity() {
         }
 
         donationViewModel.uiState.observe(this@DonationHistoryActivity, Observer { donationActivityState ->
-            val cancelDonationResult = donationActivityState?.cancelDonationResult
-            val cancelDonationError = donationActivityState?.cancelDonationError ?: "An error occurred cancelling the donation"
             val getDonationResult = donationActivityState?.getMyDonationResult
             val getDonationError = donationActivityState?.getMyDonationError ?: "An error occurred during fetching the donation information"
 
-            if(cancelDonationResult == false) {
-                Toast.makeText(this@DonationHistoryActivity, cancelDonationError, Toast.LENGTH_SHORT).show()
-                donationViewModel.resetResults()
-            }
             if(getDonationResult == false) {
                 Toast.makeText(this@DonationHistoryActivity, getDonationError, Toast.LENGTH_SHORT).show()
                 donationViewModel.resetResults()

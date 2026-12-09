@@ -47,33 +47,4 @@ class DonationHistoryViewModel @Inject constructor(
             }
         )
     }
-
-    fun cancelDonation(id: Long) {
-        donationActivityState = donationActivityState.transitionToLoading()
-        uiState.value = donationActivityState
-
-        authRepository.cancelDonation(
-            id = id,
-            onFailure = { error ->
-                donationActivityState = donationActivityState.copy(
-                    state = ViewState.IDLE,
-                    cancelDonationResult = false,
-                    cancelDonationError = error
-                )
-                uiState.value = donationActivityState
-            },
-            onSuccess = {
-                donationActivityState = donationActivityState.copy(
-                    state = ViewState.IDLE,
-                    cancelDonationResult = true,
-                    cancelDonationError = null,
-                    donations = donationActivityState.donations.map { donation ->
-                        if(donation.id == id) donation.copy(donationStatus = DonationStatus.CANCELLED)
-                        else donation
-                    }
-                )
-                uiState.value = donationActivityState
-            }
-        )
-    }
 }

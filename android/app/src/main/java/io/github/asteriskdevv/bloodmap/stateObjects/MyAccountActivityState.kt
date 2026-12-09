@@ -13,6 +13,8 @@ data class MyAccountActivityState(
     val getMyDonationError: String? = null,
     val postApplicationResult: Boolean? = null,
     val postApplicationError: String? = null,
+    val cancelDonationResult: Boolean? = null,
+    val cancelDonationError: String? = null,
 
     val signedAccount: AccountModels? = null,
     val upcomingDonation: Donation? = null

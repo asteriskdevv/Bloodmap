@@ -115,6 +115,8 @@ class MyAccountActivity : AppCompatActivity() {
             val accountError = myAccountActivityState?.getMyAccountError ?: "An error occurred fetching account information"
             val donationError = myAccountActivityState?.getMyDonationError ?: "An error occurred during fetching donation information"
             val applicationError = myAccountActivityState?.postApplicationError ?: "An error occurred during applying for staff"
+            val cancelDonationResult = myAccountActivityState?.cancelDonationResult
+            val cancelDonationError = myAccountActivityState?.cancelDonationError ?: "An error occurred cancelling the donation"
 
             if(accountResult == false) {
                 Toast.makeText(this@MyAccountActivity, accountError, Toast.LENGTH_SHORT).show()
@@ -126,6 +128,10 @@ class MyAccountActivity : AppCompatActivity() {
             }
             if(applicationResult == false) {
                 Toast.makeText(this@MyAccountActivity, applicationError, Toast.LENGTH_SHORT).show()
+                myAccountViewModel.resetResults()
+            }
+            if(cancelDonationResult == false) {
+                Toast.makeText(this@MyAccountActivity, cancelDonationError, Toast.LENGTH_SHORT).show()
                 myAccountViewModel.resetResults()
             }
         })
@@ -269,10 +275,22 @@ class MyAccountActivity : AppCompatActivity() {
                                 }
                             }
                         }
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp),
+                            horizontalArrangement = Arrangement.spacedBy(15.dp)
+                        ) {
+                            if(donation != null) {
+                                Btn(
+                                    label = "Cancel",
+                                    enabled = state != ViewState.LOADING,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { myAccountViewModel.cancelDonation() }
+                                )
+                            }
                             Btn(
-                                label = "Previous donations",
+                                label = "History",
                                 enabled = state != ViewState.LOADING,
+                                modifier = Modifier.weight(1f),
                                 onClick = {
                                     val intent = Intent(this@MyAccountActivity, DonationHistoryActivity::class.java)
                                     onReturn.launch(intent)
@@ -286,6 +304,7 @@ class MyAccountActivity : AppCompatActivity() {
                         Btn(
                             label = "Previous donations",
                             enabled = state != ViewState.LOADING,
+                            modifier = Modifier.weight(1f),
                             onClick = {
                                 val intent = Intent(this@MyAccountActivity, DonationHistoryActivity::class.java)
                                 onReturn.launch(intent)
@@ -357,6 +376,7 @@ class MyAccountActivity : AppCompatActivity() {
                         Btn(
                             label = "Apply for staff",
                             enabled = state != ViewState.LOADING,
+                            modifier = Modifier.weight(1f),
                             onClick = { myAccountViewModel.applyStaffApplication() }
                         )
                     }
@@ -371,6 +391,7 @@ class MyAccountActivity : AppCompatActivity() {
     @Composable
     fun Btn(
         label: String,
+        modifier: Modifier,
         onClick: () -> Unit,
         enabled: Boolean
     ) {
@@ -384,14 +405,14 @@ class MyAccountActivity : AppCompatActivity() {
             enabled = enabled,
             shape = RoundedCornerShape(10.dp),
             border = BorderStroke(2.dp, SolidColor(MaterialTheme.colorScheme.primary)),
-            modifier = Modifier.fillMaxWidth()
-                .requiredHeight(40.dp)
-                .padding(horizontal = 15.dp),
+            modifier = modifier.fillMaxWidth()
+                .requiredHeight(40.dp),
             onClick = { onClick() }
         ) {
             Text(
                 text = label,
-                fontSize = 18.sp
+                fontSize = 18.sp,
+                textAlign = TextAlign.Center
             )
         }
     }
