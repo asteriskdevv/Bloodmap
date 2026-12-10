@@ -174,6 +174,7 @@ class MapActivity : AppCompatActivity() {
             if(accountResult == false) {
                 Toast.makeText(this@MapActivity, accountError, Toast.LENGTH_SHORT).show()
                 mapViewModel.resetResults()
+                finish()
             }
             if(markersResult == false) {
                 Toast.makeText(this@MapActivity, markersError, Toast.LENGTH_SHORT).show()
@@ -273,7 +274,9 @@ class MapActivity : AppCompatActivity() {
                                         }
                                     }
                                     is Admin -> {
-
+                                        if(location != null) {
+                                            position = CameraPosition.fromLatLngZoom(location, 10f)
+                                        }
                                     }
                                 }
                             })

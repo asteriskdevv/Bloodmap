@@ -50,7 +50,8 @@ class MapViewModel @Inject constructor(
         mapActivityState = mapActivityState.transitionToLoading()
         uiState.value = mapActivityState
 
-        getMyAccount {
+        getMyAccount { result ->
+            if(!result) return@getMyAccount
             getAllMarkers {
                 locationProvider.getLocation { location ->
                     val account = mapActivityState.signedAccount
@@ -105,17 +106,23 @@ class MapViewModel @Inject constructor(
                                 uiState.value = mapActivityState
                             }
                         }
-                        is Admin -> {  }
-                        else -> {  }
+                        is Admin -> {
+                            mapActivityState = mapActivityState.copy(
+                                state = ViewState.IDLE,
+                                location = location,
+                                isMapLoadable = true
+                            )
+                            uiState.value = mapActivityState
+                        }
+                        else -> { }
                     }
-
                 }
             }
         }
     }
 
     fun getMyAccount(
-        onComplete: (() -> Unit)? = null
+        onComplete: ((Boolean) -> Unit)? = null
     ) {
         mapActivityState = mapActivityState.transitionToLoading()
         uiState.value = mapActivityState
@@ -124,11 +131,11 @@ class MapViewModel @Inject constructor(
             onFailure = { error ->
                 mapActivityState = mapActivityState.copy(
                     getMyAccountResult = false,
-                    getMyAccountError = error,
+                    getMyAccountError = "$error. Please reopen the map.",
                     signedAccount = null
                 )
                 uiState.value = mapActivityState
-                if(onComplete != null) onComplete()
+                if(onComplete != null) onComplete(false)
             },
             onSuccess = { account ->
                 mapActivityState = mapActivityState.copy(
@@ -137,7 +144,7 @@ class MapViewModel @Inject constructor(
                     signedAccount = account.toModels()
                 )
                 uiState.value = mapActivityState
-                if(onComplete != null) onComplete()
+                if(onComplete != null) onComplete(true)
             }
         )
     }
