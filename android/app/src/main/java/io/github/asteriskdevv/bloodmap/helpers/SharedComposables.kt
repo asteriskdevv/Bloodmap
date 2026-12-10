@@ -375,7 +375,7 @@ fun LabelledBtn(
             SolidColor(MaterialTheme.colorScheme.primary)),
         shape = RoundedCornerShape(10.dp),
         modifier = modifier
-            .fillMaxWidth()
+            .fillMaxWidth().buttonModifiers()
             .padding(top = 15.dp),
         enabled = enabled
     ) {
@@ -390,9 +390,18 @@ fun LabelledBtn(
 
 @Composable
 fun LabelledWeightBtn(label: String, modifier: Modifier, onClick: () -> Unit) {
-    Button(
+    OutlinedButton(
         onClick = { onClick() },
-        modifier = modifier.bottomSheetButtonsModifiers()
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.primary
+        ),
+        border = BorderStroke(1.dp,
+            SolidColor(MaterialTheme.colorScheme.primary)),
+        shape = RoundedCornerShape(10.dp),
+        modifier = modifier
+            .fillMaxWidth().buttonModifiers()
+            .padding(top = 15.dp)
     ) {
         Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
     }
@@ -415,11 +424,17 @@ fun DialogDropdownMenu(
         TextField(
             state = textFieldState,
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-            readOnly = true
+            readOnly = true,
+            colors = TextFieldDefaults.colors(
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedContainerColor = MaterialTheme.colorScheme.surface
+            )
         )
         ExposedDropdownMenu(
             expanded = dropdownState,
-            onDismissRequest = { dropdownState = false }
+            onDismissRequest = { dropdownState = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            tonalElevation = 0.dp
         ) {
             content { dropdownState = false }
         }

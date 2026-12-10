@@ -7,10 +7,5 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 fun Modifier.buttonModifiers() : Modifier {
-    return this
-        .requiredHeight(52.dp)
-}
-
-fun Modifier.bottomSheetButtonsModifiers() : Modifier {
-    return this.requiredHeight(60.dp)
+    return this.requiredHeight(52.dp)
 }

@@ -13,6 +13,7 @@ object Theme {
         val lightBackground = Color(0xFFF6F5FA)
         val lightCardBackground = Color(0xFFFFFFFF)
         val lightCardOutline = Color(0xFFE0E0E0)
+        val lightCardDarkerOutline = Color.LightGray
         val lightPrimary = Color(0xFF6954A3)
         val lightFontColor = Color.Black
         val lightMenuBackground = Color(0xFFEEE9F7)
@@ -33,6 +34,7 @@ object Theme {
         surface = ThemeColor.lightCardBackground,
         onSurface = ThemeColor.lightFontColor,
         outline = ThemeColor.lightCardOutline,
+        outlineVariant = ThemeColor.lightCardDarkerOutline,
         secondaryContainer = ThemeColor.lightMenuBackground,
         onSecondaryContainer = ThemeColor.lightPrimary,
         error = ThemeColor.rejectBtn
@@ -43,11 +45,8 @@ object Theme {
     )
 
     @Composable
-    fun GetTheme(
-        isDarkTheme: Boolean = isSystemInDarkTheme(),
-        content: @Composable () -> Unit
-    ) {
-        val colorScheme = if(!isDarkTheme) lightTheme else darkTheme
+    fun GetTheme( content: @Composable () -> Unit) {
+        val colorScheme = lightTheme
         MaterialTheme(
             colorScheme = colorScheme,
             content = content

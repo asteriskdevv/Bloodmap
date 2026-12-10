@@ -10,12 +10,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -27,6 +29,8 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerColors
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.DrawerValue
@@ -35,11 +39,13 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -534,7 +540,7 @@ class MapActivity : AppCompatActivity() {
             HorizontalDivider(modifier = Modifier.padding(horizontal = 5.dp))
             var shorts: String = ""
             if(shortages.count() > 0) {
-                shorts = shortages.joinToString()
+                shorts = shortages.joinToString { shortage -> shortage.label }
             } else {
                 shorts = "No Shortages"
             }
@@ -644,7 +650,8 @@ class MapActivity : AppCompatActivity() {
         ModalBottomSheet(
             onDismissRequest = { if(state != ViewState.LOADING) onDismissRequest() },
             sheetState = sheetState,
-            dragHandle = null
+            dragHandle = null,
+            containerColor = MaterialTheme.colorScheme.surface
         ) {
             Box() {
                 Column(modifier = Modifier
@@ -653,12 +660,10 @@ class MapActivity : AppCompatActivity() {
                     DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
                     Row(
                         modifier = Modifier
-                            .padding(horizontal = 15.dp)
-                            .fillMaxWidth(),
+                            .padding(horizontal = 15.dp).fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        val modifier = Modifier
-                            .weight(1f)
+                        val modifier = Modifier.weight(1f)
                         if(account != null) {
                             when(account) {
                                 is User -> {
@@ -704,6 +709,10 @@ class MapActivity : AppCompatActivity() {
         if(!phase) {
             DatePickerDialog(
                 onDismissRequest = { onDismissRequest() },
+                colors = DatePickerDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                tonalElevation = 0.dp,
                 confirmButton = {
                     LabelledBtn("Submit", modifier) {
                         if(state == ViewState.IDLE) {
@@ -714,7 +723,12 @@ class MapActivity : AppCompatActivity() {
                 }
             ) {
                 Box() {
-                    DatePicker(dateState)
+                    DatePicker(
+                        state = dateState,
+                        colors = DatePickerDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ),
+                    )
                     if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
                 }
 
@@ -727,8 +741,11 @@ class MapActivity : AppCompatActivity() {
 
             Dialog(onDismissRequest = { onDismissRequest() }) {
                 Card(
-                    shape = RoundedCornerShape(5.dp),
-                    colors = CardDefaults.cardColors()
+                    shape = RoundedCornerShape(10.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
                 ) {
                     Box() {
                         Column(modifier = Modifier.padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -736,13 +753,21 @@ class MapActivity : AppCompatActivity() {
                                 TextField(
                                     state = hourField,
                                     modifier = Modifier.weight(1f),
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    colors = TextFieldDefaults.colors(
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                        focusedContainerColor = MaterialTheme.colorScheme.surface
+                                    )
                                 )
                                 Text(":", fontSize = 16.sp)
                                 TextField(
                                     state = minuteField,
                                     modifier = Modifier.weight(1f),
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    colors = TextFieldDefaults.colors(
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                        focusedContainerColor = MaterialTheme.colorScheme.surface
+                                    )
                                 )
                                 DialogDropdownMenu(
                                     modifier = Modifier.weight(1f),
@@ -779,8 +804,11 @@ class MapActivity : AppCompatActivity() {
             onDismissRequest = { onDismissRequest() }
         ) {
             Card(
-                shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
@@ -790,11 +818,35 @@ class MapActivity : AppCompatActivity() {
 
                         val modifier = Modifier.fillMaxWidth()
                         Text("Click map for one second to create marker with its latitude and longitude")
-                        TextField(state = nameField, placeholder = { Text("Marker name") }, modifier = modifier)
-                        TextField(state = latField, placeholder = { Text("Latitude") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
-                        TextField(state = lngField, placeholder = { Text("Longitude") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
+                        TextField(
+                            state = nameField,
+                            placeholder = { Text("Marker name") },
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
+                        TextField(
+                            state = latField,
+                            placeholder = { Text("Latitude") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
+                        TextField(
+                            state = lngField,
+                            placeholder = { Text("Longitude") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
 
                         LabelledBtn("Submit") {
                             onCreateSubmit(
@@ -821,8 +873,11 @@ class MapActivity : AppCompatActivity() {
 
         Dialog(onDismissRequest = { onDismissRequest() }) {
             Card(
-                shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
@@ -857,8 +912,11 @@ class MapActivity : AppCompatActivity() {
     ) {
         Dialog(onDismissRequest = { onDismissRequest() }) {
             Card(
-                shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
@@ -867,9 +925,32 @@ class MapActivity : AppCompatActivity() {
                         val lngField = rememberTextFieldState(marker.lng.toString())
 
                         val modifier = Modifier.fillMaxWidth()
-                        TextField(state = nameField, modifier = modifier)
-                        TextField(state = latField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
-                        TextField(state = lngField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
+                        TextField(
+                            state = nameField,
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
+                        TextField(
+                            state = latField,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
+                        TextField(
+                            state = lngField,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
 
                         LabelledBtn("Submit") {
                             onModificationSubmit(
@@ -891,12 +972,13 @@ class MapActivity : AppCompatActivity() {
         onDismissRequest: () -> Unit,
         onDeleteConfirmationSubmit: () -> Unit
     ) {
-        Dialog(
-            onDismissRequest = { onDismissRequest() },
-        ) {
+        Dialog(onDismissRequest = { onDismissRequest() }) {
             Card(
-                shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
@@ -931,8 +1013,11 @@ class MapActivity : AppCompatActivity() {
             onDismissRequest = { onDismissRequest() },
         ) {
             Card(
-                shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
@@ -969,17 +1054,49 @@ class MapActivity : AppCompatActivity() {
             return shortages.contains(bloodType)
         }
 
+//        FilterChip(
+//            modifier = modifier,
+//            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
+//            border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
+//            selected = isShort(type),
+//            onClick = {
+//                if(isShort(type)) shortages = shortages.minus(type)
+//                else shortages = shortages.plus(type)
+//                onShortagesChange(shortages)
+//            },
+//            label = { Text(text = type.label, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+//        )
+
         FilterChip(
             modifier = modifier,
-            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
-            border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
+            colors = FilterChipDefaults.filterChipColors(
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            border = FilterChipDefaults.filterChipBorder(
+                enabled = true,
+                selected = isShort(type),
+                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                selectedBorderColor = MaterialTheme.colorScheme.primary,
+                selectedBorderWidth = 1.dp,
+                borderWidth = 1.dp
+            ),
             selected = isShort(type),
             onClick = {
                 if(isShort(type)) shortages = shortages.minus(type)
                 else shortages = shortages.plus(type)
                 onShortagesChange(shortages)
             },
-            label = { Text(text = type.label, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+            label = {
+                Text(
+                    text = type.label,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                    color =
+                        if(isShort(type)) MaterialTheme.colorScheme.surface
+                        else MaterialTheme.colorScheme.onSurface
+                )
+            }
         )
     }
 }
