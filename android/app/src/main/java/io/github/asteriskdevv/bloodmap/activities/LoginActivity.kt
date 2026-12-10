@@ -8,20 +8,29 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.viewModels
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Observer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.sp
 import androidx.credentials.CredentialManager
@@ -47,6 +57,7 @@ import io.github.asteriskdevv.bloodmap.stateObjects.AuthActivityState
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
+import io.github.asteriskdevv.bloodmap.helpers.Theme
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.helpers.textFieldEmail
 import io.github.asteriskdevv.bloodmap.helpers.textFieldPassword
@@ -65,7 +76,9 @@ class LoginActivity : AppCompatActivity() {
         authViewModel.initializeUiState()
 
         setContent {
-            LoginView()
+            Theme.GetTheme {
+                LoginView()
+            }
         }
 
         authViewModel.uiState.observe(this@LoginActivity, Observer { authActivityState ->
@@ -110,33 +123,35 @@ class LoginActivity : AppCompatActivity() {
         passwordError: String?
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                .background(MaterialTheme.colorScheme.background),
             verticalArrangement = Arrangement.Center
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .offset(y = (-80).dp),
+                    .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 DisplayLogo()
             }
-            val email = textFieldEmail(emailField, emailError)
-            val password = textFieldPassword(passwordField, "Password", passwordError)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 15.dp),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                LoginBtn(Modifier.weight(1f)) {
-                    if(authViewModel.validateFields(email, password)) {
-                        authViewModel.loginFirebase(email, password)
+            Column(modifier = Modifier.padding(top = 100.dp)) {
+                val email = textFieldEmail(emailField, emailError)
+                val password = textFieldPassword(passwordField, "Password", passwordError)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(15.dp),
+                    horizontalArrangement = Arrangement.spacedBy(15.dp)
+                ) {
+                    LoginBtn(Modifier.weight(1f)) {
+                        if(authViewModel.validateFields(email, password)) {
+                            authViewModel.loginFirebase(email, password)
+                        }
                     }
-                }
-                RegisterBtn(Modifier.weight(1f)) {
-                    val intent = Intent(this@LoginActivity, RegisterActivity::class.java)
-                    startActivity(intent)
+                    RegisterBtn(Modifier.weight(1f)) {
+                        val intent = Intent(this@LoginActivity, RegisterActivity::class.java)
+                        startActivity(intent)
+                    }
                 }
             }
             Row(
@@ -178,58 +193,60 @@ class LoginActivity : AppCompatActivity() {
 
     @Composable
     fun LoginBtn(modifier: Modifier, onClick: () -> Unit) {
-        Button(
-            colors = ButtonColors(
-                containerColor = Color(0xFF3F51B5),
-                contentColor = Color.White,
-                disabledContainerColor = Color.Gray,
-                disabledContentColor = Color.White
+        OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
             ),
-            shape = RoundedCornerShape(5.dp),
+            border = BorderStroke(1.dp, SolidColor(MaterialTheme.colorScheme.primary)),
+            shape = RoundedCornerShape(10.dp),
             modifier = modifier
                 .fillMaxWidth()
-                .buttonModifiers()
-                .padding(start = 15.dp, end = 7.5.dp),
+                .buttonModifiers(),
             onClick = { onClick() }
         ) {
             Text(
                 text = "Login",
-                fontSize = 20.sp
+                fontSize = 20.sp,
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }
 
     @Composable
     fun RegisterBtn(modifier: Modifier, onClick: () -> Unit) {
-        Button(
-            colors = ButtonColors(
-                containerColor = Color(0xFF3F51B5),
-                contentColor = Color.White,
-                disabledContainerColor = Color.Gray,
-                disabledContentColor = Color.White
+        OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
             ),
-            shape = RoundedCornerShape(5.dp),
+            border = BorderStroke(1.dp, SolidColor(MaterialTheme.colorScheme.primary)),
+            shape = RoundedCornerShape(10.dp),
             modifier = modifier
                 .fillMaxWidth()
-                .buttonModifiers()
-                .padding(start = 7.5.dp, end = 15.dp),
+                .buttonModifiers(),
             onClick = { onClick() }
         ) {
             Text(
                 text = "Register",
-                fontSize = 20.sp
+                fontSize = 20.sp,
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }
 
     @Composable
     fun GoogleLoginBtn(onClick: () -> Unit) {
-        IconButton(
-            shape = RoundedCornerShape(5.dp),
+        OutlinedIconButton(
+            shape = RoundedCornerShape(10.dp),
+            border = BorderStroke(1.dp, SolidColor(MaterialTheme.colorScheme.primary)),
             modifier = Modifier
                 .fillMaxWidth()
                 .buttonModifiers()
                 .padding(start = 15.dp, end = 15.dp),
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = Color(0xFFF2F2F2)
+            ),
             onClick = { onClick() }
         ) {
             Image(

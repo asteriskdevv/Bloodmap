@@ -131,52 +131,6 @@ class ReservationActivity : AppCompatActivity() {
             DisplayReservations(reservations)
             if(state == ViewState.LOADING) DisplayLoading()
         }
-
-//        LazyColumn(modifier = Modifier
-//            .fillMaxWidth()
-//            .padding(top = 15.dp)) {
-//            if(!reservations.isEmpty()) {
-//                itemsIndexed(
-//                    items = reservations,
-//                    key = { index: Int, reservation: Donation -> reservation.id }
-//                ) { index, reservation ->
-//                    Column(modifier = Modifier
-//                        .fillMaxWidth()
-//                        .padding(horizontal = 15.dp)) {
-//                        val modifier = Modifier.padding(vertical = 5.dp)
-//                        if(index != 0) HorizontalDivider(modifier)
-//                        DisplayRows("Donor name", reservation.donorName, modifier)
-//                        DisplayRows("Donation status", reservation.donationStatus.toString(), modifier)
-//                        DisplayRows("Scheduled At", formatter.format(reservation.scheduledAt), modifier)
-//                        LabelledBtn("Modify") { selectedReservation = reservation }
-//                    }
-//                }
-//            } else {
-//                item {
-//                    Text("No reservation was found", modifier = Modifier.padding(15.dp))
-//                }
-//            }
-//        }
-//
-//        if(currentReservation != null) {
-//            val modifyReservationResult = reservationActivityState?.modifyReservationResult
-//
-//            LaunchedEffect(modifyReservationResult) {
-//                if(modifyReservationResult == true) {
-//                    selectedReservation = null
-//                    reservationViewModel.resetResults()
-//                }
-//            }
-//
-//            DonationModificationDialog(
-//                state = state,
-//                reservation = currentReservation,
-//                onDismissRequest = { if(state != ViewState.LOADING) selectedReservation = null },
-//                onSubmit = { id, status, type, hourField, minuteField, period ->
-//                    reservationViewModel.modifyReservation(id, status, type, hourField, minuteField, period)
-//                }
-//            )
-//        }
     }
 
     @Composable

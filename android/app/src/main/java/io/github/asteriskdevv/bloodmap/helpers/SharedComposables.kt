@@ -39,6 +39,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,9 +73,9 @@ fun DisplayLogo() {
     Text(
         text = "Bloodmap",
         modifier = Modifier,
-        color = Color.DarkGray,
         fontSize = 32.sp,
-        fontWeight = FontWeight(500)
+        fontWeight = FontWeight(500),
+        color = MaterialTheme.colorScheme.onSurface
     )
 }
 
@@ -84,12 +85,20 @@ fun textFieldEmail(field: TextFieldState, errorMessage: String?) : String {
         OutlinedTextField(
             state = field,
             placeholder = { Text(text = "Email address") },
-            modifier = Modifier.textFieldModifiers()
+            modifier = Modifier.textFieldModifiers(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor =
+                    if(errorMessage == null) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.error,
+                unfocusedBorderColor =
+                    if(errorMessage == null) MaterialTheme.colorScheme.outline
+                    else MaterialTheme.colorScheme.error
+            )
         )
     }
     Text(
         text = errorMessage ?: "Email is invalid",
-        color = Color.Red,
+        color = MaterialTheme.colorScheme.error,
         modifier = Modifier
             .visible(errorMessage != null)
             .padding(horizontal = 15.dp)
@@ -117,7 +126,15 @@ fun textFieldPassword(field: TextFieldState, placeholder: String, errorMessage: 
                     visualTransformation = VisualTransformation.None,
                     interactionSource = interactionSource,
                     placeholder = { Text(text = placeholder) },
-                    trailingIcon = { VisibilityBtn(showPassword) { showPassword = !showPassword } }
+                    trailingIcon = { VisibilityBtn(showPassword) { showPassword = !showPassword } },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor =
+                            if(errorMessage == null) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.error,
+                        unfocusedBorderColor =
+                            if(errorMessage == null) MaterialTheme.colorScheme.outline
+                            else MaterialTheme.colorScheme.error
+                    )
                 )
             },
             modifier = Modifier.textFieldModifiers()
@@ -125,7 +142,7 @@ fun textFieldPassword(field: TextFieldState, placeholder: String, errorMessage: 
     }
     Text(
         text = errorMessage ?: "Password is invalid",
-        color = Color.Red,
+        color = MaterialTheme.colorScheme.error,
         modifier = Modifier
             .visible(errorMessage != null)
             .padding(horizontal = 15.dp)
