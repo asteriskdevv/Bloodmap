@@ -29,6 +29,10 @@ class AuthViewModel @Inject constructor(
         uiState.value = authActivityState
     }
 
+    fun clearAccountCache() {
+        authRepository.clearAccountCache()
+    }
+
     fun validateFields(
         email: String? = null,
         password: String? = null,
