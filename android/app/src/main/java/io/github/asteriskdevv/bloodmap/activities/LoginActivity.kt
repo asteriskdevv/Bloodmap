@@ -12,6 +12,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -106,13 +107,18 @@ class LoginActivity : AppCompatActivity() {
         val emailField = rememberTextFieldState("")
         val passwordField = rememberTextFieldState("")
 
-        DisplayFields(
-            emailField = emailField,
-            passwordField = passwordField,
-            emailError = emailError,
-            passwordError = passwordError
-        )
-        if(state == ViewState.LOADING) DisplayLoading()
+        Box(
+            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            DisplayFields(
+                emailField = emailField,
+                passwordField = passwordField,
+                emailError = emailError,
+                passwordError = passwordError
+            )
+            if(state == ViewState.LOADING) DisplayLoading()
+        }
     }
 
     @Composable
@@ -123,13 +129,11 @@ class LoginActivity : AppCompatActivity() {
         passwordError: String?
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                .background(MaterialTheme.colorScheme.background),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 15.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 DisplayLogo()
@@ -138,9 +142,7 @@ class LoginActivity : AppCompatActivity() {
                 val email = textFieldEmail(emailField, emailError)
                 val password = textFieldPassword(passwordField, "Password", passwordError)
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(15.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 15.dp),
                     horizontalArrangement = Arrangement.spacedBy(15.dp)
                 ) {
                     LoginBtn(Modifier.weight(1f)) {
@@ -242,8 +244,7 @@ class LoginActivity : AppCompatActivity() {
             border = BorderStroke(1.dp, SolidColor(MaterialTheme.colorScheme.primary)),
             modifier = Modifier
                 .fillMaxWidth()
-                .buttonModifiers()
-                .padding(start = 15.dp, end = 15.dp),
+                .buttonModifiers(),
             colors = IconButtonDefaults.iconButtonColors(
                 containerColor = Color(0xFFF2F2F2)
             ),

@@ -9,18 +9,26 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +36,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Observer
@@ -37,6 +46,7 @@ import io.github.asteriskdevv.bloodmap.enums.RegistrationResult
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
+import io.github.asteriskdevv.bloodmap.helpers.Theme
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
 import io.github.asteriskdevv.bloodmap.helpers.textFieldEmail
 import io.github.asteriskdevv.bloodmap.helpers.textFieldName
@@ -54,14 +64,16 @@ class RegisterActivity : AppCompatActivity() {
         authViewModel.initializeUiState()
 
         setContent {
-            RegisterView()
+            Theme.GetTheme {
+                RegisterView()
+            }
         }
 
         authViewModel.uiState.observe(this@RegisterActivity, Observer { authActivityState ->
             val registerResult = authActivityState?.registerResult
-            val registerError = authActivityState?.registerError
-            val updateError = authActivityState?.updateError
-            val forceRefreshError = authActivityState?.forceRefreshError
+            val registerError = authActivityState?.registerError ?: "An error occurred signing up with Email, Password and Name"
+            val updateError = authActivityState?.updateError ?: "An error occurred updating name"
+            val forceRefreshError = authActivityState?.forceRefreshError ?: "An error occurred during force-refreshing the authentication token"
 
             when(registerResult) {
                 RegistrationResult.SUCCEED -> {
@@ -71,27 +83,22 @@ class RegisterActivity : AppCompatActivity() {
                     finish()
                 }
                 RegistrationResult.REGISTRATION_FAILED -> {
-                    if(registerError != null) {
-                        Toast.makeText(this@RegisterActivity, registerError, Toast.LENGTH_LONG).show()
-                        authViewModel.resetResults()
-                    }
+                    Toast.makeText(this@RegisterActivity, registerError, Toast.LENGTH_SHORT).show()
+                    authViewModel.resetResults()
                 }
                 RegistrationResult.FORCE_REFRESH_FAILED -> {
-                    if(forceRefreshError != null) {
-                        Toast.makeText(this@RegisterActivity, forceRefreshError, Toast.LENGTH_LONG).show()
-                        val intent = Intent(this@RegisterActivity, MainActivity::class.java)
-                        intent.flags = FLAG_ACTIVITY_CLEAR_TASK or FLAG_ACTIVITY_NEW_TASK
-                        startActivity(intent)
-                        finish()
-                    }
+                    Toast.makeText(this@RegisterActivity, forceRefreshError, Toast.LENGTH_SHORT).show()
+                    val intent = Intent(this@RegisterActivity, MainActivity::class.java)
+                    intent.flags = FLAG_ACTIVITY_CLEAR_TASK or FLAG_ACTIVITY_NEW_TASK
+                    startActivity(intent)
+                    finish()
                 }
                 RegistrationResult.UPDATE_FAILED -> {
-                    if(updateError != null) {
-                        val intent = Intent(this@RegisterActivity, UpdateNameActivity::class.java)
-                        intent.flags = FLAG_ACTIVITY_CLEAR_TASK or FLAG_ACTIVITY_NEW_TASK
-                        startActivity(intent)
-                        finish()
-                    }
+                    Toast.makeText(this@RegisterActivity, updateError, Toast.LENGTH_SHORT).show()
+                    val intent = Intent(this@RegisterActivity, UpdateNameActivity::class.java)
+                    intent.flags = FLAG_ACTIVITY_CLEAR_TASK or FLAG_ACTIVITY_NEW_TASK
+                    startActivity(intent)
+                    finish()
                 }
                 null -> {}
             }
@@ -113,17 +120,22 @@ class RegisterActivity : AppCompatActivity() {
         val confirmPasswordField = rememberTextFieldState("")
         val nameField = rememberTextFieldState("")
 
-        DisplayFields(
-            emailField = emailField,
-            passwordField = passwordField,
-            confirmPasswordField = confirmPasswordField,
-            nameField = nameField,
-            emailError = emailError,
-            passwordError = passwordError,
-            confirmPasswordError = confirmPasswordError,
-            nameError = nameError
-        )
-        if(state == ViewState.LOADING) DisplayLoading()
+        Box(
+            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                .background(MaterialTheme.colorScheme.background),
+        ) {
+            DisplayFields(
+                emailField = emailField,
+                passwordField = passwordField,
+                confirmPasswordField = confirmPasswordField,
+                nameField = nameField,
+                emailError = emailError,
+                passwordError = passwordError,
+                confirmPasswordError = confirmPasswordError,
+                nameError = nameError
+            )
+            if(state == ViewState.LOADING) DisplayLoading()
+        }
     }
 
     @Composable
@@ -138,35 +150,36 @@ class RegisterActivity : AppCompatActivity() {
         nameError: String?
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 15.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .offset(y = (-80).dp),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 DisplayLogo()
             }
-            val email = textFieldEmail(emailField, emailError)
-            val password = textFieldPassword(passwordField, "Password", passwordError)
-            val confirmPassword = textFieldPassword(confirmPasswordField, "Confirm Password", confirmPasswordError)
-            val name = textFieldName(nameField, nameError)
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 15.dp)
+            Column(
+                modifier = Modifier.padding(top = 100.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                SubmitBtn() {
-                    if(authViewModel.validateFields(
-                        email = email,
-                        password = password,
-                        confirmPassword = confirmPassword,
-                        name = name
-                    )) {
-                        authViewModel.registerFirebase(email, password, name)
+                val email = textFieldEmail(emailField, emailError)
+                val password = textFieldPassword(passwordField, "Password", passwordError)
+                val confirmPassword = textFieldPassword(confirmPasswordField, "Confirm Password", confirmPasswordError)
+                val name = textFieldName(nameField, nameError)
+
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    SubmitBtn() {
+                        val validationResult = authViewModel.validateFields(
+                            email = email,
+                            password = password,
+                            confirmPassword = confirmPassword,
+                            name = name
+                        )
+                        if(validationResult) {
+                            authViewModel.registerFirebase(email, password, name)
+                        }
                     }
                 }
             }
@@ -175,23 +188,22 @@ class RegisterActivity : AppCompatActivity() {
 
     @Composable
     fun SubmitBtn(onClick: () -> Unit) {
-        Button(
-            colors = ButtonColors(
-                containerColor = Color(0xFF3F51B5),
-                contentColor = Color.White,
-                disabledContainerColor = Color.Gray,
-                disabledContentColor = Color.White
+        OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
             ),
-            shape = RoundedCornerShape(5.dp),
+            border = BorderStroke(1.dp, SolidColor(MaterialTheme.colorScheme.primary)),
+            shape = RoundedCornerShape(10.dp),
             modifier = Modifier
-                .buttonModifiers()
                 .fillMaxWidth()
-                .padding(horizontal = 15.dp),
+                .buttonModifiers(),
             onClick = { onClick() }
         ) {
             Text(
                 text = "Submit",
-                fontSize = 20.sp
+                fontSize = 20.sp,
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }

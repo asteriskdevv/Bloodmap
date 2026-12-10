@@ -85,8 +85,10 @@ fun textFieldEmail(field: TextFieldState, errorMessage: String?) : String {
         OutlinedTextField(
             state = field,
             placeholder = { Text(text = "Email address") },
-            modifier = Modifier.textFieldModifiers(),
+            modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                 focusedBorderColor =
                     if(errorMessage == null) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.error,
@@ -99,9 +101,8 @@ fun textFieldEmail(field: TextFieldState, errorMessage: String?) : String {
     Text(
         text = errorMessage ?: "Email is invalid",
         color = MaterialTheme.colorScheme.error,
-        modifier = Modifier
-            .visible(errorMessage != null)
-            .padding(horizontal = 15.dp)
+        modifier = Modifier.visible(errorMessage != null),
+        textAlign = TextAlign.Center
     )
     return field.text.toString()
 }
@@ -117,6 +118,7 @@ fun textFieldPassword(field: TextFieldState, placeholder: String, errorMessage: 
                 if(showPassword) TextObfuscationMode.Visible
                 else TextObfuscationMode.RevealLastTyped,
             interactionSource = interactionSource,
+            modifier = Modifier.fillMaxWidth(),
             decorator = { innerTextField ->
                 OutlinedTextFieldDefaults.DecorationBox(
                     value = field.text.toString(),
@@ -128,6 +130,8 @@ fun textFieldPassword(field: TextFieldState, placeholder: String, errorMessage: 
                     placeholder = { Text(text = placeholder) },
                     trailingIcon = { VisibilityBtn(showPassword) { showPassword = !showPassword } },
                     colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                         focusedBorderColor =
                             if(errorMessage == null) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.error,
@@ -137,15 +141,13 @@ fun textFieldPassword(field: TextFieldState, placeholder: String, errorMessage: 
                     )
                 )
             },
-            modifier = Modifier.textFieldModifiers()
         )
     }
     Text(
         text = errorMessage ?: "Password is invalid",
         color = MaterialTheme.colorScheme.error,
-        modifier = Modifier
-            .visible(errorMessage != null)
-            .padding(horizontal = 15.dp)
+        modifier = Modifier.visible(errorMessage != null),
+        textAlign = TextAlign.Center
     )
     return field.text.toString()
 }
@@ -156,15 +158,24 @@ fun textFieldName(field: TextFieldState, errorMessage: String?) : String {
         OutlinedTextField(
             state = field,
             placeholder = { Text(text = "Name") },
-            modifier = Modifier.textFieldModifiers()
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedBorderColor =
+                    if(errorMessage == null) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.error,
+                unfocusedBorderColor =
+                    if(errorMessage == null) MaterialTheme.colorScheme.outline
+                    else MaterialTheme.colorScheme.error
+            )
         )
     }
     Text(
         text = errorMessage ?: "Name is invalid",
-        color = Color.Red,
-        modifier = Modifier
-            .visible(errorMessage != null)
-            .padding(horizontal = 15.dp)
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.visible(errorMessage != null),
+        textAlign = TextAlign.Center
     )
     return field.text.toString()
 }
