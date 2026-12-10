@@ -176,7 +176,8 @@ class AuthViewModel @Inject constructor(
                 authActivityState = authActivityState.copy(
                     state = ViewState.IDLE,
                     updateResult = false,
-                    updateError = error ?: "An error occurred updating name",
+                    updateError = error ?: "An error occurred updating name to the profile",
+                    forceRefreshResult = null,
                     forceRefreshError = null
                 )
                 uiState.value = authActivityState
@@ -184,8 +185,7 @@ class AuthViewModel @Inject constructor(
             onForceRefreshFailure = { error ->
                 authActivityState = authActivityState.copy(
                     state = ViewState.IDLE,
-                    updateResult = false,
-                    updateError = null,
+                    forceRefreshResult = false,
                     forceRefreshError = error ?: "An error occurred during force-refreshing the idToken"
                 )
                 uiState.value = authActivityState
@@ -195,6 +195,7 @@ class AuthViewModel @Inject constructor(
                     state = ViewState.IDLE,
                     updateResult = true,
                     updateError = null,
+                    forceRefreshResult = true,
                     forceRefreshError = null
                 )
                 uiState.value = authActivityState

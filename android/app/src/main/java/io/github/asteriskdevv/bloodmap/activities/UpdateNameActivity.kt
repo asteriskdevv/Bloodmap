@@ -7,16 +7,22 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,21 +57,21 @@ class UpdateNameActivity : AppCompatActivity() {
 
         authViewModel.uiState.observe(this@UpdateNameActivity, Observer { authActivityState ->
             val updateResult = authActivityState?.updateResult
-            val updateError = authActivityState?.updateError
-            val forceRefreshError = authActivityState?.forceRefreshError
+            val updateError = authActivityState?.updateError ?: "An error occurred updating name to the profile"
+            val forceRefreshResult = authActivityState?.forceRefreshResult
+            val forceRefreshError = authActivityState?.forceRefreshError ?: "An error occurred during force-refreshing the authentication token"
 
             if(updateResult == true) {
                 val intent = Intent(this@UpdateNameActivity, MainActivity::class.java)
                 startActivity(intent)
                 finish()
             } else {
-                if(updateError != null) {
-                    Toast.makeText(this@UpdateNameActivity, updateError, Toast.LENGTH_LONG).show()
-                    authViewModel.resetResults()
-                } else if(forceRefreshError != null) {
-                    Toast.makeText(this@UpdateNameActivity, forceRefreshError, Toast.LENGTH_LONG).show()
-                    authViewModel.resetResults()
-                }
+                Toast.makeText(this@UpdateNameActivity, updateError, Toast.LENGTH_LONG).show()
+                authViewModel.resetResults()
+            }
+            if(forceRefreshResult == false) {
+                Toast.makeText(this@UpdateNameActivity, forceRefreshError, Toast.LENGTH_LONG).show()
+                authViewModel.resetResults()
             }
         })
     }
@@ -77,8 +83,13 @@ class UpdateNameActivity : AppCompatActivity() {
         val nameError = authActivityState?.nameError
         val nameField = rememberTextFieldState("")
 
-        DisplayField(nameField, nameError)
-        if(state == ViewState.LOADING) DisplayLoading()
+        Box(
+            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            DisplayField(nameField, nameError)
+            if(state == ViewState.LOADING) DisplayLoading()
+        }
     }
 
     @Composable
@@ -87,7 +98,7 @@ class UpdateNameActivity : AppCompatActivity() {
         nameError: String?
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 15.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Column(
