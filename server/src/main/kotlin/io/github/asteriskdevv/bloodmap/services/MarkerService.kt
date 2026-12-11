@@ -12,6 +12,7 @@ import io.github.asteriskdevv.bloodmap.exceptions.UserNotAssignedException
 import io.github.asteriskdevv.bloodmap.helpers.RoleChecker
 import io.github.asteriskdevv.bloodmap.repositories.DonationRepository
 import io.github.asteriskdevv.bloodmap.repositories.MarkerRepository
+import io.github.asteriskdevv.bloodmap.repositories.UserRepository
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -23,6 +24,7 @@ import java.time.ZoneId
 class MarkerService(
     private val markerRepository: MarkerRepository,
     private val donationRepository: DonationRepository,
+    private val userRepository: UserRepository,
     private val roleChecker: RoleChecker
 ) {
     // --- role: ANYONE --- //
@@ -99,6 +101,10 @@ class MarkerService(
         roleChecker.requireAdmin(jwt)
 
         val marker = markerRepository.findByIdAndDeletedAtIsNull(id) ?: throw MarkerNotFoundException(id)
+        val staffs = userRepository.findAllByAssignedMarker(marker)
+        for(staff in staffs) {
+            staff.assignedMarker = null
+        }
         marker.exclude()
     }
 }
