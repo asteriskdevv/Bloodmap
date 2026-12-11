@@ -264,12 +264,13 @@ class MainActivity : AppCompatActivity() {
                                                 }
                                             } else {
                                                 item {
-                                                    Text(
-                                                        text = "No announcements",
-                                                        modifier = modifier.fillParentMaxSize(),
-                                                        textAlign = TextAlign.Center,
-                                                        color = MaterialTheme.colorScheme.onSurface
-                                                    )
+                                                    Box(modifier = modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                                                        Text(
+                                                            text = "No announcements",
+                                                            textAlign = TextAlign.Center,
+                                                            color = MaterialTheme.colorScheme.onSurface
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }

@@ -256,7 +256,10 @@ class ReservationActivity : AppCompatActivity() {
         ) {
             Card(
                 shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     val statusField = rememberTextFieldState(reservation.donationStatus.toString())
