@@ -1,6 +1,5 @@
 package io.github.asteriskdevv.bloodmap.repositories
 
-import io.github.asteriskdevv.bloodmap.dto.AnnouncementResponse
 import io.github.asteriskdevv.bloodmap.entities.Announcement
 import org.springframework.data.jpa.repository.JpaRepository
 
