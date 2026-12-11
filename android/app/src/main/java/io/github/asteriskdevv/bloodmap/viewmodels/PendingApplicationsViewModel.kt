@@ -5,8 +5,8 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.enums.StaffApplication
 import io.github.asteriskdevv.bloodmap.enums.ViewState
-import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
 import io.github.asteriskdevv.bloodmap.models.User
+import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
 import io.github.asteriskdevv.bloodmap.stateObjects.PendingApplicationsActivityState
 import javax.inject.Inject
 

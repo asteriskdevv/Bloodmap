@@ -2,16 +2,12 @@ package io.github.asteriskdevv.bloodmap.viewmodels
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.asteriskdevv.bloodmap.stateObjects.MainActivityState
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.repositories.AnnouncementRepository
 import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import io.github.asteriskdevv.bloodmap.stateObjects.MainActivityState
 import javax.inject.Inject
-import kotlin.collections.plus
 
 @HiltViewModel
 class MainViewModel @Inject constructor(

@@ -15,12 +15,12 @@ import io.github.asteriskdevv.bloodmap.helpers.TokenProvider
 import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.models.Marker
 import retrofit2.Call
-import javax.inject.Inject
 import retrofit2.Callback
 import retrofit2.Response
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import javax.inject.Inject
 
 class MapRepository @Inject constructor(
     private val tokenProvider: TokenProvider

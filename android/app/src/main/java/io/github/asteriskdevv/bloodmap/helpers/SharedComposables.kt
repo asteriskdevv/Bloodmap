@@ -18,7 +18,6 @@ import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DismissibleDrawerSheet
@@ -64,7 +63,6 @@ import io.github.asteriskdevv.bloodmap.activities.MyAccountActivity
 import io.github.asteriskdevv.bloodmap.activities.PendingApplicationsActivity
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.Role
-import kotlinx.coroutines.launch
 import kotlin.enums.enumEntries
 import kotlin.reflect.KClass
 

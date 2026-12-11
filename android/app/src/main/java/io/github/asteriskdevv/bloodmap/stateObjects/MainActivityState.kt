@@ -3,8 +3,6 @@ package io.github.asteriskdevv.bloodmap.stateObjects
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Announcement
-import io.github.asteriskdevv.bloodmap.models.Donation
-import io.github.asteriskdevv.bloodmap.models.User
 
 data class MainActivityState(
     val state: ViewState = ViewState.IDLE,

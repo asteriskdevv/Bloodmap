@@ -3,10 +3,8 @@ package io.github.asteriskdevv.bloodmap.viewmodels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
-import io.github.asteriskdevv.bloodmap.repositories.MapRepository
 import io.github.asteriskdevv.bloodmap.stateObjects.DonationHistoryActivityState
 import javax.inject.Inject
 
