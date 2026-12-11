@@ -1,7 +1,10 @@
 package io.github.asteriskdevv.bloodmap.helpers
 
+import android.app.Activity
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,11 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.visible
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DismissibleDrawerSheet
 import androidx.compose.material3.DismissibleNavigationDrawer
@@ -26,11 +30,15 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,27 +47,33 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.asteriskdevv.bloodmap.R
+import io.github.asteriskdevv.bloodmap.activities.MainActivity
+import io.github.asteriskdevv.bloodmap.activities.MapActivity
+import io.github.asteriskdevv.bloodmap.activities.MyAccountActivity
+import io.github.asteriskdevv.bloodmap.activities.PendingApplicationsActivity
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.Role
-import kotlinx.coroutines.launch
 import kotlin.enums.enumEntries
+import kotlin.reflect.KClass
 
 @Composable
 fun DisplayLogo() {
     Text(
         text = "Bloodmap",
         modifier = Modifier,
-        color = Color.DarkGray,
         fontSize = 32.sp,
-        fontWeight = FontWeight(500)
+        fontWeight = FontWeight(500),
+        color = MaterialTheme.colorScheme.onSurface
     )
 }
 
@@ -69,15 +83,24 @@ fun textFieldEmail(field: TextFieldState, errorMessage: String?) : String {
         OutlinedTextField(
             state = field,
             placeholder = { Text(text = "Email address") },
-            modifier = Modifier.textFieldModifiers()
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedBorderColor =
+                    if(errorMessage == null) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.error,
+                unfocusedBorderColor =
+                    if(errorMessage == null) MaterialTheme.colorScheme.outline
+                    else MaterialTheme.colorScheme.error
+            )
         )
     }
     Text(
         text = errorMessage ?: "Email is invalid",
-        color = Color.Red,
-        modifier = Modifier
-            .visible(errorMessage != null)
-            .padding(horizontal = 15.dp)
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.visible(errorMessage != null),
+        textAlign = TextAlign.Center
     )
     return field.text.toString()
 }
@@ -93,6 +116,7 @@ fun textFieldPassword(field: TextFieldState, placeholder: String, errorMessage: 
                 if(showPassword) TextObfuscationMode.Visible
                 else TextObfuscationMode.RevealLastTyped,
             interactionSource = interactionSource,
+            modifier = Modifier.fillMaxWidth(),
             decorator = { innerTextField ->
                 OutlinedTextFieldDefaults.DecorationBox(
                     value = field.text.toString(),
@@ -102,18 +126,26 @@ fun textFieldPassword(field: TextFieldState, placeholder: String, errorMessage: 
                     visualTransformation = VisualTransformation.None,
                     interactionSource = interactionSource,
                     placeholder = { Text(text = placeholder) },
-                    trailingIcon = { VisibilityBtn(showPassword) { showPassword = !showPassword } }
+                    trailingIcon = { VisibilityBtn(showPassword) { showPassword = !showPassword } },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedBorderColor =
+                            if(errorMessage == null) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.error,
+                        unfocusedBorderColor =
+                            if(errorMessage == null) MaterialTheme.colorScheme.outline
+                            else MaterialTheme.colorScheme.error
+                    )
                 )
             },
-            modifier = Modifier.textFieldModifiers()
         )
     }
     Text(
         text = errorMessage ?: "Password is invalid",
-        color = Color.Red,
-        modifier = Modifier
-            .visible(errorMessage != null)
-            .padding(horizontal = 15.dp)
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.visible(errorMessage != null),
+        textAlign = TextAlign.Center
     )
     return field.text.toString()
 }
@@ -124,15 +156,24 @@ fun textFieldName(field: TextFieldState, errorMessage: String?) : String {
         OutlinedTextField(
             state = field,
             placeholder = { Text(text = "Name") },
-            modifier = Modifier.textFieldModifiers()
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedBorderColor =
+                    if(errorMessage == null) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.error,
+                unfocusedBorderColor =
+                    if(errorMessage == null) MaterialTheme.colorScheme.outline
+                    else MaterialTheme.colorScheme.error
+            )
         )
     }
     Text(
         text = errorMessage ?: "Name is invalid",
-        color = Color.Red,
-        modifier = Modifier
-            .visible(errorMessage != null)
-            .padding(horizontal = 15.dp)
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.visible(errorMessage != null),
+        textAlign = TextAlign.Center
     )
     return field.text.toString()
 }
@@ -151,6 +192,7 @@ fun VisibilityBtn(visibility: Boolean, onClick: () -> Unit) {
 
 @Composable
 fun MenuDrawer(
+    activity: KClass<out Activity>,
     drawerState: DrawerState,
     role: Role,
     onMenuBtnClick: () -> Unit,
@@ -164,7 +206,11 @@ fun MenuDrawer(
 ) {
     DismissibleNavigationDrawer(
         drawerContent = {
-            DismissibleDrawerSheet {
+            DismissibleDrawerSheet(
+                drawerShape = RoundedCornerShape(10.dp),
+                modifier = Modifier.border(BorderStroke(1.dp, SolidColor(MaterialTheme.colorScheme.outline)),
+                    shape = RoundedCornerShape(10.dp))
+            ) {
                 MenuButton(
                     drawerState = drawerState,
                     onClick = { onMenuBtnClick() }
@@ -172,31 +218,47 @@ fun MenuDrawer(
                 NavigationDrawerItem(
                     label = { Text("My account") },
                     modifier = Modifier.padding(vertical = 5.dp),
-                    selected = false,
+                    selected = activity == MyAccountActivity::class,
+                    colors = NavigationDrawerItemDefaults.colors(
+                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ),
                     onClick = { onMyAccountClick() }
                 )
                 NavigationDrawerItem(
                     label = { Text("Home") },
                     modifier = Modifier.padding(vertical = 5.dp),
-                    selected = false,
+                    selected = activity == MainActivity::class,
+                    colors = NavigationDrawerItemDefaults.colors(
+                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ),
                     onClick = { onHomeClick() }
                 )
                 if(role == Role.ADMIN) {
                     NavigationDrawerItem(
                         label = { Text("Pending applications") },
                         modifier = Modifier.padding(vertical = 5.dp),
-                        selected = false,
+                        selected = activity == PendingApplicationsActivity::class,
+                        colors = NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        ),
                         onClick = { onApplicationsClick() }
                     )
                 }
-                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp, horizontal = 15.dp))
                 NavigationDrawerItem(
                     label = { Text("Map") },
                     modifier = Modifier.padding(vertical = 5.dp),
-                    selected = false,
+                    selected = activity == MapActivity::class,
+                    colors = NavigationDrawerItemDefaults.colors(
+                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ),
                     onClick = { onMapClick() }
                 )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 5.dp, horizontal = 15.dp))
                 NavigationDrawerItem(
                     label = { Text("Sign out") },
                     modifier = Modifier.padding(vertical = 5.dp),
@@ -251,7 +313,7 @@ fun ViewMenuButton(drawerState: DrawerState, onClick: () -> Unit) {
 fun DisplayLoading(modifier: Modifier = Modifier.fillMaxSize()) {
     Box(
         modifier = modifier
-            .background(Color.Black.copy(alpha = 0.5f))
+            .background(Color.Black.copy(alpha = 0.15f))
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
@@ -270,7 +332,8 @@ fun DisplayLoading(modifier: Modifier = Modifier.fillMaxSize()) {
 fun DisplayRows(
     label: String,
     value: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fontSize: TextUnit = 16.sp
 ) {
     Row(modifier = modifier.fillMaxWidth()) {
         Text(
@@ -278,36 +341,65 @@ fun DisplayRows(
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 15.dp),
-            textAlign = TextAlign.Start
+            textAlign = TextAlign.Start,
+            fontSize = fontSize
         )
         Text(
             text = value,
             modifier = Modifier
                 .weight(1f)
                 .padding(end = 15.dp),
-            textAlign = TextAlign.End
+            textAlign = TextAlign.End,
+            fontSize = fontSize
         )
     }
 }
 
 @Composable
-fun LabelledBtn(label: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    Button(
+fun LabelledBtn(
+    label: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    fontSize: TextUnit = 12.sp,
+    onClick: () -> Unit
+) {
+    OutlinedButton(
         onClick = { onClick() },
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.primary
+        ),
+        border = BorderStroke(1.dp,
+            SolidColor(MaterialTheme.colorScheme.primary)),
+        shape = RoundedCornerShape(10.dp),
         modifier = modifier
-            .fillMaxWidth()
+            .fillMaxWidth().buttonModifiers()
             .padding(top = 15.dp),
         enabled = enabled
     ) {
-        Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
+        Text(
+            text = label,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.primary,
+            fontSize = fontSize
+        )
     }
 }
 
 @Composable
 fun LabelledWeightBtn(label: String, modifier: Modifier, onClick: () -> Unit) {
-    Button(
+    OutlinedButton(
         onClick = { onClick() },
-        modifier = modifier.bottomSheetButtonsModifiers()
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.primary
+        ),
+        border = BorderStroke(1.dp,
+            SolidColor(MaterialTheme.colorScheme.primary)),
+        shape = RoundedCornerShape(10.dp),
+        modifier = modifier
+            .fillMaxWidth().buttonModifiers()
+            .padding(top = 15.dp)
     ) {
         Text(label, textAlign = TextAlign.Center, fontSize = 12.sp)
     }
@@ -330,11 +422,17 @@ fun DialogDropdownMenu(
         TextField(
             state = textFieldState,
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-            readOnly = true
+            readOnly = true,
+            colors = TextFieldDefaults.colors(
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedContainerColor = MaterialTheme.colorScheme.surface
+            )
         )
         ExposedDropdownMenu(
             expanded = dropdownState,
-            onDismissRequest = { dropdownState = false }
+            onDismissRequest = { dropdownState = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            tonalElevation = 0.dp
         ) {
             content { dropdownState = false }
         }
@@ -363,5 +461,14 @@ inline fun <reified T: Enum<T>>DialogDropdownItems(
     }
 }
 
-class AuthComposableFunctions {
+@Composable
+fun GoBackButton(onClick: () -> Unit) {
+    IconButton(
+        onClick = { onClick() }
+    ) {
+        Image(
+            painter = painterResource(R.drawable.go_back_button),
+            contentDescription = "Go to previous activity"
+        )
+    }
 }

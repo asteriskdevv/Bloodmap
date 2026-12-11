@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -17,14 +18,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.DrawerValue
@@ -33,11 +33,16 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -46,14 +51,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -62,16 +65,13 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker.PERMISSION_GRANTED
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Observer
-import com.google.android.gms.location.LocationRequest.PRIORITY_HIGH_ACCURACY
-import com.google.android.gms.location.LocationServices
+import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.DefaultMapProperties
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
@@ -79,7 +79,6 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.R
-import io.github.asteriskdevv.bloodmap.stateObjects.MapActivityState
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.PeriodType
 import io.github.asteriskdevv.bloodmap.enums.Role
@@ -91,45 +90,37 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.LabelledBtn
 import io.github.asteriskdevv.bloodmap.helpers.LabelledWeightBtn
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
+import io.github.asteriskdevv.bloodmap.helpers.Theme
+import io.github.asteriskdevv.bloodmap.helpers.displayError
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Admin
 import io.github.asteriskdevv.bloodmap.models.Marker
 import io.github.asteriskdevv.bloodmap.models.Staff
 import io.github.asteriskdevv.bloodmap.models.User
+import io.github.asteriskdevv.bloodmap.stateObjects.MapActivityState
 import io.github.asteriskdevv.bloodmap.viewmodels.MapViewModel
 import kotlinx.coroutines.launch
-import kotlin.collections.plus
 import com.google.maps.android.compose.Marker as MapMarker
 
 @AndroidEntryPoint
 class MapActivity : AppCompatActivity() {
     private val mapViewModel: MapViewModel by viewModels()
     private var isLocationPermissionGranted = mutableStateOf<Boolean>(false)
-    private var isMapLoadable = mutableStateOf<Boolean>(false)
     private val locationPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions: Map<String, Boolean> ->
-        isLocationPermissionGranted.value =
-            (permissions.get(Manifest.permission.ACCESS_FINE_LOCATION) == true &&
-                    permissions.get(Manifest.permission.ACCESS_COARSE_LOCATION) == true)
-        if(isLocationPermissionGranted.value) {
-            getCurrentLocation(
-                onComplete = { isMapLoadable.value = true }
-            )
-        } else {
-            isMapLoadable.value = true
-        }
+        isLocationPermissionGranted.value = (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true &&
+                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true)
+        mapViewModel.prepareMap(isRedirected.value)
     }
-    private var currentLocation = mutableStateOf<LatLng?>(null)
+    private var isRedirected = mutableStateOf<Boolean>(false)
+    private val snackBarHostState = SnackbarHostState()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
-            controller.hide(WindowInsetsCompat.Type.statusBars())
-            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        this.enableEdgeToEdge()
 
-        mapViewModel.getMyAccount()
-        mapViewModel.getAllMarkers()
+        isRedirected.value = intent.getBooleanExtra("isRedirected", false)
+
         val fineLocation = Manifest.permission.ACCESS_FINE_LOCATION
         val coarseLocation = Manifest.permission.ACCESS_COARSE_LOCATION
         val checkFineLocation = ContextCompat.checkSelfPermission(this@MapActivity, fineLocation)
@@ -139,14 +130,7 @@ class MapActivity : AppCompatActivity() {
             locationPermissions.launch(input = arrayOf(fineLocation, coarseLocation))
         } else {
             isLocationPermissionGranted.value = true
-            getCurrentLocation(
-                onComplete = { isMapLoadable.value = true }
-            )
-        }
-
-
-        setContent {
-            MapView()
+            mapViewModel.prepareMap(isRedirected.value)
         }
 
         mapViewModel.uiState.observe(this@MapActivity, Observer { mapActivityState ->
@@ -172,89 +156,134 @@ class MapActivity : AppCompatActivity() {
             val unassignMarkerError = mapActivityState?.unassignMarkerError ?: "An error occurred removing assigned marker"
             val modifyShortagesResult = mapActivityState?.modifyShortagesResult
             val modifyShortagesError = mapActivityState?.modifyShortagesError ?: "An error occurred modifying the shortages list"
+            val getMyDonationResult = mapActivityState?.getMyDonationResult
+            val getMyDonationError = mapActivityState?.getMyDonationError ?: "An error occurred fetching reservations from the server"
+            val getAppliedMarkerResult = mapActivityState?.getAppliedMarkerResult
+            val getAppliedMarkerError = mapActivityState?.getAppliedMarkerError ?: "An error occurred fetching applied marker from the server"
+            val getAssignedMarkerResult = mapActivityState?.getAssignedMarkerResult
+            val getAssignedMarkerError = mapActivityState?.getAssignedMarkerError ?: "An error occurred fetching assigned marker from the server"
 
             if(accountResult == false) {
-                Toast.makeText(this@MapActivity, accountError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, accountError) {
+                    finish()
+                }
                 mapViewModel.resetResults()
+
             }
             if(markersResult == false) {
-                Toast.makeText(this@MapActivity, markersError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, markersError)
                 mapViewModel.resetResults()
             }
             if(postDonationResult == false) {
-                Toast.makeText(this@MapActivity, postDonationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, postDonationError)
                 mapViewModel.resetResults()
             }
             if(scheduleVerificationResult == false) {
-                Toast.makeText(this@MapActivity, scheduleVerificationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, scheduleVerificationError)
                 mapViewModel.resetResults()
             }
             if(updateMarkerResult == false) {
-                Toast.makeText(this@MapActivity, updateMarkerError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, updateMarkerError)
                 mapViewModel.resetResults()
             }
             if(latLngValidationResult == false) {
-                Toast.makeText(this@MapActivity, latLngValidationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, latLngValidationError)
                 mapViewModel.resetResults()
             }
             if(postMarkerResult == false) {
-                Toast.makeText(this@MapActivity, postMarkerError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, postMarkerError)
                 mapViewModel.resetResults()
             }
             if(deleteMarkerResult == false) {
-                Toast.makeText(this@MapActivity, deleteMarkerError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, deleteMarkerError)
                 mapViewModel.resetResults()
             }
             if(assignMarkerResult == false) {
-                Toast.makeText(this@MapActivity, assignMarkerError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, assignMarkerError)
                 mapViewModel.resetResults()
             }
             if(unassignMarkerResult == false) {
-                Toast.makeText(this@MapActivity, unassignMarkerError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, unassignMarkerError)
                 mapViewModel.resetResults()
             }
             if(modifyShortagesResult == false) {
-                Toast.makeText(this@MapActivity, modifyShortagesError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, modifyShortagesError)
+                mapViewModel.resetResults()
+            }
+            if(getMyDonationResult == false) {
+                displayError(lifecycleScope, snackBarHostState, getMyDonationError)
+                mapViewModel.resetResults()
+            }
+            if(getAppliedMarkerResult == false) {
+                displayError(lifecycleScope, snackBarHostState, getAppliedMarkerError)
+                mapViewModel.resetResults()
+            }
+            if(getAssignedMarkerResult == false) {
+                displayError(lifecycleScope, snackBarHostState, getAssignedMarkerError)
                 mapViewModel.resetResults()
             }
         })
-    }
 
-    fun getCurrentLocation(
-        onComplete: () -> Unit
-    ) {
-        val permission = Manifest.permission.ACCESS_COARSE_LOCATION
-        val result = ContextCompat.checkSelfPermission(this@MapActivity, permission)
-        if(result != PERMISSION_GRANTED) {
-            onComplete()
-            return
-        }
-
-        val cancellationToken = CancellationTokenSource().token
-        LocationServices.getFusedLocationProviderClient(this@MapActivity)
-            .getCurrentLocation(PRIORITY_HIGH_ACCURACY, cancellationToken).addOnCompleteListener { task ->
-                if(task.isSuccessful) {
-                    if(task.result != null) {
-                        val location = task.result
-                        currentLocation.value = LatLng(location.latitude, location.longitude)
-                    }
-                }
-                onComplete()
+        setContent {
+            Theme.GetTheme {
+                MapView()
             }
+        }
     }
+
 
     @Composable
     fun MapView() {
         val mapActivityState: MapActivityState? by mapViewModel.uiState.observeAsState()
+        val account = mapActivityState?.signedAccount
+        val location = mapActivityState?.location
+        val appliedMarker = mapActivityState?.appliedMarker
+        val assignedMarker = mapActivityState?.assignedMarker
+        val isMapLoadable = mapActivityState?.isMapLoadable
         val state = mapActivityState?.state
 
-        val account = mapActivityState?.signedAccount
-
-        Column(modifier = Modifier.fillMaxWidth()) {
-            DisplayMenu(account = account) {
-                Box() {
-                    DisplayMap(account)
-                    if(state == ViewState.LOADING) DisplayLoading()
+        Scaffold(
+            snackbarHost = {
+                SnackbarHost(hostState = snackBarHostState)
+            }
+        ) { innerPadding ->
+            Column(modifier = Modifier.fillMaxWidth().padding(innerPadding)) {
+                DisplayMenu(account = account) {
+                    Box() {
+                        if(isMapLoadable == true) {
+                            val cameraPosition =
+                                rememberCameraPositionState(init = {
+                                    when(account) {
+                                        is User -> {
+                                            if(appliedMarker != null) {
+                                                position = CameraPosition.fromLatLngZoom(appliedMarker.toLatLng(), 10f)
+                                            } else {
+                                                if(location != null) {
+                                                    position = CameraPosition.fromLatLngZoom(location, 10f)
+                                                }
+                                            }
+                                        }
+                                        is Staff -> {
+                                            if(assignedMarker != null) {
+                                                position = CameraPosition.fromLatLngZoom(assignedMarker.toLatLng(), 10f)
+                                            } else {
+                                                if(location != null) {
+                                                    position = CameraPosition.fromLatLngZoom(location, 10f)
+                                                }
+                                            }
+                                        }
+                                        is Admin -> {
+                                            if(location != null) {
+                                                position = CameraPosition.fromLatLngZoom(location, 10f)
+                                            }
+                                        }
+                                    }
+                                })
+                            DisplayMap(account, cameraPosition)
+                            if(state == ViewState.LOADING) DisplayLoading()
+                        }
+                        else DisplayLoading()
+                    }
                 }
             }
         }
@@ -263,7 +292,8 @@ class MapActivity : AppCompatActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun DisplayMap(
-        account: AccountModels?
+        account: AccountModels?,
+        cameraPosition: CameraPositionState
     ) {
         var selectedMarker by remember { mutableStateOf<Marker?>(null) }
         val displayMarker = selectedMarker
@@ -273,14 +303,6 @@ class MapActivity : AppCompatActivity() {
         var isFilterShortagesBtnPressed by remember { mutableStateOf(false) }
         var isDeleteMarkerBtnPressed by remember { mutableStateOf(false) }
         var isShortagesBtnPressed by remember { mutableStateOf(false) }
-        val location = currentLocation.value
-        val cameraPosition = if(isLocationPermissionGranted.value && location != null) {
-            rememberCameraPositionState(init = {
-                position = CameraPosition.fromLatLngZoom(location, 10f)
-            })
-        } else {
-            rememberCameraPositionState()
-        }
         var coordinates by remember { mutableStateOf<LatLng?>(null) }
         var filter by remember { mutableStateOf<Set<BloodType>>(setOf()) }
 
@@ -290,51 +312,46 @@ class MapActivity : AppCompatActivity() {
         val sheetState = rememberModalBottomSheetState(confirmValueChange = { sheetValue ->
             if(state == ViewState.LOADING && sheetValue == SheetValue.Hidden) false else true
         })
-
+        val isMapLoadable = mapActivityState?.isMapLoadable
 
         Box(modifier = Modifier.fillMaxSize()) {
-            if(isMapLoadable.value)
-            {
-                GoogleMap(
-                    modifier = Modifier.fillMaxWidth(),
-                    properties = if (isLocationPermissionGranted.value) MapProperties(
-                        isMyLocationEnabled = true
-                    ) else DefaultMapProperties,
-                    cameraPositionState = cameraPosition,
-                    onMapLongClick = { point ->
-                        if (account?.role == Role.ADMIN) {
-                            isCreateMarkerBtnPressed = true
-                            coordinates = point
-                        }
-                    }
-                ) {
-                    if(!markers.isEmpty()) {
-                        for (serverMarker in markers) {
-                            val markerState = rememberUpdatedMarkerState()
-                            markerState.position = LatLng(serverMarker.lat, serverMarker.lng)
-                            MapMarker(
-                                state = markerState,
-                                title = serverMarker.name,
-                                onClick = {
-                                    selectedMarker = serverMarker
-                                    false
-                                }
-                            )
-                        }
+            GoogleMap(
+                modifier = Modifier.fillMaxWidth(),
+                properties =
+                    if(isLocationPermissionGranted.value) MapProperties(isMyLocationEnabled = true)
+                    else DefaultMapProperties,
+                cameraPositionState = cameraPosition,
+                onMapLongClick = { point ->
+                    if (account?.role == Role.ADMIN) {
+                        isCreateMarkerBtnPressed = true
+                        coordinates = point
                     }
                 }
-            } else {
-                DisplayLoading()
+            ) {
+                if(!markers.isEmpty()) {
+                    for (serverMarker in markers) {
+                        val markerState = rememberUpdatedMarkerState()
+                        markerState.position = LatLng(serverMarker.lat, serverMarker.lng)
+                        MapMarker(
+                            state = markerState,
+                            title = serverMarker.name,
+                            onClick = {
+                                selectedMarker = serverMarker
+                                false
+                            }
+                        )
+                    }
+                }
             }
 
             if(account?.role == Role.ADMIN) {
                 CreateMarkerBtn(
-                    enabled = isMapLoadable.value,
+                    enabled = isMapLoadable == true,
                     modifier = Modifier.align(Alignment.BottomStart)
                 ) { isCreateMarkerBtnPressed = true }
             } else if(account?.role == Role.USER) {
                 FilterShortagesBtn(
-                    enabled = isMapLoadable.value,
+                    enabled = isMapLoadable == true,
                     modifier = Modifier.align(Alignment.BottomStart)
                 ) { isFilterShortagesBtnPressed = true }
             }
@@ -439,6 +456,7 @@ class MapActivity : AppCompatActivity() {
                 LaunchedEffect(postDonationResult) {
                     if(postDonationResult == true) {
                         isDonationApplicationBtnPressed = false
+                        selectedMarker = null
                         mapViewModel.resetResults()
                     }
                 }
@@ -525,7 +543,7 @@ class MapActivity : AppCompatActivity() {
             HorizontalDivider(modifier = Modifier.padding(horizontal = 5.dp))
             var shorts: String = ""
             if(shortages.count() > 0) {
-                shorts = shortages.joinToString()
+                shorts = shortages.joinToString { shortage -> shortage.label }
             } else {
                 shorts = "No Shortages"
             }
@@ -538,6 +556,7 @@ class MapActivity : AppCompatActivity() {
         val drawerState = rememberDrawerState(DrawerValue.Closed)
         val scope = rememberCoroutineScope()
         MenuDrawer(
+            activity = this@MapActivity::class,
             drawerState = drawerState,
             role = account?.role ?: Role.USER,
             onMyAccountClick = {
@@ -634,10 +653,13 @@ class MapActivity : AppCompatActivity() {
         ModalBottomSheet(
             onDismissRequest = { if(state != ViewState.LOADING) onDismissRequest() },
             sheetState = sheetState,
-            dragHandle = null
+            dragHandle = null,
+            containerColor = MaterialTheme.colorScheme.surface
         ) {
             Box() {
-                Column(modifier = Modifier.fillMaxWidth().padding(top = 15.dp)) {
+                Column(modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 15.dp)) {
                     DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
                     Row(
                         modifier = Modifier
@@ -645,8 +667,7 @@ class MapActivity : AppCompatActivity() {
                             .fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        val modifier = Modifier
-                            .weight(1f)
+                        val modifier = Modifier.weight(1f)
                         if(account != null) {
                             when(account) {
                                 is User -> {
@@ -692,6 +713,10 @@ class MapActivity : AppCompatActivity() {
         if(!phase) {
             DatePickerDialog(
                 onDismissRequest = { onDismissRequest() },
+                colors = DatePickerDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                tonalElevation = 0.dp,
                 confirmButton = {
                     LabelledBtn("Submit", modifier) {
                         if(state == ViewState.IDLE) {
@@ -702,7 +727,12 @@ class MapActivity : AppCompatActivity() {
                 }
             ) {
                 Box() {
-                    DatePicker(dateState)
+                    DatePicker(
+                        state = dateState,
+                        colors = DatePickerDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ),
+                    )
                     if(state == ViewState.LOADING) DisplayLoading(modifier = Modifier.matchParentSize())
                 }
 
@@ -715,8 +745,11 @@ class MapActivity : AppCompatActivity() {
 
             Dialog(onDismissRequest = { onDismissRequest() }) {
                 Card(
-                    shape = RoundedCornerShape(5.dp),
-                    colors = CardDefaults.cardColors()
+                    shape = RoundedCornerShape(10.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
                 ) {
                     Box() {
                         Column(modifier = Modifier.padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -724,13 +757,21 @@ class MapActivity : AppCompatActivity() {
                                 TextField(
                                     state = hourField,
                                     modifier = Modifier.weight(1f),
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    colors = TextFieldDefaults.colors(
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                        focusedContainerColor = MaterialTheme.colorScheme.surface
+                                    )
                                 )
                                 Text(":", fontSize = 16.sp)
                                 TextField(
                                     state = minuteField,
                                     modifier = Modifier.weight(1f),
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    colors = TextFieldDefaults.colors(
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                        focusedContainerColor = MaterialTheme.colorScheme.surface
+                                    )
                                 )
                                 DialogDropdownMenu(
                                     modifier = Modifier.weight(1f),
@@ -767,8 +808,11 @@ class MapActivity : AppCompatActivity() {
             onDismissRequest = { onDismissRequest() }
         ) {
             Card(
-                shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
@@ -778,11 +822,35 @@ class MapActivity : AppCompatActivity() {
 
                         val modifier = Modifier.fillMaxWidth()
                         Text("Click map for one second to create marker with its latitude and longitude")
-                        TextField(state = nameField, placeholder = { Text("Marker name") }, modifier = modifier)
-                        TextField(state = latField, placeholder = { Text("Latitude") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
-                        TextField(state = lngField, placeholder = { Text("Longitude") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
+                        TextField(
+                            state = nameField,
+                            placeholder = { Text("Marker name") },
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
+                        TextField(
+                            state = latField,
+                            placeholder = { Text("Latitude") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
+                        TextField(
+                            state = lngField,
+                            placeholder = { Text("Longitude") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
 
                         LabelledBtn("Submit") {
                             onCreateSubmit(
@@ -809,8 +877,11 @@ class MapActivity : AppCompatActivity() {
 
         Dialog(onDismissRequest = { onDismissRequest() }) {
             Card(
-                shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
@@ -845,8 +916,11 @@ class MapActivity : AppCompatActivity() {
     ) {
         Dialog(onDismissRequest = { onDismissRequest() }) {
             Card(
-                shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
@@ -855,9 +929,32 @@ class MapActivity : AppCompatActivity() {
                         val lngField = rememberTextFieldState(marker.lng.toString())
 
                         val modifier = Modifier.fillMaxWidth()
-                        TextField(state = nameField, modifier = modifier)
-                        TextField(state = latField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
-                        TextField(state = lngField, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier)
+                        TextField(
+                            state = nameField,
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
+                        TextField(
+                            state = latField,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
+                        TextField(
+                            state = lngField,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
 
                         LabelledBtn("Submit") {
                             onModificationSubmit(
@@ -879,12 +976,13 @@ class MapActivity : AppCompatActivity() {
         onDismissRequest: () -> Unit,
         onDeleteConfirmationSubmit: () -> Unit
     ) {
-        Dialog(
-            onDismissRequest = { onDismissRequest() },
-        ) {
+        Dialog(onDismissRequest = { onDismissRequest() }) {
             Card(
-                shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
@@ -919,8 +1017,11 @@ class MapActivity : AppCompatActivity() {
             onDismissRequest = { onDismissRequest() },
         ) {
             Card(
-                shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
@@ -957,17 +1058,49 @@ class MapActivity : AppCompatActivity() {
             return shortages.contains(bloodType)
         }
 
+//        FilterChip(
+//            modifier = modifier,
+//            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
+//            border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
+//            selected = isShort(type),
+//            onClick = {
+//                if(isShort(type)) shortages = shortages.minus(type)
+//                else shortages = shortages.plus(type)
+//                onShortagesChange(shortages)
+//            },
+//            label = { Text(text = type.label, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+//        )
+
         FilterChip(
             modifier = modifier,
-            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color.LightGray),
-            border = FilterChipDefaults.filterChipBorder(enabled = true, selected = false),
+            colors = FilterChipDefaults.filterChipColors(
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            border = FilterChipDefaults.filterChipBorder(
+                enabled = true,
+                selected = isShort(type),
+                borderColor = MaterialTheme.colorScheme.outlineVariant,
+                selectedBorderColor = MaterialTheme.colorScheme.primary,
+                selectedBorderWidth = 1.dp,
+                borderWidth = 1.dp
+            ),
             selected = isShort(type),
             onClick = {
                 if(isShort(type)) shortages = shortages.minus(type)
                 else shortages = shortages.plus(type)
                 onShortagesChange(shortages)
             },
-            label = { Text(type.label, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+            label = {
+                Text(
+                    text = type.label,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                    color =
+                        if(isShort(type)) MaterialTheme.colorScheme.surface
+                        else MaterialTheme.colorScheme.onSurface
+                )
+            }
         )
     }
 }

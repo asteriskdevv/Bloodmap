@@ -3,8 +3,6 @@ package io.github.asteriskdevv.bloodmap.stateObjects
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Announcement
-import io.github.asteriskdevv.bloodmap.models.Donation
-import io.github.asteriskdevv.bloodmap.models.User
 
 data class MainActivityState(
     val state: ViewState = ViewState.IDLE,
@@ -18,7 +16,8 @@ data class MainActivityState(
     val deleteAnnouncementError: String? = null,
 
     val signedAccount: AccountModels? = null,
-    val announcements: List<Announcement> = emptyList()
+    val announcements: List<Announcement> = emptyList(),
+    val isAnnouncementLoadable: Boolean = false
 ) : ActivityStates {
     override fun transitionToLoading() : MainActivityState {
         return this.copy(state = ViewState.LOADING)
@@ -28,7 +27,8 @@ data class MainActivityState(
         return MainActivityState(
             state = state,
             signedAccount = signedAccount,
-            announcements = announcements
+            announcements = announcements,
+            isAnnouncementLoadable = isAnnouncementLoadable
         )
     }
 }

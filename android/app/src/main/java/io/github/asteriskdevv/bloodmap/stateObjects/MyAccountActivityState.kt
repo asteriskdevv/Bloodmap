@@ -3,7 +3,6 @@ package io.github.asteriskdevv.bloodmap.stateObjects
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Donation
-import io.github.asteriskdevv.bloodmap.models.User
 
 data class MyAccountActivityState(
     val state: ViewState = ViewState.LOADING,
@@ -13,6 +12,8 @@ data class MyAccountActivityState(
     val getMyDonationError: String? = null,
     val postApplicationResult: Boolean? = null,
     val postApplicationError: String? = null,
+    val cancelDonationResult: Boolean? = null,
+    val cancelDonationError: String? = null,
 
     val signedAccount: AccountModels? = null,
     val upcomingDonation: Donation? = null

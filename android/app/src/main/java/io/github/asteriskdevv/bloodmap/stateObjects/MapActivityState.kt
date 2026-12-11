@@ -1,5 +1,6 @@
 package io.github.asteriskdevv.bloodmap.stateObjects
 
+import com.google.android.gms.maps.model.LatLng
 import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Marker
@@ -30,9 +31,19 @@ data class MapActivityState(
     val unassignMarkerError: String? = null,
     val modifyShortagesResult: Boolean? = null,
     val modifyShortagesError: String? = null,
+    val getMyDonationResult: Boolean? = null,
+    val getMyDonationError: String? = null,
+    val getAppliedMarkerResult: Boolean? = null,
+    val getAppliedMarkerError: String? = null,
+    val getAssignedMarkerResult: Boolean? = null,
+    val getAssignedMarkerError: String? = null,
 
     val signedAccount: AccountModels? = null,
-    val markers: List<Marker> = emptyList()
+    val markers: List<Marker> = emptyList(),
+    val appliedMarker: Marker? = null,
+    val location: LatLng? = null,
+    val assignedMarker: Marker? = null,
+    val isMapLoadable: Boolean = false
 ) : ActivityStates {
     override fun transitionToLoading() : MapActivityState {
         return this.copy(state = ViewState.LOADING)
@@ -42,7 +53,11 @@ data class MapActivityState(
         return MapActivityState(
             state = state,
             signedAccount = signedAccount,
-            markers = markers
+            markers = markers,
+            appliedMarker = appliedMarker,
+            location = location,
+            assignedMarker = assignedMarker,
+            isMapLoadable = isMapLoadable
         )
     }
 }

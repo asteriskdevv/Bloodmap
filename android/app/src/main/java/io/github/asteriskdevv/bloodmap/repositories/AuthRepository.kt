@@ -13,9 +13,9 @@ import io.github.asteriskdevv.bloodmap.helpers.RetrofitClient.getMapClient
 import io.github.asteriskdevv.bloodmap.helpers.TokenProvider
 import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.models.User
+import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import retrofit2.Call
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -291,35 +291,31 @@ class AuthRepository @Inject constructor(
                     return@getToken
                 }
 
-                if(applications == null) {
-                    val call = getAuthClient().getStaffApplications(idToken, StaffApplication.PENDING)
-                    call.enqueue(object: Callback<List<User>> {
-                        override fun onFailure(
-                            call: Call<List<User>>,
-                            throwable: Throwable
-                        ) {
-                            onFailure(throwable.message ?: "Failed to connect to the server")
-                        }
-                        override fun onResponse(
-                            call: Call<List<User>>,
-                            response: Response<List<User>>
-                        ) {
-                            if(response.isSuccessful) {
-                                val body = response.body()
-                                if(body == null) onFailure("No application was found")
-                                else {
-                                    applications = body
-                                    onSuccess(requireNotNull(applications))
-                                }
-                            } else {
-                                val problemDetailResponse = convertToProblemDetailsResponse(response)
-                                onFailure(problemDetailResponse!!.detail)
+                val call = getAuthClient().getStaffApplications(idToken, StaffApplication.PENDING)
+                call.enqueue(object: Callback<List<User>> {
+                    override fun onFailure(
+                        call: Call<List<User>>,
+                        throwable: Throwable
+                    ) {
+                        onFailure(throwable.message ?: "Failed to connect to the server")
+                    }
+                    override fun onResponse(
+                        call: Call<List<User>>,
+                        response: Response<List<User>>
+                    ) {
+                        if(response.isSuccessful) {
+                            val body = response.body()
+                            if(body == null) onFailure("No application was found")
+                            else {
+                                applications = body
+                                onSuccess(requireNotNull(applications))
                             }
+                        } else {
+                            val problemDetailResponse = convertToProblemDetailsResponse(response)
+                            onFailure(problemDetailResponse!!.detail)
                         }
-                    })
-                } else {
-                    onSuccess(requireNotNull(applications))
-                }
+                    }
+                })
             }
         }
     }

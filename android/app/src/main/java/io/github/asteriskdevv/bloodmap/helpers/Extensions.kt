@@ -18,5 +18,6 @@ fun Double.isValidLongitude() : Boolean {
     return (this >= -180 && this <= 180)
 }
 
-class Extensions {
+fun String.isExceedingLimit(limit: Int) : Boolean {
+    return (this.length > limit)
 }

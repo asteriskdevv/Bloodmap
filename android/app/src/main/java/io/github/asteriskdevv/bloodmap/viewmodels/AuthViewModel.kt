@@ -3,12 +3,13 @@ package io.github.asteriskdevv.bloodmap.viewmodels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.asteriskdevv.bloodmap.stateObjects.AuthActivityState
 import io.github.asteriskdevv.bloodmap.enums.RegistrationResult
 import io.github.asteriskdevv.bloodmap.enums.ViewState
+import io.github.asteriskdevv.bloodmap.helpers.isExceedingLimit
 import io.github.asteriskdevv.bloodmap.helpers.isLongerThanMinimumLength
 import io.github.asteriskdevv.bloodmap.helpers.isValidEmailFormat
 import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
+import io.github.asteriskdevv.bloodmap.stateObjects.AuthActivityState
 import javax.inject.Inject
 
 @HiltViewModel
@@ -27,6 +28,10 @@ class AuthViewModel @Inject constructor(
     fun resetResults() {
         authActivityState = authActivityState.resetResults()
         uiState.value = authActivityState
+    }
+
+    fun clearAccountCache() {
+        authRepository.clearAccountCache()
     }
 
     fun validateFields(
@@ -53,6 +58,7 @@ class AuthViewModel @Inject constructor(
         val nameError =
             if(name == null) null
             else if(name.isBlank()) "Name is empty"
+            else if(name.isExceedingLimit(100)) "Name exceeded the input limit"
             else null
 
         authActivityState = authActivityState.copy(
@@ -176,7 +182,8 @@ class AuthViewModel @Inject constructor(
                 authActivityState = authActivityState.copy(
                     state = ViewState.IDLE,
                     updateResult = false,
-                    updateError = error ?: "An error occurred updating name",
+                    updateError = error ?: "An error occurred updating name to the profile",
+                    forceRefreshResult = null,
                     forceRefreshError = null
                 )
                 uiState.value = authActivityState
@@ -184,8 +191,7 @@ class AuthViewModel @Inject constructor(
             onForceRefreshFailure = { error ->
                 authActivityState = authActivityState.copy(
                     state = ViewState.IDLE,
-                    updateResult = false,
-                    updateError = null,
+                    forceRefreshResult = false,
                     forceRefreshError = error ?: "An error occurred during force-refreshing the idToken"
                 )
                 uiState.value = authActivityState
@@ -195,6 +201,7 @@ class AuthViewModel @Inject constructor(
                     state = ViewState.IDLE,
                     updateResult = true,
                     updateError = null,
+                    forceRefreshResult = true,
                     forceRefreshError = null
                 )
                 uiState.value = authActivityState

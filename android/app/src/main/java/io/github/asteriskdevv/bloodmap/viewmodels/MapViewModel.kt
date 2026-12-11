@@ -3,19 +3,21 @@ package io.github.asteriskdevv.bloodmap.viewmodels
 import androidx.compose.material3.DatePickerState
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.asteriskdevv.bloodmap.stateObjects.MapActivityState
 import io.github.asteriskdevv.bloodmap.enums.BloodType
+import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.PeriodType
 import io.github.asteriskdevv.bloodmap.enums.ViewState
+import io.github.asteriskdevv.bloodmap.helpers.LocationProvider
 import io.github.asteriskdevv.bloodmap.helpers.isValidLatitude
 import io.github.asteriskdevv.bloodmap.helpers.isValidLongitude
+import io.github.asteriskdevv.bloodmap.models.Admin
+import io.github.asteriskdevv.bloodmap.models.Marker
+import io.github.asteriskdevv.bloodmap.models.Staff
+import io.github.asteriskdevv.bloodmap.models.User
 import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
 import io.github.asteriskdevv.bloodmap.repositories.MapRepository
-import io.github.asteriskdevv.bloodmap.models.Marker
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import io.github.asteriskdevv.bloodmap.stateObjects.MapActivityState
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -24,11 +26,11 @@ import javax.inject.Inject
 @HiltViewModel
 class MapViewModel @Inject constructor(
     private val mapRepository: MapRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val locationProvider: LocationProvider
 ) : ViewModel() {
     private var mapActivityState = MapActivityState()
     var uiState = MutableLiveData<MapActivityState>()
-//    private var markers: List<Marker>? = null
 
     fun clearCache() {
         authRepository.clearAllCaches()
@@ -39,79 +41,138 @@ class MapViewModel @Inject constructor(
         uiState.value = mapActivityState
     }
 
-//    @OptIn(ExperimentalMaterial3Api::class)
-//    fun verifySchedule(date: DatePickerState, time: TimePickerState) : Instant? {
-//        val dateMillis = date.selectedDateMillis
-//        if(dateMillis == null) {
-//            mapActivityState = mapActivityState.copy(
-//                scheduleVerificationResult = false,
-//                scheduledVerificationError = "Date is not provided."
-//            )
-//            uiState.value = mapActivityState
-//            return null
-//        } else {
-//            val instantDate = Instant.ofEpochMilli(dateMillis)
-//            val localDate = instantDate.atZone(ZoneOffset.UTC).toLocalDate()
-//            val scheduledAt = localDate.atTime(time.hour, time.minute).atZone(ZoneId.systemDefault()).toInstant()
-//
-//            mapActivityState = mapActivityState.copy(
-//                scheduleVerificationResult = true,
-//                scheduledVerificationError = null
-//            )
-//            uiState.value = mapActivityState
-//            return scheduledAt
-//        }
-//    }
+    fun prepareMap(isRedirected: Boolean) {
+        mapActivityState = mapActivityState.transitionToLoading()
+        uiState.value = mapActivityState
 
-    fun getMyAccount() {
+        getMyAccount { result ->
+            if(!result) return@getMyAccount
+            getAllMarkers {
+                locationProvider.getLocation { location ->
+                    val account = mapActivityState.signedAccount
+                    when(account) {
+                        is User -> {
+                            if(isRedirected) getMyDonation(
+                                onFailure = {
+                                    mapActivityState = mapActivityState.copy(
+                                        state = ViewState.IDLE,
+                                        location = location,
+                                        isMapLoadable = true
+                                    )
+                                    uiState.value = mapActivityState
+                                },
+                                onResponse = { appliedMarker ->
+                                    mapActivityState = mapActivityState.copy(
+                                        state = ViewState.IDLE,
+                                        location = location,
+                                        getAppliedMarkerResult = if(appliedMarker != null) true else false,
+                                        getAppliedMarkerError = if(appliedMarker != null) null else "No reservation was found",
+                                        isMapLoadable = true
+                                    )
+                                    uiState.value = mapActivityState
+                                }
+                            )else {
+                                mapActivityState = mapActivityState.copy(
+                                    state = ViewState.IDLE,
+                                    location = location,
+                                    isMapLoadable = true
+                                )
+                                uiState.value = mapActivityState
+                            }
+                        }
+                        is Staff -> {
+                            val assignedMarker = mapActivityState.markers.firstOrNull { it.name == account.assignedMarkerName }
+                            if(isRedirected) {
+                                mapActivityState = mapActivityState.copy(
+                                    state = ViewState.IDLE,
+                                    location = location,
+                                    getAssignedMarkerResult = if(assignedMarker != null) true else false,
+                                    getAssignedMarkerError = if(assignedMarker != null) null else "No assigned marker was found",
+                                    assignedMarker = assignedMarker,
+                                    isMapLoadable = true
+                                )
+                                uiState.value = mapActivityState
+                            } else {
+                                mapActivityState = mapActivityState.copy(
+                                    state = ViewState.IDLE,
+                                    location = location,
+                                    isMapLoadable = true
+                                )
+                                uiState.value = mapActivityState
+                            }
+                        }
+                        is Admin -> {
+                            mapActivityState = mapActivityState.copy(
+                                state = ViewState.IDLE,
+                                location = location,
+                                isMapLoadable = true
+                            )
+                            uiState.value = mapActivityState
+                        }
+                        else -> { }
+                    }
+                }
+            }
+        }
+    }
+
+    fun getMyAccount(
+        onComplete: ((Boolean) -> Unit)? = null
+    ) {
         mapActivityState = mapActivityState.transitionToLoading()
         uiState.value = mapActivityState
 
         authRepository.getMyAccount(
             onFailure = { error ->
                 mapActivityState = mapActivityState.copy(
-                    state = ViewState.IDLE,
                     getMyAccountResult = false,
-                    getMyAccountError = error,
+                    getMyAccountError = "$error. Please reopen the map.",
                     signedAccount = null
                 )
                 uiState.value = mapActivityState
+                if(onComplete != null) onComplete(false)
             },
             onSuccess = { account ->
                 mapActivityState = mapActivityState.copy(
-                    state = ViewState.IDLE,
                     getMyAccountResult = true,
                     getMyAccountError = null,
                     signedAccount = account.toModels()
                 )
                 uiState.value = mapActivityState
+                if(onComplete != null) onComplete(true)
             }
         )
     }
     fun getAllMarkers(
-        filter: Set<BloodType>? = null
+        filter: Set<BloodType>? = null,
+        onComplete: (() -> Unit)? = null
     ) {
-        mapActivityState = mapActivityState.transitionToLoading()
-        uiState.value = mapActivityState
+        val mapLoaded = mapActivityState.isMapLoadable
+        if(mapLoaded) {
+            mapActivityState = mapActivityState.transitionToLoading()
+            uiState.value = mapActivityState
+        }
 
         mapRepository.getAllMarkers(
             filter = filter,
             onFailure = { error ->
                 mapActivityState = mapActivityState.copy(
-                    state = ViewState.IDLE,
+                    state = if(mapLoaded) ViewState.IDLE else ViewState.LOADING,
                     getAllMarkersResult = false,
-                    getAllMarkersError = error
+                    getAllMarkersError = error,
                 )
                 uiState.value = mapActivityState
+                if(onComplete != null) onComplete()
             },
             onSuccess = { markers ->
                 mapActivityState = mapActivityState.copy(
-                    state = ViewState.IDLE,
+                    state = if(mapLoaded) ViewState.IDLE else ViewState.LOADING,
                     getAllMarkersResult = true,
                     getAllMarkersError = null,
                     markers = markers
                 )
                 uiState.value = mapActivityState
+                if(onComplete != null) onComplete()
             }
         )
     }
@@ -332,13 +393,14 @@ class MapViewModel @Inject constructor(
             },
             onSuccess = {
                 authRepository.clearAccountCache()
-                getMyAccount()
-
-                mapActivityState = mapActivityState.copy(
-                    assignMarkerResult = true,
-                    assignMarkerError = null
-                )
-                uiState.value = mapActivityState
+                getMyAccount {
+                    mapActivityState = mapActivityState.copy(
+                        state = ViewState.IDLE,
+                        assignMarkerResult = true,
+                        assignMarkerError = null
+                    )
+                    uiState.value = mapActivityState
+                }
             }
         )
     }
@@ -358,13 +420,14 @@ class MapViewModel @Inject constructor(
             },
             onSuccess = {
                 authRepository.clearAccountCache()
-                getMyAccount()
-
-                mapActivityState = mapActivityState.copy(
-                    unassignMarkerResult = true,
-                    unassignMarkerError = null
-                )
-                uiState.value = mapActivityState
+                getMyAccount {
+                    mapActivityState = mapActivityState.copy(
+                        state = ViewState.IDLE,
+                        unassignMarkerResult = true,
+                        unassignMarkerError = null
+                    )
+                    uiState.value = mapActivityState
+                }
             }
         )
     }
@@ -397,6 +460,44 @@ class MapViewModel @Inject constructor(
                     markers = updatedMarkersList
                 )
                 uiState.value = mapActivityState
+            }
+        )
+    }
+
+    fun getMyDonation(
+        onFailure: () -> Unit,
+        onResponse: (Marker?) -> Unit
+    ) {
+        mapActivityState = mapActivityState.transitionToLoading()
+        uiState.value = mapActivityState
+
+        authRepository.getMyDonations(
+            onFailure = { error ->
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    getMyDonationResult = false,
+                    getMyDonationError = error,
+                    appliedMarker = null
+                )
+                uiState.value = mapActivityState
+                onFailure()
+            },
+            onSuccess = { donations ->
+                val upcomingDonation = donations.firstOrNull() { donation ->
+                    donation.donationStatus == DonationStatus.PENDING &&
+                            donation.scheduledAt > Instant.now()
+                }
+                val appliedMarker = mapActivityState.markers.firstOrNull() {
+                    it.id == upcomingDonation?.markerId
+                }
+                mapActivityState = mapActivityState.copy(
+                    state = ViewState.IDLE,
+                    getMyDonationResult = true,
+                    getMyDonationError = null,
+                    appliedMarker = appliedMarker
+                )
+                uiState.value = mapActivityState
+                onResponse(appliedMarker)
             }
         )
     }

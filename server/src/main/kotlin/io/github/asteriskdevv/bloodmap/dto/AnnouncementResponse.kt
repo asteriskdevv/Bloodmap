@@ -1,7 +1,6 @@
 package io.github.asteriskdevv.bloodmap.dto
 
 import io.github.asteriskdevv.bloodmap.entities.Announcement
-import io.github.asteriskdevv.bloodmap.entities.User
 import java.time.Instant
 
 data class AnnouncementResponse(

@@ -3,8 +3,8 @@ package io.github.asteriskdevv.bloodmap.helpers
 import com.google.gson.GsonBuilder
 import io.github.asteriskdevv.bloodmap.BuildConfig
 import io.github.asteriskdevv.bloodmap.dtos.ProblemDetailResponse
-import io.github.asteriskdevv.bloodmap.services.AuthService
 import io.github.asteriskdevv.bloodmap.services.AnnouncementService
+import io.github.asteriskdevv.bloodmap.services.AuthService
 import io.github.asteriskdevv.bloodmap.services.MapService
 import retrofit2.Response
 import retrofit2.Retrofit
