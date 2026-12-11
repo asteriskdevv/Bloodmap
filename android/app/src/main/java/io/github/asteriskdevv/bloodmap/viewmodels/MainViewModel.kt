@@ -26,7 +26,7 @@ class MainViewModel @Inject constructor(
         uiState.value = mainActivityState
     }
 
-    fun getMyAccount() {
+    fun getMyAccount(onComplete: (Boolean) -> Unit) {
         mainActivityState = mainActivityState.transitionToLoading()
         uiState.value = mainActivityState
 
@@ -39,6 +39,7 @@ class MainViewModel @Inject constructor(
                     signedAccount = null
                 )
                 uiState.value = mainActivityState
+                onComplete(false)
             },
             onSuccess = { account ->
                 mainActivityState = mainActivityState.copy(
@@ -48,36 +49,47 @@ class MainViewModel @Inject constructor(
                     signedAccount = account.toModels()
                 )
                 uiState.value = mainActivityState
+                onComplete(true)
             }
         )
     }
 
-    fun getAnnouncements() {
+    fun getAnnouncements(isProvisionSucceed: Boolean) {
         mainActivityState = mainActivityState.transitionToLoading()
         uiState.value = mainActivityState
 
-        announcementRepository.getAnnouncements(
-            onFailure = { error ->
-                mainActivityState = mainActivityState.copy(
-                    state = ViewState.IDLE,
-                    getAnnouncementsResult = false,
-                    getAnnouncementsError = error,
-                    announcements = mainActivityState.announcements,
-                    isAnnouncementLoadable = true
-                )
-                uiState.value = mainActivityState
-            },
-            onSuccess = { announcements ->
-                mainActivityState = mainActivityState.copy(
-                    state = ViewState.IDLE,
-                    getAnnouncementsResult = true,
-                    getAnnouncementsError = null,
-                    announcements = announcements,
-                    isAnnouncementLoadable = true
-                )
-                uiState.value = mainActivityState
-            }
-        )
+        if(isProvisionSucceed) {
+            announcementRepository.getAnnouncements(
+                onFailure = { error ->
+                    mainActivityState = mainActivityState.copy(
+                        state = ViewState.IDLE,
+                        getAnnouncementsResult = false,
+                        getAnnouncementsError = error,
+                        announcements = mainActivityState.announcements,
+                        isAnnouncementLoadable = true
+                    )
+                    uiState.value = mainActivityState
+                },
+                onSuccess = { announcements ->
+                    mainActivityState = mainActivityState.copy(
+                        state = ViewState.IDLE,
+                        getAnnouncementsResult = true,
+                        getAnnouncementsError = null,
+                        announcements = announcements,
+                        isAnnouncementLoadable = true
+                    )
+                    uiState.value = mainActivityState
+                }
+            )
+        } else {
+            mainActivityState = mainActivityState.copy(
+                state = ViewState.IDLE,
+                getAnnouncementsResult = false,
+                getAnnouncementsError = "Account provisioning not completed. Please reopen the app.",
+                isAnnouncementLoadable = true
+            )
+            uiState.value = mainActivityState
+        }
     }
 
     fun createAnnouncement(title: String, content: String) {

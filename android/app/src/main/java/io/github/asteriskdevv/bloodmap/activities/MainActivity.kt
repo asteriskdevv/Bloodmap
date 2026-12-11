@@ -104,8 +104,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        mainViewModel.getMyAccount()
-        mainViewModel.getAnnouncements()
+        mainViewModel.getMyAccount { result ->
+            mainViewModel.getAnnouncements(result)
+        }
 
         setContent {
             Theme.GetTheme {

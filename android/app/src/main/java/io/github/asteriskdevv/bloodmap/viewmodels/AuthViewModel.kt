@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.asteriskdevv.bloodmap.enums.RegistrationResult
 import io.github.asteriskdevv.bloodmap.enums.ViewState
+import io.github.asteriskdevv.bloodmap.helpers.isExceedingLimit
 import io.github.asteriskdevv.bloodmap.helpers.isLongerThanMinimumLength
 import io.github.asteriskdevv.bloodmap.helpers.isValidEmailFormat
 import io.github.asteriskdevv.bloodmap.repositories.AuthRepository
@@ -57,6 +58,7 @@ class AuthViewModel @Inject constructor(
         val nameError =
             if(name == null) null
             else if(name.isBlank()) "Name is empty"
+            else if(name.isExceedingLimit(100)) "Name exceeded the input limit"
             else null
 
         authActivityState = authActivityState.copy(
