@@ -30,6 +30,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.R
 import io.github.asteriskdevv.bloodmap.stateObjects.MainActivityState
@@ -54,6 +58,7 @@ import io.github.asteriskdevv.bloodmap.enums.ViewState
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.GoBackButton
 import io.github.asteriskdevv.bloodmap.helpers.Theme
+import io.github.asteriskdevv.bloodmap.helpers.displayError
 import io.github.asteriskdevv.bloodmap.models.User
 import io.github.asteriskdevv.bloodmap.stateObjects.PendingApplicationsActivityState
 import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
@@ -63,6 +68,7 @@ import kotlin.getValue
 @AndroidEntryPoint
 class PendingApplicationsActivity : AppCompatActivity() {
     private val applicationsViewModel: PendingApplicationsViewModel by viewModels()
+    private val snackBarHostState = SnackbarHostState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,11 +89,11 @@ class PendingApplicationsActivity : AppCompatActivity() {
             val patchApplicationError = mainActivityState?.patchApplicationError ?: "An error occurred updating the application"
 
             if(getApplicationsResult == false) {
-                Toast.makeText(this@PendingApplicationsActivity, getApplicationsError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, getApplicationsError)
                 applicationsViewModel.resetResults()
             }
             if(patchApplicationResult == false) {
-                Toast.makeText(this@PendingApplicationsActivity, patchApplicationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, patchApplicationError)
                 applicationsViewModel.resetResults()
             }
         })
@@ -99,13 +105,19 @@ class PendingApplicationsActivity : AppCompatActivity() {
         val state = applicationsActivityState?.state
         val applications = applicationsActivityState?.applications.orEmpty()
 
-        Box(
-            modifier = Modifier.statusBarsPadding().navigationBarsPadding()
-            .background(MaterialTheme.colorScheme.background)
-        ) {
-            GoBackButton { finish() }
-            DisplayApplicationList(applications)
-            if(state == ViewState.LOADING) DisplayLoading()
+        Scaffold(
+            snackbarHost = {
+                SnackbarHost(hostState = snackBarHostState)
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier.padding(innerPadding)
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
+                GoBackButton { finish() }
+                DisplayApplicationList(applications)
+                if(state == ViewState.LOADING) DisplayLoading()
+            }
         }
     }
 

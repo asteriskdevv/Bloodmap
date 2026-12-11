@@ -34,6 +34,9 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TimeInput
@@ -59,6 +62,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.enums.BloodType
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
@@ -72,6 +76,7 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.GoBackButton
 import io.github.asteriskdevv.bloodmap.helpers.LabelledBtn
 import io.github.asteriskdevv.bloodmap.helpers.Theme
+import io.github.asteriskdevv.bloodmap.helpers.displayError
 import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.viewmodels.ReservationViewModel
 import java.time.Instant
@@ -86,6 +91,8 @@ class ReservationActivity : AppCompatActivity() {
     private val reservationViewModel: ReservationViewModel by viewModels()
     private val formatter = DateTimeFormatter.ofPattern("yyyy MMM dd hh:mm a").withZone(ZoneId.systemDefault())
     private var markerId: Long = 0
+    private val snackBarHostState = SnackbarHostState()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         this.enableEdgeToEdge()
@@ -107,11 +114,11 @@ class ReservationActivity : AppCompatActivity() {
             val modifyReservationError = reservationActivityState?.modifyReservationError ?: "An error occurred updating the reservation"
 
             if(getReservationsResult == false) {
-                Toast.makeText(this@ReservationActivity, getReservationsError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, getReservationsError)
                 reservationViewModel.resetResults()
             }
             if(modifyReservationResult == false) {
-                Toast.makeText(this@ReservationActivity, modifyReservationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, modifyReservationError)
                 reservationViewModel.resetResults()
             }
         })
@@ -123,13 +130,19 @@ class ReservationActivity : AppCompatActivity() {
         val state = reservationActivityState?.state
         val reservations = reservationActivityState?.reservations.orEmpty()
 
-        Box(
-            modifier = Modifier.statusBarsPadding().navigationBarsPadding()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            GoBackButton { finish() }
-            DisplayReservations(reservations)
-            if(state == ViewState.LOADING) DisplayLoading()
+        Scaffold(
+            snackbarHost = {
+                SnackbarHost(hostState = snackBarHostState)
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier.padding(innerPadding)
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
+                GoBackButton { finish() }
+                DisplayReservations(reservations)
+                if(state == ViewState.LOADING) DisplayLoading()
+            }
         }
     }
 

@@ -30,6 +30,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -48,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
@@ -62,6 +66,7 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
 import io.github.asteriskdevv.bloodmap.helpers.Theme
+import io.github.asteriskdevv.bloodmap.helpers.displayError
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Admin
 import io.github.asteriskdevv.bloodmap.models.Donation
@@ -82,6 +87,7 @@ class MyAccountActivity : AppCompatActivity() {
     private val onReturn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { intent ->
         myAccountViewModel.getMyDetails()
     }
+    private val snackBarHostState = SnackbarHostState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -119,19 +125,19 @@ class MyAccountActivity : AppCompatActivity() {
             val cancelDonationError = myAccountActivityState?.cancelDonationError ?: "An error occurred cancelling the donation"
 
             if(accountResult == false) {
-                Toast.makeText(this@MyAccountActivity, accountError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, accountError)
                 myAccountViewModel.resetResults()
             }
             if(donationResult == false) {
-                Toast.makeText(this@MyAccountActivity, donationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, donationError)
                 myAccountViewModel.resetResults()
             }
             if(applicationResult == false) {
-                Toast.makeText(this@MyAccountActivity, applicationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, applicationError)
                 myAccountViewModel.resetResults()
             }
             if(cancelDonationResult == false) {
-                Toast.makeText(this@MyAccountActivity, cancelDonationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, cancelDonationError)
                 myAccountViewModel.resetResults()
             }
         })
@@ -144,29 +150,34 @@ class MyAccountActivity : AppCompatActivity() {
         val account = myAccountActivityState?.signedAccount
         val upcomingDonation = myAccountActivityState?.upcomingDonation
 
-        Column(modifier = Modifier.fillMaxSize()
-            .statusBarsPadding().navigationBarsPadding()) {
-            DisplayMenu(account = account) {
-                Box() {
-                    Column(modifier = Modifier.padding(horizontal = 15.dp)) {
-                        Text(
-                            text = "Account information",
-                            fontSize = 25.sp,
-                            modifier = Modifier.padding(top = 55.dp, bottom = 15.dp),
-                            fontWeight = FontWeight.Bold
-                        )
-                        DisplayAccountDetails(state, account)
-                        if(account?.role != Role.ADMIN) {
+        Scaffold(
+            snackbarHost = {
+                SnackbarHost(hostState = snackBarHostState)
+            }
+        ) { innerPadding ->
+            Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                DisplayMenu(account = account) {
+                    Box() {
+                        Column(modifier = Modifier.padding(horizontal = 15.dp)) {
                             Text(
-                                text = "Donations",
+                                text = "Account information",
                                 fontSize = 25.sp,
-                                modifier = Modifier.padding(top = 40.dp, bottom = 15.dp),
+                                modifier = Modifier.padding(top = 55.dp, bottom = 15.dp),
                                 fontWeight = FontWeight.Bold
                             )
-                            DisplayDonations(state, account, upcomingDonation)
+                            DisplayAccountDetails(state, account)
+                            if(account?.role != Role.ADMIN) {
+                                Text(
+                                    text = "Donations",
+                                    fontSize = 25.sp,
+                                    modifier = Modifier.padding(top = 40.dp, bottom = 15.dp),
+                                    fontWeight = FontWeight.Bold
+                                )
+                                DisplayDonations(state, account, upcomingDonation)
+                            }
                         }
+                        if(state == ViewState.LOADING) DisplayLoading()
                     }
-                    if(state == ViewState.LOADING) DisplayLoading()
                 }
             }
         }

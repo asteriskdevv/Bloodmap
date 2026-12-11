@@ -28,6 +28,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.stateObjects.AuthActivityState
 import io.github.asteriskdevv.bloodmap.enums.ViewState
@@ -47,12 +51,14 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
 import io.github.asteriskdevv.bloodmap.helpers.Theme
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
+import io.github.asteriskdevv.bloodmap.helpers.displayError
 import io.github.asteriskdevv.bloodmap.helpers.textFieldName
 import io.github.asteriskdevv.bloodmap.viewmodels.AuthViewModel
 
 @AndroidEntryPoint
 class UpdateNameActivity : AppCompatActivity() {
     private val authViewModel: AuthViewModel by viewModels()
+    private val snackBarHostState = SnackbarHostState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,11 +83,11 @@ class UpdateNameActivity : AppCompatActivity() {
                 startActivity(intent)
                 finish()
             } else if(updateResult == false) {
-                Toast.makeText(this@UpdateNameActivity, updateError, Toast.LENGTH_LONG).show()
+                displayError(lifecycleScope, snackBarHostState, updateError)
                 authViewModel.resetResults()
             }
             if(forceRefreshResult == false) {
-                Toast.makeText(this@UpdateNameActivity, forceRefreshError, Toast.LENGTH_LONG).show()
+                displayError(lifecycleScope, snackBarHostState, forceRefreshError)
                 authViewModel.resetResults()
             }
         })
@@ -94,12 +100,18 @@ class UpdateNameActivity : AppCompatActivity() {
         val nameError = authActivityState?.nameError
         val nameField = rememberTextFieldState("")
 
-        Box(
-            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            DisplayField(nameField, nameError)
-            if(state == ViewState.LOADING) DisplayLoading()
+        Scaffold(
+            snackbarHost = {
+                SnackbarHost(hostState = snackBarHostState)
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier.fillMaxSize().padding(innerPadding)
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
+                DisplayField(nameField, nameError)
+                if(state == ViewState.LOADING) DisplayLoading()
+            }
         }
     }
 

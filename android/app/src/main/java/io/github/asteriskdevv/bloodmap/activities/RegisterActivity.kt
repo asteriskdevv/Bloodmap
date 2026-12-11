@@ -29,6 +29,9 @@ import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +43,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.stateObjects.AuthActivityState
 import io.github.asteriskdevv.bloodmap.enums.RegistrationResult
@@ -48,6 +52,7 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
 import io.github.asteriskdevv.bloodmap.helpers.Theme
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
+import io.github.asteriskdevv.bloodmap.helpers.displayError
 import io.github.asteriskdevv.bloodmap.helpers.textFieldEmail
 import io.github.asteriskdevv.bloodmap.helpers.textFieldName
 import io.github.asteriskdevv.bloodmap.helpers.textFieldPassword
@@ -56,6 +61,7 @@ import io.github.asteriskdevv.bloodmap.viewmodels.AuthViewModel
 @AndroidEntryPoint
 class RegisterActivity : AppCompatActivity() {
     private val authViewModel: AuthViewModel by viewModels()
+    private val snackBarHostState = SnackbarHostState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,22 +89,26 @@ class RegisterActivity : AppCompatActivity() {
                     finish()
                 }
                 RegistrationResult.REGISTRATION_FAILED -> {
-                    Toast.makeText(this@RegisterActivity, registerError, Toast.LENGTH_SHORT).show()
+                    displayError(lifecycleScope, snackBarHostState, registerError)
                     authViewModel.resetResults()
                 }
                 RegistrationResult.FORCE_REFRESH_FAILED -> {
-                    Toast.makeText(this@RegisterActivity, forceRefreshError, Toast.LENGTH_SHORT).show()
-                    val intent = Intent(this@RegisterActivity, MainActivity::class.java)
-                    intent.flags = FLAG_ACTIVITY_CLEAR_TASK or FLAG_ACTIVITY_NEW_TASK
-                    startActivity(intent)
-                    finish()
+                    displayError(lifecycleScope, snackBarHostState, forceRefreshError) {
+                        val intent = Intent(this@RegisterActivity, MainActivity::class.java)
+                        intent.flags = FLAG_ACTIVITY_CLEAR_TASK or FLAG_ACTIVITY_NEW_TASK
+                        startActivity(intent)
+                        finish()
+                    }
+                    authViewModel.resetResults()
                 }
                 RegistrationResult.UPDATE_FAILED -> {
-                    Toast.makeText(this@RegisterActivity, updateError, Toast.LENGTH_SHORT).show()
-                    val intent = Intent(this@RegisterActivity, UpdateNameActivity::class.java)
-                    intent.flags = FLAG_ACTIVITY_CLEAR_TASK or FLAG_ACTIVITY_NEW_TASK
-                    startActivity(intent)
-                    finish()
+                    displayError(lifecycleScope, snackBarHostState, updateError) {
+                        val intent = Intent(this@RegisterActivity, UpdateNameActivity::class.java)
+                        intent.flags = FLAG_ACTIVITY_CLEAR_TASK or FLAG_ACTIVITY_NEW_TASK
+                        startActivity(intent)
+                        finish()
+                    }
+                    authViewModel.resetResults()
                 }
                 null -> {}
             }
@@ -120,21 +130,27 @@ class RegisterActivity : AppCompatActivity() {
         val confirmPasswordField = rememberTextFieldState("")
         val nameField = rememberTextFieldState("")
 
-        Box(
-            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                .background(MaterialTheme.colorScheme.background),
-        ) {
-            DisplayFields(
-                emailField = emailField,
-                passwordField = passwordField,
-                confirmPasswordField = confirmPasswordField,
-                nameField = nameField,
-                emailError = emailError,
-                passwordError = passwordError,
-                confirmPasswordError = confirmPasswordError,
-                nameError = nameError
-            )
-            if(state == ViewState.LOADING) DisplayLoading()
+        Scaffold(
+            snackbarHost = {
+                SnackbarHost(hostState = snackBarHostState)
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier.fillMaxSize().padding(innerPadding)
+                    .background(MaterialTheme.colorScheme.background),
+            ) {
+                DisplayFields(
+                    emailField = emailField,
+                    passwordField = passwordField,
+                    confirmPasswordField = confirmPasswordField,
+                    nameField = nameField,
+                    emailError = emailError,
+                    passwordError = passwordError,
+                    confirmPasswordError = confirmPasswordError,
+                    nameError = nameError
+                )
+                if(state == ViewState.LOADING) DisplayLoading()
+            }
         }
     }
 

@@ -41,8 +41,11 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -73,6 +76,7 @@ import androidx.core.content.PermissionChecker.PERMISSION_GRANTED
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.location.LocationRequest.PRIORITY_HIGH_ACCURACY
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.model.CameraPosition
@@ -101,6 +105,7 @@ import io.github.asteriskdevv.bloodmap.helpers.LabelledBtn
 import io.github.asteriskdevv.bloodmap.helpers.LabelledWeightBtn
 import io.github.asteriskdevv.bloodmap.helpers.MenuDrawer
 import io.github.asteriskdevv.bloodmap.helpers.Theme
+import io.github.asteriskdevv.bloodmap.helpers.displayError
 import io.github.asteriskdevv.bloodmap.models.AccountModels
 import io.github.asteriskdevv.bloodmap.models.Admin
 import io.github.asteriskdevv.bloodmap.models.Marker
@@ -121,6 +126,7 @@ class MapActivity : AppCompatActivity() {
         mapViewModel.prepareMap(isRedirected.value)
     }
     private var isRedirected = mutableStateOf<Boolean>(false)
+    private val snackBarHostState = SnackbarHostState()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -172,60 +178,62 @@ class MapActivity : AppCompatActivity() {
             val getAssignedMarkerError = mapActivityState?.getAssignedMarkerError ?: "An error occurred fetching assigned marker from the server"
 
             if(accountResult == false) {
-                Toast.makeText(this@MapActivity, accountError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, accountError) {
+                    finish()
+                }
                 mapViewModel.resetResults()
-                finish()
+
             }
             if(markersResult == false) {
-                Toast.makeText(this@MapActivity, markersError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, markersError)
                 mapViewModel.resetResults()
             }
             if(postDonationResult == false) {
-                Toast.makeText(this@MapActivity, postDonationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, postDonationError)
                 mapViewModel.resetResults()
             }
             if(scheduleVerificationResult == false) {
-                Toast.makeText(this@MapActivity, scheduleVerificationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, scheduleVerificationError)
                 mapViewModel.resetResults()
             }
             if(updateMarkerResult == false) {
-                Toast.makeText(this@MapActivity, updateMarkerError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, updateMarkerError)
                 mapViewModel.resetResults()
             }
             if(latLngValidationResult == false) {
-                Toast.makeText(this@MapActivity, latLngValidationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, latLngValidationError)
                 mapViewModel.resetResults()
             }
             if(postMarkerResult == false) {
-                Toast.makeText(this@MapActivity, postMarkerError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, postMarkerError)
                 mapViewModel.resetResults()
             }
             if(deleteMarkerResult == false) {
-                Toast.makeText(this@MapActivity, deleteMarkerError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, deleteMarkerError)
                 mapViewModel.resetResults()
             }
             if(assignMarkerResult == false) {
-                Toast.makeText(this@MapActivity, assignMarkerError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, assignMarkerError)
                 mapViewModel.resetResults()
             }
             if(unassignMarkerResult == false) {
-                Toast.makeText(this@MapActivity, unassignMarkerError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, unassignMarkerError)
                 mapViewModel.resetResults()
             }
             if(modifyShortagesResult == false) {
-                Toast.makeText(this@MapActivity, modifyShortagesError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, modifyShortagesError)
                 mapViewModel.resetResults()
             }
             if(getMyDonationResult == false) {
-                Toast.makeText(this@MapActivity, getMyDonationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, getMyDonationError)
                 mapViewModel.resetResults()
             }
             if(getAppliedMarkerResult == false) {
-                Toast.makeText(this@MapActivity, getAppliedMarkerError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, getAppliedMarkerError)
                 mapViewModel.resetResults()
             }
             if(getAssignedMarkerResult == false) {
-                Toast.makeText(this@MapActivity, getAssignedMarkerError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, getAssignedMarkerError)
                 mapViewModel.resetResults()
             }
         })
@@ -248,42 +256,48 @@ class MapActivity : AppCompatActivity() {
         val isMapLoadable = mapActivityState?.isMapLoadable
         val state = mapActivityState?.state
 
-        Column(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
-            DisplayMenu(account = account) {
-                Box() {
-                    if(isMapLoadable == true) {
-                        val cameraPosition =
-                            rememberCameraPositionState(init = {
-                                when(account) {
-                                    is User -> {
-                                        if(appliedMarker != null) {
-                                            position = CameraPosition.fromLatLngZoom(appliedMarker.toLatLng(), 10f)
-                                        } else {
+        Scaffold(
+            snackbarHost = {
+                SnackbarHost(hostState = snackBarHostState)
+            }
+        ) { innerPadding ->
+            Column(modifier = Modifier.fillMaxWidth().padding(innerPadding)) {
+                DisplayMenu(account = account) {
+                    Box() {
+                        if(isMapLoadable == true) {
+                            val cameraPosition =
+                                rememberCameraPositionState(init = {
+                                    when(account) {
+                                        is User -> {
+                                            if(appliedMarker != null) {
+                                                position = CameraPosition.fromLatLngZoom(appliedMarker.toLatLng(), 10f)
+                                            } else {
+                                                if(location != null) {
+                                                    position = CameraPosition.fromLatLngZoom(location, 10f)
+                                                }
+                                            }
+                                        }
+                                        is Staff -> {
+                                            if(assignedMarker != null) {
+                                                position = CameraPosition.fromLatLngZoom(assignedMarker.toLatLng(), 10f)
+                                            } else {
+                                                if(location != null) {
+                                                    position = CameraPosition.fromLatLngZoom(location, 10f)
+                                                }
+                                            }
+                                        }
+                                        is Admin -> {
                                             if(location != null) {
                                                 position = CameraPosition.fromLatLngZoom(location, 10f)
                                             }
                                         }
                                     }
-                                    is Staff -> {
-                                        if(assignedMarker != null) {
-                                            position = CameraPosition.fromLatLngZoom(assignedMarker.toLatLng(), 10f)
-                                        } else {
-                                            if(location != null) {
-                                                position = CameraPosition.fromLatLngZoom(location, 10f)
-                                            }
-                                        }
-                                    }
-                                    is Admin -> {
-                                        if(location != null) {
-                                            position = CameraPosition.fromLatLngZoom(location, 10f)
-                                        }
-                                    }
-                                }
-                            })
-                        DisplayMap(account, cameraPosition)
-                        if(state == ViewState.LOADING) DisplayLoading()
+                                })
+                            DisplayMap(account, cameraPosition)
+                            if(state == ViewState.LOADING) DisplayLoading()
+                        }
+                        else DisplayLoading()
                     }
-                    else DisplayLoading()
                 }
             }
         }
@@ -663,7 +677,8 @@ class MapActivity : AppCompatActivity() {
                     DisplayMarkerDetails(displayMarker.name, displayMarker.shortages)
                     Row(
                         modifier = Modifier
-                            .padding(horizontal = 15.dp).fillMaxWidth(),
+                            .padding(horizontal = 15.dp)
+                            .fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         val modifier = Modifier.weight(1f)

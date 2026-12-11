@@ -25,6 +25,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.asteriskdevv.bloodmap.enums.DonationStatus
 import io.github.asteriskdevv.bloodmap.enums.ViewState
@@ -50,6 +54,7 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayRows
 import io.github.asteriskdevv.bloodmap.helpers.GoBackButton
 import io.github.asteriskdevv.bloodmap.helpers.Theme
+import io.github.asteriskdevv.bloodmap.helpers.displayError
 import io.github.asteriskdevv.bloodmap.models.Donation
 import io.github.asteriskdevv.bloodmap.stateObjects.DonationHistoryActivityState
 import io.github.asteriskdevv.bloodmap.viewmodels.DonationHistoryViewModel
@@ -60,6 +65,8 @@ import java.time.format.DateTimeFormatter
 class DonationHistoryActivity : AppCompatActivity() {
     private val donationViewModel: DonationHistoryViewModel by viewModels()
     private val formatter = DateTimeFormatter.ofPattern("yyyy MMM dd hh:mm a").withZone(ZoneId.systemDefault())
+    private val snackBarHostState = SnackbarHostState()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         this.enableEdgeToEdge()
@@ -77,7 +84,7 @@ class DonationHistoryActivity : AppCompatActivity() {
             val getDonationError = donationActivityState?.getMyDonationError ?: "An error occurred during fetching the donation information"
 
             if(getDonationResult == false) {
-                Toast.makeText(this@DonationHistoryActivity, getDonationError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, getDonationError)
                 donationViewModel.resetResults()
             }
         })
@@ -89,13 +96,19 @@ class DonationHistoryActivity : AppCompatActivity() {
         val state = donationActivityState?.state
         val donations = donationActivityState?.donations.orEmpty()
 
-        Box(
-            modifier = Modifier.statusBarsPadding().navigationBarsPadding()
-            .background(MaterialTheme.colorScheme.background)
-        ) {
-            GoBackButton { finish() }
-            DisplayDonationHistory(donations)
-            if(state == ViewState.LOADING) DisplayLoading()
+        Scaffold(
+            snackbarHost = {
+                SnackbarHost(hostState = snackBarHostState)
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier.padding(innerPadding)
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
+                GoBackButton { finish() }
+                DisplayDonationHistory(donations)
+                if(state == ViewState.LOADING) DisplayLoading()
+            }
         }
     }
 

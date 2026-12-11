@@ -44,6 +44,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -92,10 +95,13 @@ import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
+import androidx.lifecycle.lifecycleScope
+import io.github.asteriskdevv.bloodmap.helpers.displayError
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val mainViewModel: MainViewModel by viewModels()
+    private val snackBarHostState = SnackbarHostState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -134,19 +140,19 @@ class MainActivity : AppCompatActivity() {
             val deleteAnnouncementError = mainActivityState?.deleteAnnouncementError ?: "An error deleting the announcement from the server"
 
             if(getMyAccountResult == false) {
-                Toast.makeText(this@MainActivity, getMyAccountError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, getMyAccountError)
                 mainViewModel.resetResults()
             }
             if(getAnnouncementResult == false) {
-                Toast.makeText(this@MainActivity, getAnnouncementError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, getAnnouncementError)
                 mainViewModel.resetResults()
             }
             if(createAnnouncementResult == false) {
-                Toast.makeText(this@MainActivity, createAnnouncementError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, createAnnouncementError)
                 mainViewModel.resetResults()
             }
             if(deleteAnnouncementResult == false) {
-                Toast.makeText(this@MainActivity, deleteAnnouncementError, Toast.LENGTH_SHORT).show()
+                displayError(lifecycleScope, snackBarHostState, deleteAnnouncementError)
                 mainViewModel.resetResults()
             }
         })
@@ -165,41 +171,42 @@ class MainActivity : AppCompatActivity() {
         var currentAnnouncement by remember { mutableStateOf<Announcement?>(null) }
         val displayAnnouncement = currentAnnouncement
 
-        Column(
-            modifier = Modifier.fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .statusBarsPadding().navigationBarsPadding()
-        ) {
-            DisplayMenu(account = account) {
-                Scaffold(
-                    bottomBar = {
-                        Column(modifier = Modifier.padding(vertical = 5.dp)) {
-                            HorizontalDivider(modifier = Modifier.padding(5.dp))
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(15.dp, alignment = Alignment.CenterHorizontally),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = "Made by Minwoo Tak",
-                                    textAlign = TextAlign.Center
-                                )
-                                Text(
-                                    text = "View on Github",
-                                    textDecoration = TextDecoration.Underline,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.clickable(onClick = {
-                                        val githubLink = "https://github.com/asteriskdevv/Bloodmap".toUri()
-                                        val intent = Intent(Intent.ACTION_VIEW, githubLink)
-                                        startActivity(intent)
-                                    })
-                                )
-                            }
-                        }
-
+        Scaffold(
+            snackbarHost = {
+                SnackbarHost(hostState = snackBarHostState)
+            },
+            bottomBar = {
+                Column(modifier = Modifier.padding(vertical = 5.dp).navigationBarsPadding()) {
+                    HorizontalDivider(modifier = Modifier.padding(5.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(15.dp, alignment = Alignment.CenterHorizontally),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "Made by Minwoo Tak",
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            text = "View on Github",
+                            textDecoration = TextDecoration.Underline,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.clickable(onClick = {
+                                val githubLink = "https://github.com/asteriskdevv/Bloodmap".toUri()
+                                val intent = Intent(Intent.ACTION_VIEW, githubLink)
+                                startActivity(intent)
+                            })
+                        )
                     }
-                ) { innerPadding ->
-                    Box(modifier = Modifier.padding(innerPadding)) {
+                }
+            }
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier.fillMaxSize().padding(innerPadding)
+                .background(MaterialTheme.colorScheme.background)
+            ) {
+                DisplayMenu(account = account) {
+                    Box() {
                         Column(
                             modifier = Modifier.fillMaxWidth()
                         ) {

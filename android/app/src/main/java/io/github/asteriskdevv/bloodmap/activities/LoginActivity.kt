@@ -32,6 +32,9 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,6 +63,7 @@ import io.github.asteriskdevv.bloodmap.helpers.DisplayLoading
 import io.github.asteriskdevv.bloodmap.helpers.DisplayLogo
 import io.github.asteriskdevv.bloodmap.helpers.Theme
 import io.github.asteriskdevv.bloodmap.helpers.buttonModifiers
+import io.github.asteriskdevv.bloodmap.helpers.displayError
 import io.github.asteriskdevv.bloodmap.helpers.textFieldEmail
 import io.github.asteriskdevv.bloodmap.helpers.textFieldPassword
 import io.github.asteriskdevv.bloodmap.viewmodels.AuthViewModel
@@ -69,6 +73,7 @@ import java.security.SecureRandom
 @AndroidEntryPoint
 class LoginActivity : AppCompatActivity() {
     private val authViewModel: AuthViewModel by viewModels()
+    private val snackBarHostState = SnackbarHostState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,7 +96,7 @@ class LoginActivity : AppCompatActivity() {
                 startActivity(intent)
                 finish()
             } else if(loginResult == false) {
-                Toast.makeText(this@LoginActivity, loginError, Toast.LENGTH_LONG).show()
+                displayError(lifecycleScope, snackBarHostState, loginError)
                 authViewModel.resetResults()
             }
         })
@@ -107,17 +112,23 @@ class LoginActivity : AppCompatActivity() {
         val emailField = rememberTextFieldState("")
         val passwordField = rememberTextFieldState("")
 
-        Box(
-            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            DisplayFields(
-                emailField = emailField,
-                passwordField = passwordField,
-                emailError = emailError,
-                passwordError = passwordError
-            )
-            if(state == ViewState.LOADING) DisplayLoading()
+        Scaffold(
+            snackbarHost = {
+                SnackbarHost(hostState = snackBarHostState)
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier.fillMaxSize().padding(innerPadding)
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
+                DisplayFields(
+                    emailField = emailField,
+                    passwordField = passwordField,
+                    emailError = emailError,
+                    passwordError = passwordError
+                )
+                if(state == ViewState.LOADING) DisplayLoading()
+            }
         }
     }
 
@@ -185,7 +196,7 @@ class LoginActivity : AppCompatActivity() {
                                 authViewModel.loginGoogle(googleIdTokenCredential.idToken)
                             }
                         } catch(e: GetCredentialException) {
-                            Toast.makeText(this@LoginActivity, "Login failed: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                            displayError(lifecycleScope, snackBarHostState, "Login failed: ${e.localizedMessage}")
                         }
                     }
                 }
