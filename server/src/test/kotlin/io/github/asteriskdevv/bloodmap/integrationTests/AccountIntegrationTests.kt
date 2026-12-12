@@ -159,7 +159,7 @@ class AccountIntegrationTests() {
     fun patchStaffApplicationByIdCorrect() {
         userRepository.save(User(firebaseUid = "mockTokenAdmin", name = "admin", role = Role.ADMIN))
         val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER, staffApplication = StaffApplication.PENDING))
-        testHelpers.patchRequestsByIdWithBody("/users", MockTokens.getAdminMockToken(), user.id!!, UserUpdateRequest(StaffApplication.APPROVED)).isOk
+        testHelpers.patchRequestsByIdWithBody("/users", MockTokens.getAdminMockToken(), user.id!!, UserUpdateRequest(StaffApplication.APPROVED)).isNoContent
     }
 
     @Test
