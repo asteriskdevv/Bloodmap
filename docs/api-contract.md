@@ -64,6 +64,8 @@
 
 | Endpoint | Who |
 | --- | --- |
+| `GET /me` | ANYONE |
+| `GET /me/donations` | ANYONE |
 | `POST /markers` | ADMIN |
 | `PUT /markers/{id}` | ADMIN |
 | `DELETE /markers/{id}` | ADMIN |
@@ -83,10 +85,11 @@
 | `GET /announcements` | ANYONE |
 
 ## Boundaries
-- All error responses return HTTP status and problem detail in `application/problem+json` format.
-- Error responses include their distinguishable `type`.
-- Error responses have default title regarding their HTTP status. This is because their type describes the cause of the error.
-- Any responses with missing `type` and HTTP status `400 BAD REQUEST` represent missing field, or invalid range of variables in request format.
+- All error responsees return HTTP status and problem detail in `application/problem+json` format.
+- Application-defined errors include a custom `type` identifying their cause of failure.
+- Error titles use the default description of their HTTP status.
+- Errors thrown while parsing or validating the reqeust return `400 BAD REQUEST`, and may not include a custom `type`.
+- Requests without a Bearer token in the `Authorization` header, or with an invalid token return `401 UNAUTHORIZED`.
 
 ### Exception Types
 
@@ -136,10 +139,12 @@
 #### `GET /me`
 - Fetched automatically after registration for `email / password`, and login or registration for `Google account` for database provisioning.
 - Returns `user-name-required` if name is null(not provided).
+- If the user already exists, and the `name` claim is different with the name in the database, updates the database with JWT token's `name` claim.
 
 #### `PUT /me/assigned-marker`
 - Returns `user-already-assigned` if the user already has a marker assigned.
 - Returns `marker-not-found` if no marker was found with given id from the request.
+- Returns `400 BAD REQUEST` if `markerId` is not positive.
 
 #### `GET /users?staffApplication=`
 - StaffApplication must be provided. Otherwise, returns `400 BAD REQUEST`.
@@ -159,6 +164,7 @@
 - Shortages parameter is optional. If empty, returns list of all markers.
 - If Multiple shortages parameters provided, each parameters are distinguished by "," and returns any marker that is shortage on any of provided parameters.
 - If query has no matching result, the endpoint responds `200 OK` and an empty list.
+- Multiple blood types can be provided by repeating the `shortages` query parameter. e.g. `?shortages=A_POS&shortages=B_POS`. Retruns markers have any bloodtype shortage of the query parameter.
 
 #### `PUT /markers/{id}/shortages`
 - Returns `marker-incorrect-reference` if the user is accessing a marker that is not assigned to the user.
@@ -167,11 +173,13 @@
 #### `POST /markers`
 - Returns `marker-already-exists` if a marker with the same name already exists.
 - Returns `400 BAD REQUEST` if the latitude is out of +- 90' range, or longitude is out of +- 180' range.
+- Returns `400 BAD REQUEST` if the marker name is blank or exceeding 100 letters.
 - String fields must be trimmed.
 
 #### `PUT /markers/{id}`
 - Returns `marker-already-exists` if a marker with the same name excluding itself already exists.
 - Returns `400 BAD REQUEST` if the latitude is out of +- 90' range, or longitude is out of +- 180' range.
+- Returns `400 BAD REQUEST` if the marker name is blank or exceeding 100 letters.
 - String fields must be trimmed.
 
 #### `GET /markers/{id}/donations`
@@ -179,14 +187,18 @@
 - Returns `marker-incorrect-reference` if the user is accessing a marker that is not assigned to the user.
 - Returns `user-not-assigned` if the user is not assigned to any marker.
 - If no donation was found, the endpoint responds `200 OK` and an empty list.
-- Returns donations from the start of a day, to start of a day after(24 hours) based on the provided date and zone.
+- Returns donations from the start of a day, to start of a day after based on the provided date and zone.
 - Returns donations ordered by `scheduledAt`, earlier the higher.
+
+#### `DELETE /markers/{id}`
+- unassigns staff if any and renames the marker as `{name}_deleted_{deletedAt}`.
 
 ### Donations
 - Returns `user-incorrect-role` if the endpoints were accessed by other roles other than they accept.
+- All donations with status `PENDING` and is overdue the `scheduledAt` will be cancelled automatically from the server with 2 hours buffer, and upon every 2 hours checks.
 
 #### `POST /donations`
-- Returns `400 BAD REQUEST` if `scheduledAt` is in the past.
+- RETURNS `400 BAD REQUEST` if `markerId` is not positive or `scheduledAt` is at past.
 - Returns `donation-already-pending` if the user already has a donation with status `PENDING`.
 - Returns `marker-not-found` if no marker was found with given id from the request.
 
@@ -197,7 +209,7 @@
 - Returns `donation-already-cancelled` if the donation status is `CANCELLED`.
 - Returns `donation-status-misassignment` if the given donation status from `DonationUpdateRequest` is `PENDING`.
 - Returns `donation-insufficient-request` if donationStatus is `DONE`, but other fields are missing.
-- If donationStatus is DONE, donorBloodType, donatedAt are required. Else if NOT_SHOWN, donorBloodType, donatedAt are fixed with null.
+- If donationStatus is `DONE`, donorBloodType, donatedAt are required. Else if `NOT_SHOWN` or `CANCELLED`, donorBloodType, donatedAt are fixed with null.
 
 #### `DELETE /donations/{id}`
 - Returns `donation-not-found` if no donation was found with given id.
