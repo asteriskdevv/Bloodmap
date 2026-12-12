@@ -477,7 +477,10 @@ class MainActivity : AppCompatActivity() {
         Dialog(onDismissRequest = { if(state != ViewState.LOADING) onDismissRequest() }) {
             Card(
                 shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
@@ -488,7 +491,11 @@ class MainActivity : AppCompatActivity() {
                             fontSize = 20.sp,
                             modifier = modifier
                         )
-                        Row(horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
                                 text = announcement.createdBy,
                                 textAlign = TextAlign.Start,
