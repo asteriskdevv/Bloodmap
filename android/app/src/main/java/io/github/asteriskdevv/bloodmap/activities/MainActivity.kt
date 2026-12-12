@@ -81,10 +81,13 @@ import io.github.asteriskdevv.bloodmap.models.Announcement
 import io.github.asteriskdevv.bloodmap.stateObjects.MainActivityState
 import io.github.asteriskdevv.bloodmap.viewmodels.MainViewModel
 import kotlinx.coroutines.launch
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val mainViewModel: MainViewModel by viewModels()
+    private val formatter = DateTimeFormatter.ofPattern("yyyy MMM dd hh:mm a").withZone(ZoneId.systemDefault())
     private val snackBarHostState = SnackbarHostState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -485,12 +488,21 @@ class MainActivity : AppCompatActivity() {
                             fontSize = 20.sp,
                             modifier = modifier
                         )
-                        Text(
-                            text = announcement.createdBy,
-                            textAlign = TextAlign.Start,
-                            fontSize = 12.sp,
-                            modifier = modifier
-                        )
+                        Row(horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = announcement.createdBy,
+                                textAlign = TextAlign.Start,
+                                fontSize = 12.sp,
+                                modifier = modifier
+                            )
+                            val formattedCreatedAt = formatter.format(announcement.createdAt)
+                            Text(
+                                text = formattedCreatedAt,
+                                textAlign = TextAlign.End,
+                                fontSize = 16.sp,
+                                modifier = modifier
+                            )
+                        }
                         HorizontalDivider(modifier = modifier)
                         LazyColumn(modifier = Modifier.fillMaxWidth()) {
                             item {

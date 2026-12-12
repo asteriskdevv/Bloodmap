@@ -7,6 +7,7 @@
 | --- | --- | --- | --- |
 | id | Long | X | Internal ID to distinguish the user from the database |
 | name | String | X | full name. |
+| role | Enum | X | Represents user role, overrides Role field of AccountModels interface |
 | staffApplication | Enum | O | If value exists, status is PENDING, REJECTED or APPROVED. Otherwise, user did not apply to be a staff |
 
 ### Staff
@@ -14,6 +15,7 @@
 | --- | --- | --- | --- |
 | id | Long | X | Internal ID to distinguish the user from the database |
 | name | String | X | Full name |
+| role | Enum | X | Represents user role, overrides Role field of AccountModels interface |
 | assignedMarkerName | String | O | If value exists, staff is assigned to a marker(donation spot). Otherwise unassigned |
 
 ### Admin
@@ -21,6 +23,7 @@
 | --- | --- | --- | --- |
 | id | Long | X | Internal ID to distinguish the user from the database |
 | name | String | X | Full name |
+| role | Enum | X | Represents user role, overrides Role field of AccountModels interface |
 
 
 ## Markers
@@ -30,10 +33,9 @@
 | --- | --- | --- | --- |
 | id | Long | X | Internal ID to distinguish the marker |
 | name | String | X | name for the marker |
-| latLng | LatLng | X | Longitude and latitude for maps |
-| staffs | List<Staff> | O | If value exists, list of staffs assigned to a marker. Otherwise, no staffs assigned |
-| donations | List<Donation> | O | If value exists, list of blood donations registered at a marker. Otherwise, no records |
-| shortages | Set<BloodType> | O | If value exists, a shortage tag is assigned to a marker. Otherwise, no shortage tags |  
+| lat | Double | X | Latitude for the marker for Google Maps, converted into LatLng using toLatLng() |
+| lng | Double | X | Longitude for the marker for Google Maps, converted into LatLng using toLatLng() |
+| shortages | Set<BloodType> | X | If empty, no shortages. Otherwise, shortage tags are assigned to the marker |  
 
 
 ## Donations
@@ -42,14 +44,12 @@
 | Field | Type | Nullable | Description |
 | --- | --- | --- | --- |
 | id | Long | X | Internal ID to distinguish the donation |
-| donorId | Long | X | Internal ID to distinguish the donor by ID |
 | donorName | String | X | displays donor's name. |
 | donorBloodType | Enum | O | If value exists, blood type of the donor. Otherwise, not provided by the staff yet. |
 | donatedAt | Timestamp | O | If value exists, when a donation was made. Otherwise, donation was not made yet. |
-| donatedMarker | Long | X | Internal ID to distinguish which marker a donation was made |
+| markerId | Long | X | Internal ID to distinguish which marker a donation was made |
 | donationStatus | Enum | X | Whether donation was made or not. See Enums |
 | scheduledAt | Timestamp | X | When the donation was scheduled |
-| recordedBy | Long | O | If value exists, internal ID to distinguish which staff provided the donation details. Otherwise, donation was not made yet. |
 
 ## Announcements
 
@@ -59,12 +59,13 @@
 | id | Long | X | Internal ID to distinguish the announcement |
 | title | String | X | Title for the announcement |
 | content | String | X | Content of the announcement |
-| createdAt | Timestamp | X | When an announcement was made |
-| createdBy | Long | X | ID of admin to distinguish which admin made the announcement |
+| createdAt | Instant | X | When an announcement was made |
+| createdBy | Name | X | Name of admin to distinguish which admin published the announcement |
 
 ## Enums
 | Type | Values |
 | --- | --- |
+| Role | USER, STAFF, ADMIN |
 | StaffApplication | PENDING, REJECTED, APPROVED |
 | DonationStatus | PENDING, CANCELLED, NOT_SHOWN, DONE |
 | BloodType | A_POS, B_POS, O_POS, AB_POS, A_NEG, B_NEG, O_NEG, AB_NEG |
