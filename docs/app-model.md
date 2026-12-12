@@ -46,10 +46,10 @@
 | id | Long | X | Internal ID to distinguish the donation |
 | donorName | String | X | displays donor's name. |
 | donorBloodType | Enum | O | If value exists, blood type of the donor. Otherwise, not provided by the staff yet. |
-| donatedAt | Timestamp | O | If value exists, when a donation was made. Otherwise, donation was not made yet. |
+| donatedAt | Instant | O | If value exists, when a donation was made. Otherwise, donation was not made yet. |
 | markerId | Long | X | Internal ID to distinguish which marker a donation was made |
 | donationStatus | Enum | X | Whether donation was made or not. See Enums |
-| scheduledAt | Timestamp | X | When the donation was scheduled |
+| scheduledAt | Instant | X | When the donation was scheduled |
 
 ## Announcements
 
@@ -60,7 +60,7 @@
 | title | String | X | Title for the announcement |
 | content | String | X | Content of the announcement |
 | createdAt | Instant | X | When an announcement was made |
-| createdBy | Name | X | Name of admin to distinguish which admin published the announcement |
+| createdBy | String | X | Name of admin to distinguish which admin published the announcement |
 
 ## Enums
 | Type | Values |
