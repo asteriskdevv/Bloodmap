@@ -1,7 +1,7 @@
 # Rebuild solutions
-This documentation covers the solutions applied to mitigate the issues identified from `legacy-analysis.md`.
-Solutions are labelled according to the issues that can be found from `legacy-analysis.md`.
-e.g. Issue for the solution `A1 - String interpolation` can be found on `A1 - Hardcoded strings` from `legacy-analysis.md`.
+This documentation covers the solutions applied to mitigate the issues identified from `legacy-analysis-EN.md`.
+Solutions are labelled according to the issues that can be found from `legacy-analysis-EN.md`.
+e.g. Issue for the solution `A1 - String interpolation` can be found on `A1 - Hardcoded strings` from `legacy-analysis-EN.md`.
 
 # A
 ## A1, A2 - Introducing models and defining responsibility boundaries
