@@ -375,36 +375,7 @@ public void setMarker(String markerName, String description, LatLng latLng) {
 This code does not guarantee that the server and application will share same state.
 Consequently, if POST request to the server fails, the marker will only exists on the application and interaction with the marker will be forbidden without any clue.
 
-## D3 - Insufficient error feedbacks
-According to the legacy codes, server responds with status code and messages.
-However, application does not print the messages that server provided.
-
-```
-client.newCall(request).enqueue(new Callback() {
-    @Override
-    public void onFailure(Call call, IOException e) {
-        e.printStackTrace();
-        handler.post(() -> {
-            Toast.makeText(requireActivity(), "A network error occurred." + e.getMessage(), Toast.LENGTH_SHORT).show();
-        });
-    }
-
-    @Override
-    public void onResponse(Call call, Response response) throws IOException {
-        if(response.isSuccessful()) {
-            handler.post(() -> {
-                Toast.makeText(requireActivity(), "Donation registration submitted.", Toast.LENGTH_SHORT).show();
-            });
-        } else {
-            handler.post(() -> {
-                Toast.makeText(requireActivity(), "An Error occurred. " + response.code() + response.message(), Toast.LENGTH_LONG).show();
-            });
-        }
-    }
-});
-```
-
-## D4 - Inefficient resource management
+## D3 - Inefficient resource management
 According to the legacy codes, `OkHttpClient` is initialized and stored as a member fields.
 However, few methods are not using the client from the class member variable, but initializing their own client.
 
@@ -424,7 +395,7 @@ public void setMarker(String markerName, String description, LatLng latLng) {
 }
 ```
 
-## D5 - Improper permission handling
+## D4 - Improper permission handling
 - Irrelevant permissions for location access
 According to the legacy codes, four different permissions must be granted to acquire the current location.
 

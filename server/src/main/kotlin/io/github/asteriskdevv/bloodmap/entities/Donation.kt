@@ -37,4 +37,4 @@ class Donation(
     @Enumerated(EnumType.STRING)
     @Column(name = "donation_status", nullable = false)
     var donationStatus: DonationStatus = DonationStatus.PENDING
-    )
+)
