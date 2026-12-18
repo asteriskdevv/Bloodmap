@@ -5,8 +5,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: https://securetoken.google.com/bloodmap-39d4b
-          audiences: [bloodmap-39d4b]
+          issuer-uri: https://securetoken.google.com/${firebase_project_id}
+          audiences: ["${firebase_project_id}"]
   config:
     import: optional:file:.env[.properties]
   mvc:
