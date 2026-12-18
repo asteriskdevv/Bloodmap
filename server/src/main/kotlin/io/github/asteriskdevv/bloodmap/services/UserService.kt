@@ -21,6 +21,7 @@ import io.github.asteriskdevv.bloodmap.helpers.RoleChecker
 import io.github.asteriskdevv.bloodmap.repositories.DonationRepository
 import io.github.asteriskdevv.bloodmap.repositories.MarkerRepository
 import io.github.asteriskdevv.bloodmap.repositories.UserRepository
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.stereotype.Service
 
@@ -30,15 +31,36 @@ class UserService(
     private val userRepository: UserRepository,
     private val markerRepository: MarkerRepository,
     private val donationRepository: DonationRepository,
-    private val roleChecker: RoleChecker
+    private val roleChecker: RoleChecker,
+    @Value($$"${admin_email:}") private val adminEmail: String
 ) {
     // --- role: ANYONE --- //
     @Transactional(readOnly = false)
     fun getMe(jwt: Jwt) : UserResponse {
         val user = userRepository.findByFirebaseUidAndDeletedAtIsNull(requireNotNull(jwt.subject))
         val name = jwt.getClaimAsString("name") ?: throw UserNameRequiredException()
-        if(user == null) return UserResponse.convertFrom(userRepository.save(
-                User(firebaseUid = requireNotNull(jwt.subject), name = name)))
+        if(user == null) {
+            if(adminEmail.isBlank()) {
+                return UserResponse.convertFrom(
+                    userRepository.save(
+                        User(
+                            firebaseUid = requireNotNull(jwt.subject),
+                            name = name
+                        )
+                    )
+                )
+            } else {
+                return UserResponse.convertFrom(
+                    userRepository.save(
+                        User(
+                            firebaseUid = requireNotNull(jwt.subject),
+                            name = name,
+                            role = if(jwt.getClaim<String>("email") == adminEmail) Role.ADMIN else Role.USER
+                        )
+                    )
+                )
+            }
+        }
         else {
             if(user.name != name) user.name = name
             return UserResponse.convertFrom(user)
