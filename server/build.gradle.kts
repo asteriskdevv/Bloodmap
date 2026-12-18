@@ -131,3 +131,23 @@ tasks.register("setup") {
 		println("Server environment configured successfully.")
 	}
 }
+
+tasks.register("run") {
+	group = "bloodmap"
+	description = "Automate preparing dependencies and run server."
+
+	dependsOn("runDB", "bootRun")
+}
+
+tasks.register<Exec>("runDB") {
+	group = "bloodmap"
+	description = "Start PostgreSQL container."
+
+	commandLine("docker", "compose", "up", "-d", "--wait", "--wait-timeout", "90")
+}
+
+tasks.named("bootRun") {
+	mustRunAfter("runDB")
+	group = "bloodmap"
+	description = "Start SpringBoot server."
+}

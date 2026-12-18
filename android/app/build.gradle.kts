@@ -45,10 +45,6 @@ android {
     }
 }
 
-secrets {
-    defaultPropertiesFileName = "local.defaults.properties"
-}
-
 dependencies {
     implementation(libs.appcompat)
     implementation(libs.material)
