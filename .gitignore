@@ -4,3 +4,4 @@
 *.sqlite
 node_modules/
 *.env
+/android/app/google-services.json
