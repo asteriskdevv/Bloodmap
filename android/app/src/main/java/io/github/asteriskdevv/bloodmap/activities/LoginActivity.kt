@@ -167,7 +167,7 @@ class LoginActivity : AppCompatActivity() {
                 horizontalArrangement = Arrangement.Center
             ) {
                 GoogleLoginBtn() {
-                    val credentialManager = CredentialManager.create(baseContext)
+                    val credentialManager = CredentialManager.create(this@LoginActivity)
                     val loginOption = GetSignInWithGoogleOption.Builder(serverClientId = getString(R.string.default_web_client_id))
                         .setNonce(generateRandomNonce())
                         .build()
@@ -178,7 +178,7 @@ class LoginActivity : AppCompatActivity() {
                     lifecycleScope.launch {
                         try {
                             val result = credentialManager.getCredential(
-                                context = baseContext,
+                                context = this@LoginActivity,
                                 request = request
                             )
 
