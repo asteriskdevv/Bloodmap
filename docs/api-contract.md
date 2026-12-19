@@ -120,7 +120,6 @@
 - `marker-already-exists`
 - `donation-already-pending`
 - `donation-already-processed`
-- `donation-already-cancelled`
 
 ### Accounts
 - Returns `user-incorrect-role` if the endpoints were accessed by other roles other than they accept.
@@ -206,7 +205,6 @@
 - Returns `donation-not-found` if no donation was found with given id.
 - Sets the donation status to `CANCELLED`, `NOT_SHOWN`, or `DONE`.
 - Returns `donation-incorrect-assignment` if `staff.assignedMarker.id` and `marker.id` is different.
-- Returns `donation-already-cancelled` if the donation status is `CANCELLED`.
 - Returns `donation-status-misassignment` if the given donation status from `DonationUpdateRequest` is `PENDING`.
 - Returns `donation-insufficient-request` if donationStatus is `DONE`, but other fields are missing.
 - If donationStatus is `DONE`, donorBloodType, donatedAt are required. Else if `NOT_SHOWN` or `CANCELLED`, donorBloodType, donatedAt are fixed with null.
