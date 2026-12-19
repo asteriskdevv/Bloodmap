@@ -204,18 +204,6 @@ class DonationIntegrationTests {
     }
 
     @Test
-    fun patchDonationsByIdAlreadyCancelled() {
-        val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
-        val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))
-        userRepository.save(User(firebaseUid = "mockTokenStaff", name = "staff", role = Role.STAFF, assignedMarker = marker))
-        val donation = donationRepository.save(Donation(donor = user, marker = marker, scheduledAt = Instant.now().plus(1, ChronoUnit.DAYS),
-            donationStatus = DonationStatus.CANCELLED))
-        testHelpers.patchRequestsByIdWithBody("/donations", MockTokens.getStaffMockToken(), donation.id!!,
-            DonationUpdateRequest(donationStatus = DonationStatus.CANCELLED, donorBloodType = null, donatedAt = null))
-            .isEqualTo(HttpStatus.CONFLICT)
-    }
-
-    @Test
     fun patchDonationsByIdSettingStatusToPending() {
         val user = userRepository.save(User(firebaseUid = "mockTokenUser", name = "user", role = Role.USER))
         val marker = markerRepository.save(Marker(name = "MockMarker", lat = 0.0, lng = 0.0))

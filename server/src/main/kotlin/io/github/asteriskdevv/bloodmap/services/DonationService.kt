@@ -56,32 +56,29 @@ class DonationService(
 
         if(user.assignedMarker?.id != donation.marker.id) throw DonationIncorrectAssignmentException()
         else {
-            if(donation.donationStatus == DonationStatus.CANCELLED) throw DonationAlreadyCancelledException()
-            else {
-                val decision = donationUpdateRequest.donationStatus
-                if(decision == DonationStatus.DONE) {
-                    val bloodType = donationUpdateRequest.donorBloodType ?: throw DonationInsufficientRequestException()
-                    val donatedAt = donationUpdateRequest.donatedAt ?: throw DonationInsufficientRequestException()
+            val decision = donationUpdateRequest.donationStatus
+            if(decision == DonationStatus.DONE) {
+                val bloodType = donationUpdateRequest.donorBloodType ?: throw DonationInsufficientRequestException()
+                val donatedAt = donationUpdateRequest.donatedAt ?: throw DonationInsufficientRequestException()
 
-                    donation.donationStatus = DonationStatus.DONE
-                    donation.donorBloodType = bloodType
-                    donation.donatedAt = donatedAt
-                    donation.recordedBy = user
-                }
-                else if(decision == DonationStatus.CANCELLED) {
-                    donation.donationStatus = DonationStatus.CANCELLED
-                    donation.donorBloodType = null
-                    donation.donatedAt = null
-                    donation.recordedBy = null
-                }
-                else if(decision == DonationStatus.NOT_SHOWN) {
-                    donation.donationStatus = DonationStatus.NOT_SHOWN
-                    donation.donorBloodType = null
-                    donation.donatedAt = null
-                    donation.recordedBy = null
-                }
-                else if(decision == DonationStatus.PENDING) throw DonationStatusMisassignmentException()
+                donation.donationStatus = DonationStatus.DONE
+                donation.donorBloodType = bloodType
+                donation.donatedAt = donatedAt
+                donation.recordedBy = user
             }
+            else if(decision == DonationStatus.CANCELLED) {
+                donation.donationStatus = DonationStatus.CANCELLED
+                donation.donorBloodType = null
+                donation.donatedAt = null
+                donation.recordedBy = null
+            }
+            else if(decision == DonationStatus.NOT_SHOWN) {
+                donation.donationStatus = DonationStatus.NOT_SHOWN
+                donation.donorBloodType = null
+                donation.donatedAt = null
+                donation.recordedBy = null
+            }
+            else if(decision == DonationStatus.PENDING) throw DonationStatusMisassignmentException()
         }
         return DonationResponse.convertFrom(donation)
     }
