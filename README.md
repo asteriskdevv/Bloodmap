@@ -1,5 +1,4 @@
 # Bloodmap
-
 Bloodmap is an Android-based blood donation reservation management application that allows users to explore donation sites, check blood shortages by blood type, and make and manage donation reservations.
 
 This project is a rebuild of an earlier version of Bloodmap, with both the client and server redesigned to address architectural issues and technical limitations identified in the legacy implementation.
@@ -42,7 +41,7 @@ Beyond identifying flaws in my original implementation, I wanted to put my propo
 ## 2. Features
 Bloodmap provides different features depending on the role assigned to each user.
 
-User (USER)
+### User (USER)
 - Email and Google account registration and sign-in
 - Map-based exploration of blood donation sites
 - Filtering donation sites by blood type shortages
@@ -50,18 +49,18 @@ User (USER)
 - Upcoming reservation and donation history
 - Staff role applications
 
-Staff (STAFF)
+### Staff (STAFF)
 - Assignment to and withdrawal from a donation site
 - Management of blood shortages at the assigned site
 - Access to daily donation reservations at the assigned site
 - Recording and updating donation results
 
-Administrator (ADMIN)
+### Administrator (ADMIN)
 - Creation, modification and deletion of donation sites
 - Review, approval and rejection of staff applications
 - Creation and deletion of announcements
 
-Common features
+### Common features
 - Account information
 - Map exploration
 - Announcements
@@ -278,6 +277,20 @@ Open the emulator's extended controls by clicking the three dots shown below.
 #### Set location
 Select a location on the map and click `Set Location` to apply it.
 <img src="./images/location-setup-2.png">
+
+Bloodmap uses the device's local date and time zone when creating and retrieving donation reservations. If the emulator's time zone differs from your actual time zone, discrepancies may occur in scheduled reservation times and daily reservation queries.
+
+To avoid these discrepancies, it is recommended to set the emulator's time zone to your local time zone by following the steps below.
+
+#### Open Settings
+Press the Home button shown as a circle on the emulator's toolbar to return to the home screen. Locate and open the settings app shown in the bottom-right corner of the image below.
+<img src="./images/zone-setup-1.png">
+
+#### Locate the Time Zone Settings
+Enter `Date & time` in the search bar at the top and select the corresponding result.
+
+#### Set the Time Zone
+Under `Time zone`, select your local time zone. If manual selection is disabled, turn off `Automatic time zone` and `Use location for time zone` to configure the time zone manually.
 
 ## 7. Testing
 The server includes integration tests covering API endpoints, business rules, input validation and role-based access control.
