@@ -12,7 +12,6 @@
 | PATCH | `/users/{id}` | `UserUpdateRequest` | 204 |
 
 ### Markers
-
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
 | POST | `/markers` | `MarkerRequest` | `MarkerResponse`, 201 |
@@ -59,8 +58,8 @@
 - `AnnouncementResponse`: Announcement.id, Announcement.title, Announcement.content, Announcement.createdAt, Announcement.createdBy(User.name)
 
 ## Permissions
-- All Endpoints require valid ID token.
-- ANYONE is an authenticated user with any roles.
+- All Endpoints require a valid ID token.
+- ANYONE is an authenticated user regardless of their role.
 
 | Endpoint | Who |
 | --- | --- |
@@ -85,14 +84,13 @@
 | `GET /announcements` | ANYONE |
 
 ## Boundaries
-- All error responsees return HTTP status and problem detail in `application/problem+json` format.
+- All error responses return HTTP status and problem detail in `application/problem+json` format.
 - Application-defined errors include a custom `type` identifying their cause of failure.
 - Error titles use the default description of their HTTP status.
-- Errors thrown while parsing or validating the reqeust return `400 BAD REQUEST`, and may not include a custom `type`.
+- Errors thrown while parsing or validating the request return `400 BAD REQUEST`, and may not include a custom `type`.
 - Requests without a Bearer token in the `Authorization` header, or with an invalid token return `401 UNAUTHORIZED`.
 
 ### Exception Types
-
 #### **400 BAD REQUEST**
 - `user-invalid-decision`
 - `donation-status-misassignment`
@@ -128,7 +126,7 @@
 - Returns `user-not-applied-or-approved` if the referenced user's `staffApplication` is not `PENDING`.
 - Returns `user-already-staff-or-admin` if the user's `role` is not `USER`.
 - Returns `user-invalid-decision` if the `applicationDecision` in `UserUpdateRequest` is `PENDING`.
-- Returns `user-not-found` if no users found with given id.
+- Returns `user-not-found` if no user is found with the given id.
 - On approval, the server sets the referenced user's `role` to `STAFF`, and `staffApplication` to `APPROVED`.
 - On rejection, the referenced user's `role` stays `USER`, and `staffApplication` to `REJECTED`.
 
@@ -137,8 +135,9 @@
 
 #### `GET /me`
 - Fetched automatically after registration for `email / password`, and login or registration for `Google account` for database provisioning.
-- Returns `user-name-required` if name is null(not provided).
-- If the user already exists, and the `name` claim is different with the name in the database, updates the database with JWT token's `name` claim.
+- Returns `user-name-required` if name is null (not provided).
+- If the user already exists, and the `name` claim differs from the name in the database, updates the database with JWT token's `name` claim.
+- The `admin_email` configuration is applied only during initial account provisioning and does not affect existing users.
 
 #### `PUT /me/assigned-marker`
 - Returns `user-already-assigned` if the user already has a marker assigned.
@@ -160,10 +159,10 @@
 - Returns `user-incorrect-role` if the endpoints were accessed by other roles other than they accept.
 
 #### `GET /markers?shortages={BloodType}`
-- Shortages parameter is optional. If empty, returns list of all markers.
-- If Multiple shortages parameters provided, each parameters are distinguished by "," and returns any marker that is shortage on any of provided parameters.
+- Shortages parameter is optional. If empty, returns a list of all markers.
+- If multiple shortages parameters provided, each parameters are distinguished by "," and returns any marker that is shortage on any of provided parameters.
 - If query has no matching result, the endpoint responds `200 OK` and an empty list.
-- Multiple blood types can be provided by repeating the `shortages` query parameter. e.g. `?shortages=A_POS&shortages=B_POS`. Retruns markers have any bloodtype shortage of the query parameter.
+- Multiple blood types can be provided by repeating the `shortages` query parameter. e.g. `?shortages=A_POS&shortages=B_POS`. Returns markers have any blood type shortage of the query parameter.
 
 #### `PUT /markers/{id}/shortages`
 - Returns `marker-incorrect-reference` if the user is accessing a marker that is not assigned to the user.
@@ -187,33 +186,33 @@
 - Returns `user-not-assigned` if the user is not assigned to any marker.
 - If no donation was found, the endpoint responds `200 OK` and an empty list.
 - Returns donations from the start of a day, to start of a day after based on the provided date and zone.
-- Returns donations ordered by `scheduledAt`, earlier the higher.
+- Returns donations ordered by `scheduledAt`, in ascending order.
 
 #### `DELETE /markers/{id}`
-- unassigns staff if any and renames the marker as `{name}_deleted_{deletedAt}`.
+- Unassigns staff if any and renames the marker as `{name}_deleted_{deletedAt}`.
 
 ### Donations
 - Returns `user-incorrect-role` if the endpoints were accessed by other roles other than they accept.
 - All donations with status `PENDING` and is overdue the `scheduledAt` will be cancelled automatically from the server with 2 hours buffer, and upon every 2 hours checks.
 
 #### `POST /donations`
-- RETURNS `400 BAD REQUEST` if `markerId` is not positive or `scheduledAt` is at past.
+- Returns `400 BAD REQUEST` if `markerId` is not positive or `scheduledAt` is in the past.
 - Returns `donation-already-pending` if the user already has a donation with status `PENDING`.
 - Returns `marker-not-found` if no marker was found with given id from the request.
 
 #### `PATCH /donations/{id}`
 - Returns `donation-not-found` if no donation was found with given id.
 - Sets the donation status to `CANCELLED`, `NOT_SHOWN`, or `DONE`.
-- Returns `donation-incorrect-assignment` if `staff.assignedMarker.id` and `marker.id` is different.
+- Returns `donation-incorrect-assignment` if `staff.assignedMarker.id` and `marker.id` are different.
 - Returns `donation-status-misassignment` if the given donation status from `DonationUpdateRequest` is `PENDING`.
 - Returns `donation-insufficient-request` if donationStatus is `DONE`, but other fields are missing.
-- If donationStatus is `DONE`, donorBloodType, donatedAt are required. Else if `NOT_SHOWN` or `CANCELLED`, donorBloodType, donatedAt are fixed with null.
+- If donationStatus is `DONE`, donorBloodType, donatedAt are required. Else if `NOT_SHOWN` or `CANCELLED`, donorBloodType, donatedAt are set to null.
 
 #### `DELETE /donations/{id}`
 - Returns `donation-not-found` if no donation was found with given id.
 - Sets the donation status to `CANCELLED`.
 - Returns `donation-already-processed` if the donation status is not `PENDING`.
-- Returns `donation-incorrect-user-reference` if `user.id` and `donor.id` is different.
+- Returns `donation-incorrect-user-reference` if `user.id` and `donor.id` are different.
 
 ### Announcements
 - Returns `user-incorrect-role` if the endpoints were accessed by other roles other than they accept.
