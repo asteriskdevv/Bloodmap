@@ -40,6 +40,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -543,7 +544,10 @@ class MainActivity : AppCompatActivity() {
         Dialog(onDismissRequest = { if(state != ViewState.LOADING) onDismissRequest() }) {
             Card(
                 shape = RoundedCornerShape(5.dp),
-                colors = CardDefaults.cardColors()
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
             ) {
                 Box() {
                     Column(modifier = Modifier.padding(15.dp)) {
@@ -551,11 +555,33 @@ class MainActivity : AppCompatActivity() {
                         val contentField = rememberTextFieldState("")
 
                         val modifier = Modifier.fillMaxWidth()
-                        TextField(state = titleField, placeholder = { Text("Announcement Title", color = Color.Gray) },
-                            modifier = modifier)
-                        TextField(state = contentField, placeholder = { Text("Announcement Content", color = Color.Gray) },
-                            modifier = modifier)
-
+                        TextField(
+                            state = titleField,
+                            placeholder = {
+                                Text(
+                                    text = "Announcement Title",
+                                    color = Color.Gray
+                                )
+                            },
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
+                        TextField(
+                            state = contentField,
+                            placeholder = {
+                                Text(text = "Announcement Content",
+                                    color = Color.Gray
+                                )
+                            },
+                            modifier = modifier,
+                            colors = TextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface
+                            )
+                        )
                         LabelledBtn("Submit") {
                             onSubmit(titleField.text.toString(), contentField.text.toString())
                         }
