@@ -1,5 +1,4 @@
 # Design Revisions
-
 This document contains revised design throughout the legacy project rebuild.
 
 ## Drop anonymous authentication - 24 Aug 2026
@@ -17,12 +16,19 @@ While ensuring endpoints to be accessible by `user.role`, and to require paramet
 After testing, we identified that users with Email and Passwords authentication also had their `name` absent, and require update to put name to their Firebase Auth profiles. Moreover, updating name did not issue new token. Since the token is the snapshot taken at the time of issue, we had to acquire new token to store user information to the server's database provisioning.
 
 Therefore, we designed the registration flow as:
-| Email/Password | Anonymous | Description |
-| --- | --- | --- |
-| Register(Email, Password) | Signin anonymous | |
-| Update(Name) | - | | 
-| Login(Email, Password) | - | An internal login operation to issue new token |
-| GET /me | GET /me | Database provisioning |
+```mermaid
+flowchart TD
+A[Anonymous user]
+E[Email/Password user]
+R[Register]
+L[Login]
+AL[Anonymous login]
+U["Update profile(name)"]
+G[GET /me]
+
+A --> AL ----> G
+E --> R --> U --> L --> G
+```
 
 Upon this flow, we met a technical difficulty that the server cannot distinguish whether the `GET /me` request was sent from the user, or the anonymous account, therefore the absence of `name` no longer implied an anonymous account.
 
@@ -31,7 +37,6 @@ In addition to the technical difficulty, anonymous blood donation is not viable 
 ### Revised design
 - removed anonymous authentication from the design.
 - ALL users must authenticate through Google or Email/Password.
-
 
 ## Revise staff application approve/reject approach - 25 Aug 2026
 Commit #`6c61695`..`35f14c2`
@@ -92,7 +97,7 @@ With these parameters, the endpoint queries the database and returns the donatio
 - `GET /markers/{id}/donations` now requires parameters date, and zone id.
 - Now returns list of donations that are scheduled during the day.
 
-## Change the property of `UserResposne` Dto - 03 Oct 2026
+## Change the property of `UserResponse` Dto - 03 Oct 2026
 Commit #`d7eef66`..`2f9d533`
 
 ### Initial design
