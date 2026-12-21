@@ -1,7 +1,7 @@
 # Legacy issues analysis
 This documentation covers the list the identified issues from legacy implementation.
 Issues are labeled based on their characteristics, and the solution for the issue are labelled accordingly and can be reviewed on `rebuild-solutions-EN.md`.
-e.g. solution for `A1 - Hardcoded strings` can be found on `rebuild-solutions.md-EN` with its corresponding heading such as `A1 - String interpolation`.
+e.g. solution for `A1 - Hardcoded strings` can be found on `rebuild-solutions-EN.md` with its corresponding heading such as `A1 - String interpolation`.
 
 # A - Model and responsibility boundaries
 ## A1 - Absence of Model

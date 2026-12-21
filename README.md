@@ -3,6 +3,8 @@ Bloodmap is an Android-based blood donation reservation management application t
 
 This project is a rebuild of an earlier version of Bloodmap, with both the client and server redesigned to address architectural issues and technical limitations identified in the legacy implementation.
 
+For Korean reviewers, [README in KR](./README-KR.md)
+
 - Legacy screenshots
 <p align="center">
     <img src="./images/legacy-login.png" width="25%">
@@ -288,6 +290,7 @@ Press the Home button shown as a circle on the emulator's toolbar to return to t
 
 #### Locate the Time Zone Settings
 Enter `Date & time` in the search bar at the top and select the corresponding result.
+<img src="./images/zone-setup-2.png">
 
 #### Set the Time Zone
 Under `Time zone`, select your local time zone. If manual selection is disabled, turn off `Automatic time zone` and `Use location for time zone` to configure the time zone manually.
